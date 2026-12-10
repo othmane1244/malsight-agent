@@ -61,7 +61,7 @@ Windows Sandbox pour le labo.
 
 ```powershell
 py -3.11 -m venv .venv ; .venv\Scripts\activate
-pip install -r requirements.txt ; pip install -e .
+pip install -r requirements-lock.txt ; pip install -e .
 
 # Une fois (réseau) : bases MITRE ATT&CK et D3FEND en local ; ensuite tout marche hors ligne
 malsight download-attack
