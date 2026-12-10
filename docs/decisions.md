@@ -524,3 +524,43 @@ Après D10 (`malsight bilan --reverifier`, mêmes brouillons du LLM) :
 | --- | --- | --- |
 | 2026-11-03 | `malsight analyze` n'appliquait pas les règles D7 (seul `malsight serie` le faisait) : avec D10, la liste officielle du rapport de démo était vide | `analyze` en mode hybride par défaut, règles seules avec `--no-llm` ; test `test_analyze_applique_les_regles_d7` |
 | 2026-11-03 | CI rouge depuis d2e976c : `test_llm_ollama_contexte_et_limite_explicites` importait `langchain_ollama`, non installé en CI (défaut du test, pas du code) | le test fournit un faux module `langchain_ollama` ; CI de nouveau verte |
+
+---
+
+## D12 : version 2.0, recherche ATT&CK et pertinence des preuves
+
+- **Date** : 2026-12-10
+- **Statut** : en cours · branche `malsight-2.0`
+
+### Contexte
+
+Le gel D11 vaut pour le tag `v1.0-soutenance`, dont les résultats de `docs/resultats/` restent
+la référence et ne sont pas réécrits. La 2.0 reprend le code sur une branche à part.
+
+### Décisions
+
+1. **Recherche ATT&CK** (`attack/kb.py`) : mots entiers, pondérés par leur rareté dans la base,
+   nom de la technique compté trois fois. Toujours lexicale, sans index vectoriel (D5).
+2. **Requête** (`attack/requete.py`) : capa et API, plus les observations attribuées à
+   l'échantillon (`sample_tree`) ; le bruit système n'y entre jamais. Mesure :
+   `malsight mesurer-recherche`, développement seulement sans `--mesure-finale` (D4).
+3. **Candidates données au LLM avec leurs preuves** : mots partagés et observations qui les
+   contiennent. Un mot commun n'est pas une preuve.
+4. **Pertinence de la preuve** (`attack/pertinence.py`, appliquée par `verify()`) : pour une
+   technique proposée par le LLM, la valeur citée doit exister (D8) **et** son type d'artefact
+   (processus, fichier, clé, domaine, IP, API) doit pouvoir montrer la technique. Table par
+   tactique, précisée pour les techniques fréquentes ; tactique inconnue : pas de contrôle.
+   Reconnaissance et acquisition d'infrastructure : jamais observables dans le labo, rejetées.
+   Capa et règles D7 ne sont pas concernées.
+
+### Mesures (développement T01-T12 uniquement)
+
+| Étape | Mesure | Avant | Après |
+| --- | --- | --- | --- |
+| Requête | technique attendue dans les 5 candidates (strict / tolérant) | 0/12 / 0/12 | 7/12 / 8/12 |
+| Pertinence | rejouée sur `dev_gemma4_llm` et `dev_gemma4_hybride` | | 1 suggestion rejetée |
+
+La suggestion rejetée est T1082 sur T12 : technique juste, mais appuyée sur le domaine
+`c2.malsight.lab`, qui ne montre pas une découverte système. La bonne preuve
+(`systeminfo.exe`) figurait dans le dossier ; depuis la décision 3, elle est donnée au LLM
+avec la candidate. Ce rejet est voulu : D8 juge la preuve, pas seulement la réponse.

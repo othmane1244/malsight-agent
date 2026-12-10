@@ -7,6 +7,7 @@ from malsight.schemas import AttackTechnique, Case, DynamicData, Observation, Re
 SAMPLE = SampleInfo(filename="x", sha256="a" * 64, md5="b" * 32, size=1)
 RUN = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run\X"
 AUTRE = r"HKCU\Software\Vendor\Config"
+CMD = r"C:\Windows\System32\cmd.exe"
 
 
 def cas(*cles):
@@ -19,8 +20,10 @@ def tech(tid, source="llm", preuve=RUN):
 
 
 def test_technique_llm_deplacee_vers_les_suggestions(kb):
+    c = cas(RUN)
+    c.dynamic.observations.append(Observation(kind="process", value=CMD, attribution="sample_tree"))
     r = verify(Report(sample=SAMPLE, attack=[tech("T1547.001", "rule", "règle R-T1547.001-registre"),
-                                             tech("T1059.003", preuve=RUN)]), cas(RUN), kb)
+                                             tech("T1059.003", preuve=f"lance {CMD}")]), c, kb)
     assert [t.id for t in r.attack] == ["T1547.001"] and all(t.source != "llm" for t in r.attack)
     assert [t.id for t in r.suggestions] == ["T1059.003"]
 
