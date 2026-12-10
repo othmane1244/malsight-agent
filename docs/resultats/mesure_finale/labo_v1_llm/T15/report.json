@@ -1,0 +1,114 @@
+{
+  "sample": {
+    "filename": "T15_utilisateur.ps1",
+    "sha256": "636eb716c425c1123f6e9d235da11c089859cc35f8f9ba06d2b6bb446dc33f08",
+    "md5": "26ffba7cdd7026ef60f05e5b85d7d2cd",
+    "size": 1157,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T15_utilisateur.ps1`) qui exécute des commandes système pour collecter des informations sur l'environnement d'exécution et écrit ensuite des données dans un fichier local. Il interagit également avec plusieurs clés de registre système liées à la télémétrie et aux résultats agrégés de Windows, bien que ces interactions soient attribuées à des processus système de fond (`svchost.exe`).",
+  "behaviors": [
+    {
+      "summary": "Collecte d'informations sur l'utilisateur et le système",
+      "evidence": "L'exécution de la commande \"C:\\Windows\\system32\\whoami.exe\" /all par le processus powershell.exe (4020).",
+      "kind": "observed"
+    },
+    {
+      "summary": "Écriture de données dans un fichier local",
+      "evidence": "Création ou écriture dans le fichier \"C:\\travail\\malsight_t15.txt\" par le processus powershell.exe (4020).",
+      "kind": "observed"
+    },
+    {
+      "summary": "Interaction avec les clés de registre de télémétrie système",
+      "evidence": "Lecture/Écriture de clés telles que \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime\", \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\CompositeBatteryData\", et \"HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data\" par le processus svchost.exe (2060).",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "636eb716c425c1123f6e9d235da11c089859cc35f8f9ba06d2b6bb446dc33f08",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "26ffba7cdd7026ef60f05e5b85d7d2cd",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t15.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\BatteryIdTable",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\CompositeBatteryData",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\MaxBatteryIndex",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\SerializedStateData",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1059",
+      "name": "Command and Scripting Interpreter",
+      "tactic": "execution",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Exécution de \"C:\\Windows\\system32\\whoami.exe\" /all."
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactic": "command-and-control",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Création du fichier \"C:\\travail\\malsight_t15.txt\"."
+    },
+    {
+      "id": "T1547",
+      "name": "Boot or Logon Autostart Execution",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Lecture/Écriture de clés de registre système (ex: \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime\")."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller l'écriture ou la modification des clés de registre spécifiques liées à la télémétrie et aux résultats agrégés de Windows, notamment : HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\BatteryIdTable, HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\CompositeBatteryData, HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime, HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\MaxBatteryIndex, HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\SerializedStateData, et HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data. (Détection)",
+    "Surveiller la création de fichiers dans le chemin C:\\travail\\, en particulier le fichier C:\\travail\\malsight_t15.txt. (Détection)",
+    "Mettre en place des signatures de hachage (SHA256 et MD5) pour détecter les fichiers correspondant aux valeurs : 636eb716c425c1123f6e9d235da11c089859cc35f8f9ba06d2b6bb446dc33f08 et 26ffba7cdd7026ef60f05e5b85d7d2cd. (Détection)",
+    "Effectuer une analyse de comportement pour détecter toute tentative d'écriture ou de modification de clés de registre système ou utilisateur non sollicitées, en particulier celles liées aux mécanismes de télémétrie (SRUM, TIP)."
+  ],
+  "uncertainties": [
+    "Le but exact de l'écriture des clés de registre de télémétrie (SRUM) n'est pas clair, mais l'activité est observée sur des clés système.",
+    "Le contenu du fichier \"C:\\travail\\malsight_t15.txt\" n'est pas fourni, ce qui empêche de déterminer sa nature."
+  ],
+  "rejected_claims": []
+}

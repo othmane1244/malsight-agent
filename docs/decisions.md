@@ -579,3 +579,14 @@ La suggestion rejetée est T1082 sur T12 : technique juste, mais appuyée sur le
 `c2.malsight.lab`, qui ne montre pas une découverte système. La bonne preuve
 (`systeminfo.exe`) figurait dans le dossier ; depuis la décision 3, elle est donnée au LLM
 avec la candidate. Ce rejet est voulu : D8 juge la preuve, pas seulement la réponse.
+
+### Mesure finale (pas 15, 2026-12-10, une seule fois)
+
+Détail : `docs/resultats/mesure_finale/README.md`.
+
+- **Splunk, partie validation** (121 journaux, règles D7, identiques en v1.0 et 2.0) : rappel
+  70,6 %, précision 12,6 % (VP 12, FP 83, FN 5). Les règles retrouvent les techniques mais se
+  déclenchent largement hors étiquette.
+- **Labo T13-T16** : liste officielle 2/4, précision 100 %, identique en v1.0 et 2.0. Mode
+  `llm` : 2.0 = 2 exactes, 1 de la même famille, 0 fausse (dont T1033, sans règle) ; v1.0 =
+  2 exactes, 3 fausses.

@@ -1,0 +1,60 @@
+{
+  "sample": {
+    "filename": "T13_persistance_runonce.ps1",
+    "sha256": "7d4711b61bbb454c40becacb4d4d977c58d2a53dada7719ba2295466a30debd3",
+    "md5": "c27481a7da976f92a8326eb38db40d83",
+    "size": 1307,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T13_persistance_runonce.ps1`) qui exécute des modifications sur le Registre Windows. L'action principale observée est la création de clés de persistance dans la zone `RunOnce` de l'utilisateur courant. Aucune activité réseau ou autre comportement malveillant n'a été observé. L'échantillon tente d'assurer sa persistance en modifiant des clés de démarrage du système.",
+  "behaviors": [
+    {
+      "summary": "Établissement de la persistance via la modification des clés de démarrage du Registre.",
+      "evidence": "L'échantillon écrit des valeurs dans les clés suivantes du Registre, ce qui est attribué au processus `powershell.exe (7772)` et est observé dans le `sample_tree`.",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "7d4711b61bbb454c40becacb4d4d977c58d2a53dada7719ba2295466a30debd3",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "c27481a7da976f92a8326eb38db40d83",
+      "source": "fichier"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\MalsightTest13",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1547.001",
+      "name": "Registry Run Keys / Startup Folder",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "L'échantillon modifie les clés de Registre suivantes : HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce et HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\MalsightTest13."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre de démarrage critiques, en particulier les chemins `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce` et ses sous-clés, pour détecter toute écriture non sollicitée (Détection Sysmon/Audit).",
+    "Mettre en place des règles de détection (YARA/Sigma) basées sur les hachages SHA256 (7d4711b61bbb454c40becacb4d4d977c58d2a53dada7719ba2295466a30debd3) et MD5 (c27481a7da976f92a8326eb38db40d83) pour identifier l'exécution de ces fichiers, même si leur emplacement est modifié (Détection).",
+    "Durcir les permissions de registre pour limiter l'écriture dans les chemins de démarrage utilisateur (`HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce`) aux processus système de confiance uniquement (Durcissement).",
+    "Effectuer des analyses de comportement pour détecter les processus qui tentent d'écrire des clés de registre de persistance sans déclencheur utilisateur évident (Détection)."
+  ],
+  "uncertainties": [],
+  "rejected_claims": []
+}

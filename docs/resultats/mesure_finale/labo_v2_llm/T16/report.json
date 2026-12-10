@@ -1,0 +1,90 @@
+{
+  "sample": {
+    "filename": "T16_profil_powershell.ps1",
+    "sha256": "afc924e9da8688254d77e10b14b1f8529f2a6848acd7a52c91121e4a1fa63fad",
+    "md5": "5c4fb521e07eb82472f5e2a5245c90fd",
+    "size": 1393,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T16_profil_powershell.ps1`) qui écrit un fichier de profil PowerShell dans le répertoire utilisateur. L'analyse dynamique révèle également plusieurs écritures de registre système (SRUM et TIP) attribuées à des processus système (`svchost.exe`), indiquant une activité de fond de Windows, mais ces écritures ne sont pas directement initiées par le processus de l'échantillon. L'action principale observée est la création d'un point de persistance potentiel via un fichier de profil.",
+  "behaviors": [
+    {
+      "summary": "Création d'un fichier de profil PowerShell",
+      "evidence": "Le script écrit le fichier `C:\\Users\\WDAGUtilityAccount\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1` dans le répertoire utilisateur.",
+      "kind": "observed"
+    },
+    {
+      "summary": "Modification de clés de registre système de télémétrie",
+      "evidence": "Des écritures de registre sont observées sur des clés liées à la télémétrie système (SRUM) et aux résultats agrégés (TIP), notamment : `HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data`, `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime`, `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\CompositeBatteryData`, `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\BatteryIdTable`, `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\MaxBatteryIndex`, et `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\SerializedStateData`.",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "afc924e9da8688254d77e10b14b1f8529f2a6848acd7a52c91121e4a1fa63fad",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "5c4fb521e07eb82472f5e2a5245c90fd",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\Users\\WDAGUtilityAccount\\Documents\\WindowsPowerShell",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\Users\\WDAGUtilityAccount\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\BatteryIdTable",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\CompositeBatteryData",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\MaxBatteryIndex",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\SerializedStateData",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des fichiers de profil PowerShell (ex: Microsoft.PowerShell_profile.ps1) pour détecter toute création ou modification non autorisée, car ces scripts peuvent être utilisés pour l'exécution de commandes persistantes.",
+    "Mettre en place une surveillance des écritures de registre sur les clés de télémétrie système (SRUM) pour détecter toute tentative de modification ou d'ajout de données non standard.",
+    "Utiliser des signatures basées sur les hachages (SHA256 et MD5) pour bloquer l'exécution de l'échantillon si ces hachages sont connus pour être malveillants.",
+    "Surveiller les chemins d'accès aux documents utilisateur (ex: C:\\Users\\WDAGUtilityAccount\\Documents\\WindowsPowerShell) pour détecter l'écriture de scripts ou de fichiers suspects."
+  ],
+  "uncertainties": [
+    "Les écritures de registre observées (SRUM/TIP) sont attribuées à `svchost.exe` et ne sont pas directement liées au processus de l'échantillon, ce qui rend difficile de déterminer si l'échantillon a indirectement déclenché ces modifications ou si elles représentent une activité système de fond indépendante."
+  ],
+  "rejected_claims": [
+    "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1547.001"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "sample": {
+    "filename": "T15_utilisateur.ps1",
+    "sha256": "636eb716c425c1123f6e9d235da11c089859cc35f8f9ba06d2b6bb446dc33f08",
+    "md5": "26ffba7cdd7026ef60f05e5b85d7d2cd",
+    "size": 1157,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell, exécute des actions de collecte d'informations système et modifie des clés de registre liées à la télémétrie Windows. Les comportements observés incluent l'exécution de `whoami.exe` pour déterminer l'identité de l'utilisateur, la création d'un fichier local, et plusieurs écritures dans des clés de registre système (SRUM et TIP) gérées par des processus système.",
+  "behaviors": [
+    {
+      "summary": "Collecte d'informations d'identité système",
+      "evidence": "Exécution de l'outil système : \"C:\\Windows\\system32\\whoami.exe\" /all",
+      "kind": "observed"
+    },
+    {
+      "summary": "Création d'un fichier local",
+      "evidence": "Création du fichier : C:\\travail\\malsight_t15.txt",
+      "kind": "observed"
+    },
+    {
+      "summary": "Modification de clés de registre de télémétrie et de résultats agrégés",
+      "evidence": "Écritures dans les clés suivantes : HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data ; HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime ; HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\CompositeBatteryData ; HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\BatteryIdTable ; HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\MaxBatteryIndex ; HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\SerializedStateData",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "636eb716c425c1123f6e9d235da11c089859cc35f8f9ba06d2b6bb446dc33f08",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "26ffba7cdd7026ef60f05e5b85d7d2cd",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t15.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\BatteryIdTable",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\CompositeBatteryData",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\MaxBatteryIndex",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\SerializedStateData",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1059",
+      "name": "Command and Scripting Interpreter",
+      "tactic": "execution",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Exécution de \"C:\\Windows\\system32\\whoami.exe\" /all"
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactic": "command-and-control",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Création du fichier : C:\\travail\\malsight_t15.txt"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre liées à la télémétrie système (SRUM) : Mettre en place des règles de détection (Sysmon/EDR) pour alerter sur toute écriture ou modification des clés suivantes : `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\BatteryIdTable`, `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\CompositeBatteryData`, `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime`, `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\MaxBatteryIndex`, `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\SerializedStateData` et `HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data`. (Détection)",
+    "Surveiller la création de fichiers dans les répertoires utilisateurs non standard : Déployer des règles de détection pour alerter sur la création de fichiers portant des noms suspects ou des extensions non attendues dans des chemins comme `C:\\travail\\`. (Détection)",
+    "Mettre en place une surveillance des hachages connus : Intégrer les hachages suivants dans les systèmes de détection (YARA/Sigma/EDR) pour bloquer ou alerter sur l'exécution de l'échantillon : SHA256 `636eb716c425c1123f6e9d235da11c089859cc35f8f9ba06d2b6bb446dc33f08` et MD5 `26ffba7cdd7026ef60f05e5b85d7d2cd`. (Détection)",
+    "Durcissement des permissions de registre : Réviser les permissions de modification sur les clés de registre système critiques (comme celles de la télémétrie) pour limiter l'écriture aux processus système légitimes uniquement, afin de prévenir les modifications non autorisées. (Durcissement)"
+  ],
+  "uncertainties": [
+    "L'attribution des modifications de registre (SRUM et TIP) à l'échantillon est indirecte. Bien que les écritures soient observées, elles sont attribuées à 'svchost.exe (2060)' dans le contexte d'un 'service_window', ce qui rend l'intention directe de l'échantillon pour ces modifications incertaine."
+  ],
+  "rejected_claims": []
+}

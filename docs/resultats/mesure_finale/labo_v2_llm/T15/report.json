@@ -1,0 +1,97 @@
+{
+  "sample": {
+    "filename": "T15_utilisateur.ps1",
+    "sha256": "636eb716c425c1123f6e9d235da11c089859cc35f8f9ba06d2b6bb446dc33f08",
+    "md5": "26ffba7cdd7026ef60f05e5b85d7d2cd",
+    "size": 1157,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell (`T15_utilisateur.ps1`), exécute des actions de reconnaissance et d'écriture de données sur le système. Il commence par collecter des informations sur l'utilisateur et le système en exécutant `whoami.exe`. Il crée ensuite un fichier local (`C:\\travail\\malsight_t15.txt`). Enfin, il accède et modifie plusieurs clés de registre liées à la télémétrie système (SRUM), ce qui indique une interaction avec les mécanismes de suivi d'état du système d'exploitation.",
+  "behaviors": [
+    {
+      "summary": "Collecte d'informations sur l'utilisateur et le système (Discovery)",
+      "evidence": "process kind, value: \"C:\\Windows\\system32\\whoami.exe\" /all",
+      "kind": "observed"
+    },
+    {
+      "summary": "Création d'un fichier local",
+      "evidence": "file kind, value: C:\\travail\\malsight_t15.txt",
+      "kind": "observed"
+    },
+    {
+      "summary": "Accès et modification de clés de registre de télémétrie système (SRUM)",
+      "evidence": "registry kind, value: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "636eb716c425c1123f6e9d235da11c089859cc35f8f9ba06d2b6bb446dc33f08",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "26ffba7cdd7026ef60f05e5b85d7d2cd",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t15.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\BatteryIdTable",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\CompositeBatteryData",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\MaxBatteryIndex",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\SerializedStateData",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1033",
+      "name": "System Owner/User Discovery",
+      "tactic": "discovery",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "process kind, value: \"C:\\Windows\\system32\\whoami.exe\" /all"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller l'écriture de fichiers dans des répertoires non standard ou temporaires (ex: C:\\travail\\) pour détecter le dépôt d'artefacts.",
+    "Surveiller les modifications ou accès aux clés de registre liées à la télémétrie système (SRUM/Telemetry) et aux résultats agrégés (TIP), car ces zones sont souvent ciblées pour la persistance ou l'exfiltration de données.",
+    "Mettre en place des règles de détection basées sur les hachages (SHA256 et MD5) fournis pour identifier les artefacts connus.",
+    "Surveiller les appels d'API ou les activités de processus qui accèdent de manière répétée ou non sollicitée aux clés de registre système critiques (HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\*)."
+  ],
+  "uncertainties": [
+    "L'interaction avec les clés de registre de télémétrie (SRUM) est observée via `service_window` (svchost.exe), mais la raison exacte de cette lecture/écriture (si elle est initiée par l'échantillon ou si elle fait partie d'un processus système normal) n'est pas clairement établie."
+  ],
+  "rejected_claims": []
+}
