@@ -19,6 +19,7 @@ La conception de référence est dans [`docs/conception.md`](docs/conception.md)
 
 - Jamais d'échantillon, de binaire (`.exe`, `.dll`, `.bin`...), de PCAP ou de zip dans git. `samples/` et `cases/` sont ignorés ; ne pas modifier `.gitignore` pour les inclure.
 - **Seule exception** : les scripts **texte bénins écrits par l'équipe**, rangés dans `lab/echantillons-test/`, chacun avec sa vérité terrain dans `lab/verite-terrain/` (même identifiant, ex. `T01`). Tout le reste (binaires, échantillons externes, zip, même bénins) reste interdit.
+- **Exception accordée par l'utilisateur** : les 4 polices `.woff2` (Source Sans 3, Source Serif 4, licence SIL OFL) de `src/malsight/tableau/static/fonts/`, nécessaires au tableau de bord hors ligne. Aucun autre fichier de police ou binaire.
 
 ## Environnement et tests
 
