@@ -24,6 +24,7 @@ def extract(sample: Path, cape_report: Path = typer.Option(None, help="Rapport J
 @app.command()
 def analyze(case_file: Path, out: Path = typer.Option(None, help="Rapport Markdown de sortie"),
             no_llm: bool = typer.Option(False, help="Sans LLM : faits extraits et règles D7 uniquement"),
+            sans_repli: bool = typer.Option(False, help="Échouer si le LLM est indisponible (au lieu du repli)"),
             attack_db: Path = Path("data/enterprise-attack.json"),
             d3fend_cache: Path = typer.Option(Path("data/d3fend"), help="Cache local D3FEND (hors ligne)")):
     """Dossier de cas -> rapport vérifié (Markdown + IOC STIX)."""
@@ -42,7 +43,11 @@ def analyze(case_file: Path, out: Path = typer.Option(None, help="Rapport Markdo
     case = Case.model_validate_json(case_file.read_text(encoding="utf-8"))
     # D10 : la liste officielle vient des règles D7 (et de capa) ; le LLM ajoute résumé, suggestions et
     # recommandations. --no-llm : règles seules (mode « regles »), sans appel au modèle.
-    report = run(case, use_llm=not no_llm, kb=kb, defend=defend, regles=True)
+    from malsight.agent.pipeline import REPLI
+    report = run(case, use_llm=not no_llm, kb=kb, defend=defend, regles=True, repli=not sans_repli)
+    for u in report.uncertainties:
+        if u.startswith(REPLI):
+            typer.echo(f"Attention : {u} Rapport limité aux outils et règles.")
     out = out or case_file.with_name("rapport.md")
     out.write_text(to_markdown(report), encoding="utf-8")
     case_file.with_name("report.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
@@ -203,6 +208,39 @@ def evaluer_dataset(partie: str = typer.Option("developpement", help="developpem
     for t, v in s["par_technique"].items():
         typer.echo(f"  {t:10} étiquetés {v['journaux_etiquetes']:3}  VP {v['vp']:3}  FP {v['fp']:3}  "
                    f"FN {v['fn']:3}  rappel {v['rappel']}")
+
+
+@app.command("mesurer-recherche")
+def mesurer_recherche(echantillon: list[str] = typer.Option(None, help="Tnn ; défaut : développement T01-T12"),
+                      requete: str = typer.Option("observations", help="observations (2.0) ou capa (1.0)"),
+                      k: int = typer.Option(5, help="Nombre de techniques candidates"),
+                      attack_db: Path = Path("data/enterprise-attack.json"),
+                      cases: Path = typer.Option(Path("cases"), help="Collectes du labo (cases/Tnn)"),
+                      mesure_finale: bool = typer.Option(False, help="Autorise la validation T13-T16 (figée)")):
+    """Techniques candidates de la recherche ATT&CK comparées à la vérité terrain (rang, top k)."""
+    from malsight.attack.kb import AttackKB
+    from malsight.attack.requete import requete_capa, requete_observations
+    from malsight.evaluation.recherche import DEVELOPPEMENT, VALIDATION, mesurer, resume
+    interdits = sorted(set(echantillon or ()) & set(VALIDATION))
+    if interdits and not mesure_finale:          # D4 : refusé avant même de charger la base
+        typer.echo(f"Jeu de validation figé (D4) : {', '.join(interdits)} ; utiliser --mesure-finale")
+        raise typer.Exit(2)
+    fonctions = {"observations": requete_observations, "capa": requete_capa}
+    if requete not in fonctions:
+        typer.echo(f"Requête inconnue : {requete} (observations ou capa)")
+        raise typer.Exit(2)
+    try:
+        lignes = mesurer(AttackKB.load(attack_db), fonctions[requete], echantillon or DEVELOPPEMENT, k=k,
+                         cases=cases, autoriser_validation=mesure_finale)
+    except PermissionError as e:
+        typer.echo(str(e))
+        raise typer.Exit(2)
+    for l in lignes:
+        typer.echo(f"{l.echantillon} {l.technique:<10} rang {l.rang or '-':>2} (tolérant {l.rang_tolerant or '-'})"
+                   f"  {', '.join(l.premieres[:3])}")
+    r = resume(lignes)
+    typer.echo(f"Requête {requete}, top {k} : {r['trouvees']}/{r['attendues']} strict, "
+               f"{r['trouvees_tolerant']}/{r['attendues']} tolérant, rang moyen {r['rang_moyen']}")
 
 
 @app.command()

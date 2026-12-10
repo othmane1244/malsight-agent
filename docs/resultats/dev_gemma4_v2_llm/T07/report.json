@@ -1,0 +1,62 @@
+{
+  "sample": {
+    "filename": "T07_decouverte_systeme.ps1",
+    "sha256": "91379f80153cf471af84f022d11c9a6b683a02ed584a80d0bf3734b6bab1e5f7",
+    "md5": "83410fbb1e5852e13f895ac481f70758",
+    "size": 990,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell nommé `T07_decouverte_systeme.ps1`, exécute des outils système standards pour collecter des informations sur l'environnement cible. Les activités observées se limitent à la découverte d'informations système (OS, nom d'hôte) et à la création d'un fichier local. Aucune activité réseau malveillante ou de persistance n'a été observée. L'ensemble des actions est orienté vers la phase de reconnaissance.",
+  "behaviors": [
+    {
+      "summary": "Collecte d'informations système et d'identification de l'hôte.",
+      "evidence": "L'exécution de \"C:\\Windows\\system32\\systeminfo.exe\" et \"C:\\Windows\\system32\\HOSTNAME.EXE\" par powershell.exe (3320).",
+      "kind": "observed"
+    },
+    {
+      "summary": "Création d'un fichier local dans le répertoire de travail.",
+      "evidence": "powershell.exe (3320) crée le fichier C:\\travail\\malsight_t07.txt.",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "91379f80153cf471af84f022d11c9a6b683a02ed584a80d0bf3734b6bab1e5f7",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "83410fbb1e5852e13f895ac481f70758",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t07.txt",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1082",
+      "name": "System Information Discovery",
+      "tactic": "discovery",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "L'exécution de \"C:\\Windows\\system32\\systeminfo.exe\" et \"C:\\Windows\\system32\\HOSTNAME.EXE\" par powershell.exe (3320) indique une tentative de collecte d'informations détaillées sur le système d'exploitation et l'architecture de l'hôte."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Mettre en place une surveillance des hachages (SHA256 et MD5) pour détecter toute réapparition des valeurs suivantes : 91379f80153cf471af84f022d11c9a6b683a02ed584a80d0bf3734b6bab1e5f7 et 83410fbb1e5852e13f895ac481f70758. (Détection : YARA/Sigma)",
+    "Surveiller l'activité de création de fichiers dans le répertoire C:\\travail\\, en particulier les fichiers portant l'extension.txt, pour détecter des écritures inhabituelles. (Détection : Sysmon)",
+    "Durcir les politiques de sécurité pour limiter les droits d'écriture dans les répertoires utilisateur par défaut (comme C:\\travail\\) aux processus légitimes uniquement. (Durcissement : GPO/ACL)",
+    "Mettre en place une surveillance des chemins de fichiers spécifiques (file path monitoring) pour détecter l'accès ou la modification de C:\\travail\\malsight_t07.txt. (Détection : Sysmon)"
+  ],
+  "uncertainties": [
+    "Le contenu et la finalité du fichier créé, C:\\travail\\malsight_t07.txt, ne sont pas déterminés par les données fournies."
+  ],
+  "rejected_claims": []
+}

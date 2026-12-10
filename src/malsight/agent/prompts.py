@@ -44,8 +44,12 @@ Techniques ATT&CK déjà identifiées par des outils déterministes (capa ou rè
 leur nom et leur description officiels : ne les répète pas, mais tiens-en compte dans le récit :
 {capa_attack}
 
-Techniques candidates trouvées dans la base ATT&CK (nom et description officiels ; à confirmer
-seulement si une preuve du dossier correspond à la description, sinon ignorer) :
+Techniques candidates trouvées dans la base ATT&CK par recherche lexicale. Chacune porte son nom
+et sa description officiels, "mots_communs" (mots partagés entre les observations et la
+description) et "observations" (les observations de l'échantillon qui contiennent ces mots).
+Un mot commun n'est PAS une preuve : confirme une candidate seulement si l'une de ses
+observations fait réellement ce que décrit la technique, et cite alors cette observation comme
+preuve. Une candidate sans observation, ou dont les observations ne correspondent pas, s'ignore :
 {candidates}
 
 Produis : executive_summary, behaviors, attack (techniques supplémentaires uniquement),

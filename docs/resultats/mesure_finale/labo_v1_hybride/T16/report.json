@@ -1,0 +1,92 @@
+{
+  "sample": {
+    "filename": "T16_profil_powershell.ps1",
+    "sha256": "afc924e9da8688254d77e10b14b1f8529f2a6848acd7a52c91121e4a1fa63fad",
+    "md5": "5c4fb521e07eb82472f5e2a5245c90fd",
+    "size": 1393,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T16_profil_powershell.ps1`) qui a été exécuté par `powershell.exe`. L'activité principale observée est la création de répertoires et de fichiers de profil utilisateur dans le dossier Documents. Parallèlement, des modifications de registre sont observées, mais elles sont attribuées à des processus système (`svchost.exe`) et concernent des clés de télémétrie système (SRUM et TIP), et ne sont pas directement initiées par l'exécution de l'échantillon.",
+  "behaviors": [
+    {
+      "summary": "Création de fichiers de profil utilisateur PowerShell",
+      "evidence": "C:\\Users\\WDAGUtilityAccount\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1",
+      "kind": "observed"
+    },
+    {
+      "summary": "Modification de clés de registre de télémétrie système",
+      "evidence": "HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "afc924e9da8688254d77e10b14b1f8529f2a6848acd7a52c91121e4a1fa63fad",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "5c4fb521e07eb82472f5e2a5245c90fd",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\Users\\WDAGUtilityAccount\\Documents\\WindowsPowerShell",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\Users\\WDAGUtilityAccount\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\BatteryIdTable",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\CompositeBatteryData",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\LastLongTermEventTime",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\MaxBatteryIndex",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\SerializedStateData",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des chemins de profil PowerShell spécifiques (ex: C:\\Users\\WDAGUtilityAccount\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1) pour détecter l'ajout de scripts non autorisés (Détection Sysmon/YARA).",
+    "Mettre en place une surveillance des écritures sur les clés de registre de télémétrie (HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\*) pour détecter toute modification non initiée par des processus système légitimes (Détection Sysmon/Audit).",
+    "Durcir les permissions sur les clés de registre de télémétrie (SRUM) pour limiter l'écriture aux processus système de confiance uniquement (Durcissement/GPO).",
+    "Surveiller l'exécution de scripts PowerShell et les modifications de profil pour détecter les tentatives de persistance via des fichiers de profil (Détection Sysmon/Script Block Logging).",
+    "Intégrer les hachages SHA256 (afc924e9da8688254d77e10b14b1f8529f2a6848acd7a52c91121e4a1fa63fad) et MD5 (5c4fb521e07eb82472f5e2a5245c90fd) dans les systèmes de détection (YARA/Sigma) pour une détection immédiate des artefacts (Détection).",
+    "Surveiller les tentatives d'accès ou de modification des chemins de documents utilisateur pour détecter le dépôt de fichiers de scripts (Détection Sysmon)."
+  ],
+  "uncertainties": [
+    "L'attribution des modifications de registre (HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SRUM\\Telemetry\\*) est attribuée à `service_window` (svchost.exe) et ne peut être confirmée comme étant une action directe de l'échantillon, bien qu'elle soit observée pendant son exécution."
+  ],
+  "rejected_claims": [
+    "Technique sans preuve vérifiable, rejetée : T1547.001 (aucune valeur reconnaissable)"
+  ]
+}

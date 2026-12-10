@@ -1,0 +1,159 @@
+{
+  "sample": {
+    "filename": "T10_telechargement.ps1",
+    "sha256": "f8a938c6909044c78ef5a18ef7436bb9eedc48c2370c256d0823a8b5c21d7681",
+    "md5": "ddeb822a26e2e57bca8f7dbbff7e8468",
+    "size": 1322,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell qui exécute des modifications étendues dans le registre Windows. Ces modifications consistent à configurer et à activer plusieurs paramètres de traçage PowerShell (FileTracing, ConsoleTracing, etc.) sous les clés `powershell_RASAPI32` et `powershell_RASMANCS`. De plus, l'échantillon tente de communiquer avec le domaine `update.malsight.lab`.",
+  "behaviors": [
+    {
+      "summary": "Configuration des mécanismes de traçage PowerShell",
+      "evidence": "L'échantillon écrit de multiples valeurs de registre sous les chemins `HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32` et `HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS`. Ces écritures incluent la configuration des paramètres de traçage tels que `EnableFileTracing`, `EnableAutoFileTracing`, `EnableConsoleTracing`, `FileTracingMask`, `ConsoleTracingMask`, `MaxFileSize`, et `FileDirectory`.",
+      "kind": "observed"
+    },
+    {
+      "summary": "Tentative de communication réseau externe",
+      "evidence": "L'échantillon a interagi avec le domaine `update.malsight.lab` (source : sysmon).",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "f8a938c6909044c78ef5a18ef7436bb9eedc48c2370c256d0823a8b5c21d7681",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "ddeb822a26e2e57bca8f7dbbff7e8468",
+      "source": "fichier"
+    },
+    {
+      "type": "url",
+      "value": "http://update.malsight.lab/outil.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "domain",
+      "value": "update.malsight.lab",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\outil.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\ConsoleTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableAutoFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableConsoleTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\FileDirectory",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\FileTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\MaxFileSize",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\ConsoleTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableAutoFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableConsoleTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\FileDirectory",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\FileTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\MaxFileSize",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\Software\\Microsoft\\Tracing\\powershell_RASAPI32",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\Software\\Microsoft\\Tracing\\powershell_RASMANCS",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1071.001",
+      "name": "Web Protocols",
+      "tactic": "command-and-control",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Le domaine `update.malsight.lab` a été observé via sysmon, suggérant une tentative de résolution DNS."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Détection : Mettre en place des règles de surveillance (Sysmon/Sigma) pour détecter toute modification ou lecture des clés de registre associées au traçage PowerShell, notamment : HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\* et HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\*.",
+    "Durcissement : Limiter les droits d'écriture sur les clés de registre de traçage PowerShell pour les utilisateurs non-administrateurs, afin de prévenir la modification des paramètres de logging par des processus non fiables.",
+    "Détection : Bloquer au niveau du pare-feu ou de la proxy tout trafic sortant vers le domaine 'update.malsight.lab' et l'URL 'http://update.malsight.lab/outil.txt'.",
+    "Détection : Surveiller la création de fichiers dans le chemin 'C:\\travail\\outil.txt' et les tentatives de téléchargement de fichiers depuis des sources non autorisées.",
+    "Remédiation : Mettre à jour les signatures antivirus et EDR avec les hachages SHA256 (f8a938c6909044c78ef5a18ef7436bb9eedc48c2370c256d0823a8b5c21d7681) et MD5 (ddeb822a26e2e57bca8f7dbbff7e8468) pour bloquer l'exécution de l'échantillon."
+  ],
+  "uncertainties": [
+    "L'activité réseau observée avec le domaine `update.malsight.lab` est une tentative, car aucune preuve de résolution IP réussie, de connexion établie ou d'échange de données n'a été fournie dans les données d'analyse."
+  ],
+  "rejected_claims": [
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-NET",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-FILE",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-HASH"
+  ]
+}

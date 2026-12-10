@@ -1,0 +1,85 @@
+{
+  "sample": {
+    "filename": "T01_persistance_run.ps1",
+    "sha256": "fa227aed8895a3786b1bf853bcbc5f43fafbc6fe6854fb65cb6a34476dc1cb6e",
+    "md5": "a28653ca8cf8274a353b629a62c4d1b6",
+    "size": 2146,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell, a été observé effectuant trois actions principales : l'établissement d'une persistance système via une clé de registre de démarrage utilisateur, la création ou la modification d'un fichier local, et l'interaction avec un domaine spécifique. Toutes ces actions sont attribuées au processus `powershell.exe` lancé par l'échantillon.",
+  "behaviors": [
+    {
+      "summary": "Établissement d'une persistance système via une clé de registre de démarrage utilisateur.",
+      "evidence": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest",
+      "kind": "observed"
+    },
+    {
+      "summary": "Création ou écriture d'un fichier de données dans le répertoire local.",
+      "evidence": "C:\\travail\\malsight_test.txt",
+      "kind": "observed"
+    },
+    {
+      "summary": "Tentative d'interaction avec un domaine externe.",
+      "evidence": "test.malsight.lab",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "fa227aed8895a3786b1bf853bcbc5f43fafbc6fe6854fb65cb6a34476dc1cb6e",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "a28653ca8cf8274a353b629a62c4d1b6",
+      "source": "fichier"
+    },
+    {
+      "type": "domain",
+      "value": "test.malsight.lab",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_test.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1547.001",
+      "name": "Registry Run Keys / Startup Folder",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest"
+    },
+    {
+      "id": "T1592",
+      "name": "Gather Victim Host Information",
+      "tactic": "reconnaissance",
+      "source": "llm",
+      "confidence": "low",
+      "evidence": "test.malsight.lab"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre de démarrage (Run keys) pour détecter l'ajout de chemins d'exécution non standard. (Aucun identifiant D3FEND spécifique)",
+    "Mettre en place une surveillance DNS pour détecter les tentatives de résolution de domaines connus ou suspects (ex: test.malsight.lab). (Aucun identifiant D3FEND spécifique)",
+    "Surveiller les opérations de création ou de modification de fichiers dans des répertoires utilisateur non standard (ex: C:\\travail). (Aucun identifiant D3FEND spécifique)",
+    "Analyser les hachages (SHA256, MD5) des fichiers exécutables pour les comparer à des bases de données de menaces connues."
+  ],
+  "uncertainties": [
+    "Nom ATT&CK corrigé pour T1592 : « Gather Victim Identity » -> « Gather Victim Host Information » (base officielle)"
+  ],
+  "rejected_claims": []
+}

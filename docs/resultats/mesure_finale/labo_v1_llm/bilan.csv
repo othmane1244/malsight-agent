@@ -1,0 +1,5 @@
+echantillon,attack_attendues,attack_trouvees,attack_vraies,attack_vraies_tol,attack_en_trop,attack_en_trop_tol,attack_ratees,iocs,suggestions,comportements,rejets,temps_s,json_valide
+T13,T1547.001,—,0,0,—,—,T1547.001,1/1,1 / 1 (T1547.001),0 / 1,0,39.3,oui
+T14,T1053.005,—,0,0,—,—,T1053.005,2/2,1 / 1 (T1053.005),2 / 0,0,54.9,oui
+T15,T1033,—,0,0,—,—,T1033,1/1,"0 / 3 (T1059, T1105, T1547)",3 / 0,0,54.5,oui
+T16,T1546.013,—,0,0,—,—,T1546.013,1/1,0 / 0,2 / 0,2,57.7,oui

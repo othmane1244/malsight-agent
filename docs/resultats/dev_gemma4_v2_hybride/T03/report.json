@@ -1,0 +1,122 @@
+{
+  "sample": {
+    "filename": "T03_service.ps1",
+    "sha256": "bd8fd8f188f1c0310a195806b74e512c7fb0eacca6daeadbf2dafa54c2ffa01f",
+    "md5": "bbe26e04013dda9baceada038738c305",
+    "size": 942,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell (`T03_service.ps1`), a été observé en train de modifier de manière extensive des clés de registre système. L'action principale est la création ou la modification d'une entrée de service Windows nommée `MalsightTest`. Ces modifications visent à établir une persistance en configurant les paramètres essentiels d'un service système, ce qui est une technique de persistance bien établie.",
+  "behaviors": [
+    {
+      "summary": "Création et configuration d'un service Windows pour établir la persistance.",
+      "evidence": "Les modifications suivantes ont été observées dans le registre, attribuées à `services.exe (852)` : \n- Création de la clé de service : `HKLM\\System\\CurrentControlSet\\Services\\MalsightTest`\n- Définition des paramètres de service : `HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\Type`, `HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\Start`, `HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ErrorControl`, `HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ImagePath`, `HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\DisplayName`, et `HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ObjectName`.",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "bd8fd8f188f1c0310a195806b74e512c7fb0eacca6daeadbf2dafa54c2ffa01f",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "bbe26e04013dda9baceada038738c305",
+      "source": "fichier"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\DisplayName",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ErrorControl",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ImagePath",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ObjectName",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\Start",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\Type",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [
+    {
+      "id": "T1543.003",
+      "name": "Windows Service",
+      "tactic": "persistence, privilege-escalation",
+      "source": "rule",
+      "confidence": "high",
+      "evidence": "règle R-T1543.003-registre : HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ImagePath (services.exe (852))"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "T1112",
+      "name": "Modify Registry",
+      "tactic": "defense-impairment, persistence",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Modification de clés de registre système, notamment `HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ImagePath`."
+    }
+  ],
+  "countermeasures": [
+    {
+      "id": "D3-SCP",
+      "name": "System Configuration Permissions",
+      "technique": "T1543.003",
+      "tactic": "Harden",
+      "artifact": "System Configuration Database",
+      "url": "https://d3fend.mitre.org/technique/d3f:SystemConfigurationPermissions/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-RD",
+      "name": "Restore Database",
+      "technique": "T1543.003",
+      "tactic": "Restore",
+      "artifact": "Database",
+      "url": "https://d3fend.mitre.org/technique/d3f:RestoreDatabase/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-DI",
+      "name": "Data Inventory",
+      "technique": "T1543.003",
+      "tactic": "Model",
+      "artifact": "Database",
+      "url": "https://d3fend.mitre.org/technique/d3f:DataInventory/",
+      "source": "d3fend"
+    }
+  ],
+  "recommendations": [
+    "Détection : Surveiller les modifications des clés de registre sous HKLM\\System\\CurrentControlSet\\Services pour détecter la création ou la modification de services non autorisés. Les chemins spécifiques à surveiller incluent HKLM\\System\\CurrentControlSet\\Services\\MalsightTest.* (Sysmon Event ID 12/13).",
+    "Durcissement : Appliquer des restrictions de permissions sur les clés de registre de services critiques pour limiter la capacité des utilisateurs ou des processus non privilégiés à créer ou modifier des services système. (D3-SCP)",
+    "Remédiation : En cas de détection de services persistants non désirés, procéder à la suppression des clés de registre associées au service, notamment HKLM\\System\\CurrentControlSet\\Services\\MalsightTest, et à la suppression des fichiers binaires associés (ex. services.exe).",
+    "Détection : Mettre en place des règles de détection (YARA/Sigma) ciblant la séquence d'écriture des clés de registre nécessaires à l'installation d'un service (ex. création de la clé de service, puis écriture de l'ImagePath et du Start value)."
+  ],
+  "uncertainties": [],
+  "rejected_claims": []
+}

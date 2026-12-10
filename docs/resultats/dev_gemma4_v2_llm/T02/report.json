@@ -1,0 +1,134 @@
+{
+  "sample": {
+    "filename": "T02_tache_planifiee.ps1",
+    "sha256": "cc7ed63f0672353ffeaf5dbc1b7a6e5ffe70858c5c433feeda6b401cdfaba47b",
+    "md5": "179a3d0948ee1f3502db8a063b4eeed8",
+    "size": 1119,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell (`T02_tache_planifiee.ps1`), n'a pas d'appels API ou d'imports statiques visibles. L'analyse dynamique montre que l'activité observée est entièrement centrée sur la manipulation du planificateur de tâches de Windows (Task Scheduler). Ces actions (écriture de clés de registre et création de fichiers) sont attribuées à un processus système (`svchost.exe`) et consistent en la création ou la modification de structures de tâches planifiées, y compris des chemins de fichiers et des clés de registre spécifiques au cache des tâches.",
+  "behaviors": [
+    {
+      "summary": "Création et modification de tâches planifiées de Windows",
+      "evidence": "L'échantillon est associé à des écritures multiples dans le cache des tâches de registre, indiquant la définition de tâches spécifiques.",
+      "kind": "inferred"
+    },
+    {
+      "summary": "Déploiement d'un fichier de tâche dans le système",
+      "evidence": "Un fichier est écrit dans le répertoire des tâches système, et des clés de registre associées sont créées pour référencer ce fichier.",
+      "kind": "inferred"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "cc7ed63f0672353ffeaf5dbc1b7a6e5ffe70858c5c433feeda6b401cdfaba47b",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "179a3d0948ee1f3502db8a063b4eeed8",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\Windows\\System32\\Tasks\\MalsightTest",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Plain\\{7497102D-8538-4CE3-BADF-E83613BEE80F}",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{7497102D-8538-4CE3-BADF-E83613BEE80F}",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{7497102D-8538-4CE3-BADF-E83613BEE80F}\\Actions",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{7497102D-8538-4CE3-BADF-E83613BEE80F}\\DynamicInfo",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{7497102D-8538-4CE3-BADF-E83613BEE80F}\\Hash",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{7497102D-8538-4CE3-BADF-E83613BEE80F}\\Path",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{7497102D-8538-4CE3-BADF-E83613BEE80F}\\Schema",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{7497102D-8538-4CE3-BADF-E83613BEE80F}\\Triggers",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{7497102D-8538-4CE3-BADF-E83613BEE80F}\\URI",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree\\MalsightTest",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree\\MalsightTest\\Id",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree\\MalsightTest\\Index",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree\\MalsightTest\\SD",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1053.005",
+      "name": "Scheduled Task",
+      "tactic": "execution, persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{7497102D-8538-4CE3-BADF-E83613BEE80F}\\Actions, HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{7497102D-8538-4CE3-BADF-E83613BEE80F}\\Triggers, HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree\\MalsightTest"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre associées aux tâches planifiées (TaskCache) pour détecter toute création ou modification non autorisée. (D3-REGISTRY_MONITORING)",
+    "Appliquer le principe du moindre privilège pour limiter les utilisateurs et les processus capables de créer ou de modifier des tâches planifiées système (T1053.12).",
+    "Utiliser des règles de détection (ex: Sysmon) pour alerter sur l'écriture de données dans les chemins de registre suivants : HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\*.",
+    "Nettoyer les IOCs identifiés : supprimer le fichier 'C:\\Windows\\System32\\Tasks\\MalsightTest' et toutes les clés de registre associées aux tâches planifiées listées dans les données d'échantillon."
+  ],
+  "uncertainties": [
+    "L'attribution de toutes les observations dynamiques est faite à `service_window` (via `svchost.exe (1448)`), et non directement au processus de l'échantillon. Il est incertain si l'échantillon a déclenché cette activité ou si elle est une activité de fond du système.",
+    "Preuve non retrouvée dans le dossier de cas (L'échantillon est associé à des écritures multiples dans le cache des tâches de registre, indiquant la définition de tâches spécifiques.) : « Création et modification de tâches planifiées de Windows »",
+    "Preuve non retrouvée dans le dossier de cas (Un fichier est écrit dans le répertoire des tâches système, et des clés de registre associées sont créées pour référencer ce fichier.) : « Déploiement d'un fichier de tâche dans le système »"
+  ],
+  "rejected_claims": []
+}

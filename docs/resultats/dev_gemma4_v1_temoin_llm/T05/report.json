@@ -1,0 +1,85 @@
+{
+  "sample": {
+    "filename": "T05_registre.ps1",
+    "sha256": "5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e",
+    "md5": "abd04bcc990942fbf87ef91ba187bc1e",
+    "size": 1058,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T05_registre.ps1`) qui exécute des modifications de registre dans le profil utilisateur actuel (HKCU). Ces modifications consistent à créer et écrire des valeurs sous la clé `MalsightTest`. Aucune activité réseau n'a été observée. Les autres modifications de registre et l'écriture de fichiers sont attribuées à des processus système (svchost.exe) et ne représentent pas le comportement primaire de l'échantillon.",
+  "behaviors": [
+    {
+      "summary": "Modification du registre dans le profil utilisateur (HKCU)",
+      "evidence": "Création et écriture de clés sous `HKCU\\Software\\MalsightTest` et `HKCU\\Software\\MalsightTest\\Config`.",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "abd04bcc990942fbf87ef91ba187bc1e",
+      "source": "fichier"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\MalsightTest",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\MalsightTest\\Config",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\Setting",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\appType",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\wnsId",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre spécifiques aux notifications Windows (ex: `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power`) pour détecter toute altération non sollicitée.",
+    "Mettre en place une surveillance des écritures dans les chemins de cache de tâches planifiées (ex: `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\*`) pour détecter l'ajout ou la modification de tâches par des processus non système.",
+    "Surveiller les accès et les modifications des fichiers de base de données de notifications (ex: `C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal`) pour identifier des processus accédant à ces fichiers en dehors des services système connus.",
+    "Surveiller les tentatives d'écriture de clés de registre dans des chemins de test ou de configuration non standards (ex: `HKCU\\Software\\MalsightTest`) pour détecter des tentatives de persistance ou de test de l'environnement."
+  ],
+  "uncertainties": [
+    "L'intention des clés de registre créées (`MalsightTest`) n'est pas claire et pourrait être une simple activité de test ou de configuration légitime, car elles ne correspondent pas à des chemins de registre standard de Windows."
+  ],
+  "rejected_claims": [
+    "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1547.001"
+  ]
+}

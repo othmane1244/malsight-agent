@@ -1,0 +1,96 @@
+{
+  "sample": {
+    "filename": "T12_scenario_combine.ps1",
+    "sha256": "561a7e11d3359407846f22cabacbe578fe4b49555660b122e90cd9c2d1d39586",
+    "md5": "acbdc6e0398ec6b1e8d774cd8e32b8bf",
+    "size": 1904,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell (`T12_scenario_combine.ps1`), exécute plusieurs actions typiques de reconnaissance et de persistance. Il commence par collecter des informations système en exécutant `systeminfo.exe`. Il établit ensuite une persistance en écrivant une clé de registre dans `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run`. Enfin, il crée un fichier local et tente d'établir une communication réseau avec le domaine `c2.malsight.lab`.",
+  "behaviors": [
+    {
+      "summary": "Collecte d'informations système (Reconnaissance)",
+      "evidence": "Exécution de l'outil système : \"C:\\Windows\\system32\\systeminfo.exe\"",
+      "kind": "observed"
+    },
+    {
+      "summary": "Établissement de persistance au niveau du registre",
+      "evidence": "Création de la clé de registre : HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12",
+      "kind": "observed"
+    },
+    {
+      "summary": "Création d'un fichier local",
+      "evidence": "Création du fichier : C:\\travail\\malsight_t12_info.txt",
+      "kind": "observed"
+    },
+    {
+      "summary": "Tentative de communication réseau externe",
+      "evidence": "Observation du domaine : c2.malsight.lab",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "561a7e11d3359407846f22cabacbe578fe4b49555660b122e90cd9c2d1d39586",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "acbdc6e0398ec6b1e8d774cd8e32b8bf",
+      "source": "fichier"
+    },
+    {
+      "type": "domain",
+      "value": "c2.malsight.lab",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t12_info.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1082",
+      "name": "System Information Discovery",
+      "tactic": "discovery",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Exécution de \"C:\\Windows\\system32\\systeminfo.exe\" pour la collecte d'informations système."
+    },
+    {
+      "id": "T1547.001",
+      "name": "Registry Run Keys / Startup Folder",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Écriture de la clé de registre HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12 pour la persistance."
+    },
+    {
+      "id": "T1071.001",
+      "name": "Web Protocols",
+      "tactic": "command-and-control",
+      "source": "llm",
+      "confidence": "low",
+      "evidence": "Observation du domaine c2.malsight.lab, suggérant une communication via un protocole applicatif."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre de démarrage utilisateur (Run keys) pour détecter l'ajout de chemins non autorisés. (Détection)",
+    "Mettre en place une surveillance réseau pour détecter les tentatives de résolution DNS ou les connexions sortantes vers des domaines de type C2 connus ou suspects. (Détection)",
+    "Surveiller la création de fichiers dans des répertoires utilisateurs (ex: C:\\travail) et analyser leur contenu ou leur extension pour détecter des fuites d'informations. (Détection)",
+    "Effectuer une analyse de hachage des fichiers suspects (SHA256: 561a7e11d3359407846f22cabacbe578fe4b49555660b122e90cd9c2d1d39586, MD5: acbdc6e0398ec6b1e8d774cd8e32b8bf) pour maintenir une base de données de menaces à jour. (Remédiation)"
+  ],
+  "uncertainties": [],
+  "rejected_claims": []
+}

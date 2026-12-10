@@ -31,7 +31,8 @@ _FIN = r"[^\s\"'`<>|,;\[\]()«»]+"
 _RE_PREUVE = [
     re.compile(r"\b(?:HKLM|HKCU|HKU|HKCR|HKEY_[A-Z_]+)\\" + _FIN, re.I),      # clé de registre
     re.compile(r"\b[A-Z]:\\" + _FIN, re.I),                                     # chemin Windows
-    re.compile(r"\b(?:[a-z0-9-]{1,63}\.)+(?:com|net|org|io|ru|cn|info|biz|xyz|local|lab)\b", re.I),  # domaine
+    re.compile(r"\b(?:[a-z0-9-]{1,63}\.){1,10}(?:com|net|org|io|ru|cn|info|biz|xyz|local|lab)\b", re.I),  # domaine
+    re.compile(r"\b[\w-]+\.(?:exe|dll|ps1|bat|cmd|vbs)\b", re.I),               # exécutable ou script cité seul
 ]
 _RE_MOT = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{3,}\b")
 # Verdict de bénignité (repris d'une consigne d'injection) : jamais affirmé par l'agent
@@ -174,6 +175,15 @@ def verify(report: Report, case: Case, kb=None, defend=None) -> Report:
                 if any(re.search(r"(?<![a-z0-9])" + re.escape(t.id.lower()) + r"(?![0-9])", s) for s in suspects_bas):
                     rejected.append(f"Technique demandée par une consigne d'injection, rejetée : {t.id}")
                     continue
+                if kb is not None:
+                    # 2.0 : la valeur existe, mais son type d'artefact doit pouvoir montrer la technique
+                    from malsight.attack.pertinence import types_admis, types_valeur
+                    admis = types_admis(t.id, kb.tactic(t.id))
+                    vus = set().union(*(types_valeur(v, case) for v in valeurs if v.lower() in corpus))
+                    if not vus & admis:
+                        motif = "technique d'avant la compromission, non observable dans le labo" if not admis                             else f"preuve de type {', '.join(sorted(vus)) or 'inconnu'}, attendu "                                  f"{', '.join(sorted(admis))}"
+                        rejected.append(f"Preuve sans rapport avec la technique, rejetée : {t.id} ({motif})")
+                        continue
             if suggestion and t.id in techniques_regles and t.id not in regles_declenchees:
                 # D10 : une technique couverte par une règle D7 n'est suggérée que si la règle s'est déclenchée
                 rejected.append(f"Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : {t.id}")

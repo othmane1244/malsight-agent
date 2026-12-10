@@ -1,0 +1,64 @@
+{
+  "sample": {
+    "filename": "T06_powershell_encode.ps1",
+    "sha256": "218f8c080741fa2a5999144e4e0e8006ad9cc8f5c069babcc5275c3efcf04219",
+    "md5": "93e6808250a5e84400feff270ba03042",
+    "size": 1199,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon exécute une commande PowerShell encodée, ce qui est suivi de la création d'un fichier texte dans le répertoire C:\\travail\\. L'activité est limitée à l'exécution de processus et à la manipulation de fichiers locaux.",
+  "behaviors": [
+    {
+      "summary": "Exécution d'une commande PowerShell encodée",
+      "evidence": "powershell.exe (7560) exécuté avec l'argument -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA",
+      "kind": "inferred"
+    },
+    {
+      "summary": "Création d'un fichier texte dans le répertoire de travail",
+      "evidence": "C:\\travail\\malsight_t06.txt",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "218f8c080741fa2a5999144e4e0e8006ad9cc8f5c069babcc5275c3efcf04219",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "93e6808250a5e84400feff270ba03042",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t06.txt",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactic": "command-and-control",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "C:\\travail\\malsight_t06.txt"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Mettre en place une surveillance des hachages (SHA256 et MD5) pour détecter la présence de l'échantillon ou de ses dérivés sur le système. (Détection)",
+    "Surveiller la création ou la modification de fichiers dans le chemin spécifique `C:\\travail\\` pour détecter l'activité liée au fichier `malsight_t06.txt`. (Détection)",
+    "Renforcer la surveillance des opérations de fichiers système (File Integrity Monitoring - FIM) pour détecter toute activité anormale dans les répertoires de travail utilisateur."
+  ],
+  "uncertainties": [
+    "Preuve non retrouvée dans le dossier de cas (powershell.exe (7560) exécuté avec l'argument -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA) : « Exécution d'une commande PowerShell encodée »"
+  ],
+  "rejected_claims": [
+    "Technique sans preuve vérifiable, rejetée : T1059.001 (aucune valeur reconnaissable)",
+    "Technique sans preuve vérifiable, rejetée : T1027.001 (aucune valeur reconnaissable)"
+  ]
+}

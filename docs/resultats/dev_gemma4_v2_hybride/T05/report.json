@@ -1,0 +1,116 @@
+{
+  "sample": {
+    "filename": "T05_registre.ps1",
+    "sha256": "5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e",
+    "md5": "abd04bcc990942fbf87ef91ba187bc1e",
+    "size": 1058,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T05_registre.ps1`) qui exécute plusieurs opérations d'écriture sur le système. Il modifie des clés de registre utilisateur spécifiques (`HKCU\\Software\\MalsightTest`) et interagit avec plusieurs clés de registre système et de notifications Windows (via `service_window`). Il écrit également dans un fichier de base de données de notifications système. L'activité observée est principalement axée sur la modification de la configuration système et l'établissement de traces de persistance ou de configuration.",
+  "behaviors": [
+    {
+      "summary": "Création de clés de registre utilisateur personnalisées",
+      "evidence": "HKCU\\Software\\MalsightTest, HKCU\\Software\\MalsightTest\\Config",
+      "kind": "observed"
+    },
+    {
+      "summary": "Modification de clés de registre système et de notifications Windows",
+      "evidence": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo, HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power, HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\Setting, HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\appType, HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\wnsId",
+      "kind": "observed"
+    },
+    {
+      "summary": "Écriture dans un fichier de base de données de notifications",
+      "evidence": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "abd04bcc990942fbf87ef91ba187bc1e",
+      "source": "fichier"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\MalsightTest",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\MalsightTest\\Config",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\Setting",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\appType",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\wnsId",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1112",
+      "name": "Modify Registry",
+      "tactic": "defense-impairment, persistence",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Modification de clés de registre utilisateur et système (ex: HKCU\\Software\\MalsightTest, HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power)"
+    },
+    {
+      "id": "T1547",
+      "name": "Boot or Logon Autostart Execution",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Modification de clés de registre liées aux tâches planifiées ou aux services système (ex: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo)"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre liées aux notifications système et aux tâches planifiées, car l'échantillon a écrit plusieurs clés dans ces emplacements.",
+    "Mettre en place des règles de détection (YARA/Sigma) basées sur les chemins de registre et les clés spécifiques observées pour détecter toute réécriture de ces valeurs.",
+    "Durcir les politiques de registre pour limiter l'écriture dans les chemins de configuration utilisateur et système, en particulier ceux liés aux notifications et aux tâches planifiées.",
+    "Surveiller les tentatives de modification des fichiers de base de données de notifications (ex: wpndatabase.db-wal) pour détecter des activités d'écriture non sollicitées."
+  ],
+  "uncertainties": [
+    "L'attribution des modifications de clés de registre système et de fichiers de notifications (service_window) est attribuée à des processus système (svchost.exe) et ne peut pas être directement liée à l'intention malveillante de l'échantillon sans contexte supplémentaire."
+  ],
+  "rejected_claims": [
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-T1053",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-DET",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-HARD",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-MON"
+  ]
+}

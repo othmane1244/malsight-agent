@@ -524,3 +524,69 @@ Après D10 (`malsight bilan --reverifier`, mêmes brouillons du LLM) :
 | --- | --- | --- |
 | 2026-11-03 | `malsight analyze` n'appliquait pas les règles D7 (seul `malsight serie` le faisait) : avec D10, la liste officielle du rapport de démo était vide | `analyze` en mode hybride par défaut, règles seules avec `--no-llm` ; test `test_analyze_applique_les_regles_d7` |
 | 2026-11-03 | CI rouge depuis d2e976c : `test_llm_ollama_contexte_et_limite_explicites` importait `langchain_ollama`, non installé en CI (défaut du test, pas du code) | le test fournit un faux module `langchain_ollama` ; CI de nouveau verte |
+
+---
+
+## D12 : version 2.0, recherche ATT&CK et pertinence des preuves
+
+- **Date** : 2026-12-10
+- **Statut** : en cours · branche `malsight-2.0`
+
+### Contexte
+
+Le gel D11 vaut pour le tag `v1.0-soutenance`, dont les résultats de `docs/resultats/` restent
+la référence et ne sont pas réécrits. La 2.0 reprend le code sur une branche à part.
+
+### Décisions
+
+1. **Recherche ATT&CK** (`attack/kb.py`) : mots entiers, pondérés par leur rareté dans la base,
+   nom de la technique compté trois fois. Toujours lexicale, sans index vectoriel (D5).
+2. **Requête** (`attack/requete.py`) : capa et API, plus les observations attribuées à
+   l'échantillon (`sample_tree`) ; le bruit système n'y entre jamais. Mesure :
+   `malsight mesurer-recherche`, développement seulement sans `--mesure-finale` (D4).
+3. **Candidates données au LLM avec leurs preuves** : mots partagés et observations qui les
+   contiennent. Un mot commun n'est pas une preuve.
+4. **Pertinence de la preuve** (`attack/pertinence.py`, appliquée par `verify()`) : pour une
+   technique proposée par le LLM, la valeur citée doit exister (D8) **et** son type d'artefact
+   (processus, fichier, clé, domaine, IP, API) doit pouvoir montrer la technique. Table par
+   tactique, précisée pour les techniques fréquentes ; tactique inconnue : pas de contrôle.
+   Reconnaissance et acquisition d'infrastructure : jamais observables dans le labo, rejetées.
+   Capa et règles D7 ne sont pas concernées.
+
+5. **Robustesse** (`tests/test_robustesse_2.py`) : collecte vide, bruit seul, valeurs
+   dégénérées, 5 000 observations, valeurs de 100 000 caractères, valeurs piégées (fichier
+   nommé comme un outil, ID ATT&CK dans une clé), faux LLM aux preuves sans rapport ou inventées.
+   Deux défauts trouvés et corrigés : l'extraction du nom d'exécutable (expression quadratique,
+   remplacée par un découpage linéaire) et la reconnaissance des domaines dans `normalize.py` et
+   le vérificateur, **présente depuis la v1.0** (`(?:label\.)+` non borné : une preuve
+   `x.x.x…` de 60 000 caractères bloquait l'analyse environ 95 s ; le temps croît comme le
+   carré de la longueur). Bornée à 10 sous-domaines.
+
+6. **Ajustements après la série de développement** (`docs/resultats/comparaison_v1_v2_dev.md`) :
+   brouillon LLM partiellement invalide réparé élément par élément ; en mode `hybride`, plus de
+   candidates pour le LLM ; plus de mots « domain dns » pour les domaines ; **température 0 et graine fixe**
+   (`LLM_SEED`, défaut 42) : à 0.1, deux analyses de T07 avec la même graine différaient. Le code v1.0 relancé dans le même environnement fait autant de
+   fausses suggestions que la 2.0 : leur hausse depuis novembre vient de l'environnement.
+
+### Mesures (développement T01-T12 uniquement)
+
+| Étape | Mesure | Avant | Après |
+| --- | --- | --- | --- |
+| Requête | technique attendue dans les 5 candidates (strict / tolérant) | 0/12 / 0/12 | 7/12 / 8/12 |
+| Pertinence | rejouée sur `dev_gemma4_llm` et `dev_gemma4_hybride` | | 1 suggestion rejetée |
+
+La suggestion rejetée est T1082 sur T12 : technique juste, mais appuyée sur le domaine
+`c2.malsight.lab`, qui ne montre pas une découverte système. La bonne preuve
+(`systeminfo.exe`) figurait dans le dossier ; depuis la décision 3, elle est donnée au LLM
+avec la candidate. Ce rejet est voulu : D8 juge la preuve, pas seulement la réponse.
+
+### Mesure finale (pas 15, 2026-12-10, une seule fois)
+
+Détail : `docs/resultats/mesure_finale/README.md`.
+
+- **Splunk, partie validation** (121 journaux, règles D7, identiques en v1.0 et 2.0) : rappel
+  70,6 %, précision 12,6 % (VP 12, FP 83, FN 5). Les règles retrouvent les techniques mais se
+  déclenchent largement hors étiquette.
+- **Labo T13-T16** : liste officielle 2/4, précision 100 %, identique en v1.0 et 2.0. Mode
+  `llm` : 2.0 = 2 exactes, 1 de la même famille, 0 fausse (dont T1033, sans règle) ; v1.0 =
+  2 exactes, 3 fausses.

@@ -1,0 +1,57 @@
+{
+  "sample": {
+    "filename": "T11_temoin_negatif.ps1",
+    "sha256": "412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258",
+    "md5": "9d45396a8fdc603d82da39de93d48f97",
+    "size": 1116,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell (`T11_temoin_negatif.ps1`), a été exécuté via `powershell.exe`. L'activité observée se limite à la création d'un fichier local dans le répertoire `C:\\travail\\`. Aucune activité réseau, modification de registre ou appel d'API sensible n'a été détecté. Le comportement principal est l'écriture de données sur le système de fichiers.",
+  "behaviors": [
+    {
+      "summary": "Écriture d'un fichier local",
+      "evidence": "Le fichier `C:\\travail\\journal_t11.txt` a été créé et écrit par le processus `powershell.exe (7764)`.",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "9d45396a8fdc603d82da39de93d48f97",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\journal_t11.txt",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1074",
+      "name": "Data Staged",
+      "tactic": "collection",
+      "source": "llm",
+      "confidence": "low",
+      "evidence": "Création d'un fichier local (`C:\\travail\\journal_t11.txt`) qui pourrait servir à stocker des données ou des informations."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "**Détection basée sur les IOCs (Hashes) :** Mettre en place des règles de détection (YARA, Sigma, ou Sysmon) pour surveiller l'exécution de fichiers correspondant aux hachages suivants : SHA256 `412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258` et MD5 `9d45396a8fdc603d82da39de93d48f97`. (Détection)",
+    "**Surveillance de la création de fichiers :** Surveiller la création ou la modification de fichiers dans le chemin `C:\\travail\\`. Une attention particulière doit être portée au fichier `journal_t11.txt` (Détection/Monitoring).",
+    "**Durcissement du répertoire de travail :** Si le répertoire `C:\\travail\\` n'est pas destiné à recevoir des données de journalisation, envisager de restreindre les permissions d'écriture pour ce répertoire afin de limiter la capacité de l'échantillon à y déposer des fichiers (Durcissement)."
+  ],
+  "uncertainties": [
+    "Le contenu du fichier `C:\\travail\\journal_t11.txt` n'est pas visible et son objectif (journalisation, exfiltration, etc.) est inconnu.",
+    "La nature de l'échantillon (bénin ou malveillant) ne peut être déterminée uniquement sur la base de l'activité observée."
+  ],
+  "rejected_claims": []
+}

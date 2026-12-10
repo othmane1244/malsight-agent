@@ -3,7 +3,7 @@
 Sources : docs/resultats/<série>/bilan.json et <Tnn>/report.json (jeu local), docs/resultats/
 injection_gemma4_e4b/criteres.md (test anti-injection), data/datasets/splunk_manifeste.json et
 l'évaluation des règles sur la partie DÉVELOPPEMENT du dataset. La partie validation du dataset
-n'est jamais évaluée ici.
+n'est jamais évaluée ici : son résultat est LU dans le fichier figé de la mesure finale (pas 15).
 """
 from __future__ import annotations
 
@@ -15,15 +15,17 @@ from pathlib import Path
 from malsight.evaluation.serie import scores
 from malsight.schemas import Report
 
-# (identifiant, partie, mode, dossier relatif à la racine du dépôt)
+# (identifiant, partie, mode, dossier relatif à la racine du dépôt) : séries de la version 2.0
+# (tag v2.0-rc) ; validation = mesure finale. Séries v1.0 : docs/resultats/comparaison_v1_v2_dev.md.
 SERIES = (
-    ("dev-regles", "developpement", "regles", "docs/resultats/dev_regles"),
-    ("dev-llm", "developpement", "llm", "docs/resultats/dev_gemma4_llm"),
-    ("dev-hybride", "developpement", "hybride", "docs/resultats/dev_gemma4_hybride"),
-    ("val-regles", "validation", "regles", "docs/resultats/validation/regles"),
-    ("val-llm", "validation", "llm", "docs/resultats/validation/llm"),
-    ("val-hybride", "validation", "hybride", "docs/resultats/validation/hybride"),
+    ("dev-regles", "developpement", "regles", "docs/resultats/dev_v2_regles"),
+    ("dev-llm", "developpement", "llm", "docs/resultats/dev_gemma4_v2_llm"),
+    ("dev-hybride", "developpement", "hybride", "docs/resultats/dev_gemma4_v2_hybride"),
+    ("val-regles", "validation", "regles", "docs/resultats/mesure_finale/labo_v2_regles"),
+    ("val-llm", "validation", "llm", "docs/resultats/mesure_finale/labo_v2_llm"),
+    ("val-hybride", "validation", "hybride", "docs/resultats/mesure_finale/labo_v2_hybride"),
 )
+VALIDATION_DATASET = "docs/resultats/mesure_finale/splunk_validation.json"   # figé, jamais recalculé
 LIBELLES_MODES = {"regles": "Règles seules", "llm": "LLM seul", "hybride": "Hybride"}
 LIBELLES_PARTIES = {"developpement": "Développement", "validation": "Validation"}
 
@@ -155,11 +157,14 @@ class Dataset:
     couverts_par_partie: dict[str, int]
     resume_dev: dict | None = None
     faux_positifs: list[dict] = field(default_factory=list)
+    resume_val: dict | None = None      # lu dans le résultat de la mesure finale, jamais évalué ici
 
 
-def charger_dataset(manifeste: Path, dossier: Path | None = None, evaluer_dev: bool = True) -> Dataset | None:
+def charger_dataset(manifeste: Path, dossier: Path | None = None, evaluer_dev: bool = True,
+                    validation: Path | None = None) -> Dataset | None:
     """Résumé du manifeste et, si les journaux sont présents, évaluation des règles sur la
-    partie développement (jamais la validation)."""
+    partie développement. La validation n'est jamais évaluée : ``validation`` est le fichier
+    JSON de la mesure finale, dont seul le résumé est lu."""
     if not manifeste.exists():
         return None
     m = json.loads(manifeste.read_text(encoding="utf-8"))
@@ -167,6 +172,8 @@ def charger_dataset(manifeste: Path, dossier: Path | None = None, evaluer_dev: b
     par = {p: sum(j["partie"] == p for j in js) for p in LIBELLES_PARTIES}
     cov = {p: sum(j["partie"] == p and bool(j.get("technique_couverte")) for j in js) for p in LIBELLES_PARTIES}
     ds = Dataset(m.get("source", ""), m.get("licence", ""), len(js), par, cov)
+    if validation is not None and validation.exists():
+        ds.resume_val = json.loads(validation.read_text(encoding="utf-8"))["resume"]
     if evaluer_dev and dossier is not None and dossier.exists():
         from malsight.evaluation.dataset import evaluer, resume
         resultats = evaluer(manifeste, dossier, "developpement")

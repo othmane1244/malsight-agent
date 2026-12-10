@@ -1,0 +1,93 @@
+{
+  "sample": {
+    "filename": "T04_script_logon.ps1",
+    "sha256": "75f147e378deae3f4ad4f4bf64b5367f4e8bc203a47b2dfcb114510d54c9a37b",
+    "md5": "79df13f3d86a8156fb0bc208fd4c1536",
+    "size": 998,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell nommé `T04_script_logon.ps1`, a été observé en train d'exécuter des modifications de registre visant à établir des points de persistance. Ces modifications ciblent à la fois les variables d'environnement utilisateur pour les scripts de connexion et le cache des tâches planifiées système. Aucune activité réseau n'a été observée. L'activité est fortement indicative d'une tentative de persistance au niveau du système d'exploitation.",
+  "behaviors": [
+    {
+      "summary": "Établissement de persistance via la modification des scripts de connexion utilisateur.",
+      "evidence": "registry write to HKCU\\Environment\\UserInitMprLogonScript",
+      "kind": "observed"
+    },
+    {
+      "summary": "Modification du cache des tâches planifiées système.",
+      "evidence": "registry write to HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "75f147e378deae3f4ad4f4bf64b5367f4e8bc203a47b2dfcb114510d54c9a37b",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "79df13f3d86a8156fb0bc208fd4c1536",
+      "source": "fichier"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Environment\\UserInitMprLogonScript",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1037.001",
+      "name": "Logon Script (Windows)",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKCU\\Environment\\UserInitMprLogonScript"
+    },
+    {
+      "id": "T1037.003",
+      "name": "Network Logon Script",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKCU\\Environment\\UserInitMprLogonScript"
+    },
+    {
+      "id": "T1037",
+      "name": "Boot or Logon Initialization Scripts",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKCU\\Environment\\UserInitMprLogonScript"
+    },
+    {
+      "id": "T1037.002",
+      "name": "Login Hook",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKCU\\Environment\\UserInitMprLogonScript"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre associées aux scripts de connexion utilisateur (UserInit) pour détecter toute modification non autorisée. (Détection : Sysmon Event ID 12/13, filtrer sur les chemins de registre : HKCU\\Environment\\UserInitMprLogonScript)",
+    "Mettre en place des règles de détection (YARA/Sigma) basées sur les hachages SHA256 et MD5 fournis pour identifier l'échantillon dans le système de fichiers. (Détection : Hachage SHA256 : 75f147e378deae3f4ad4f4bf64b5367f4e8bc203a47b2dfcb114510d54c9a37b)",
+    "Surveiller les modifications des clés de registre de la base de données des tâches planifiées (TaskCache) pour détecter toute tentative de persistance via des tâches système. (Détection : Sysmon Event ID 12/13, filtrer sur les chemins de registre : HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks)",
+    "Durcir les politiques de sécurité pour limiter les droits d'écriture des utilisateurs standards sur les clés de registre critiques de l'environnement et du planificateur de tâches, réduisant ainsi la surface d'attaque pour la persistance.",
+    "Mettre en place une surveillance des appels d'API de manipulation de registre (ex: RegSetValueEx) pour détecter les écritures dans les chemins de persistance connus (UserInit, TaskCache)."
+  ],
+  "uncertainties": [
+    "L'attribution de la modification de la clé HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo est attribuée à 'service_window', ce qui rend l'intention de cette modification incertaine sans contexte supplémentaire.",
+    "Bien que le nom du fichier soit un script de logon, les observations ne montrent que des écritures de registre et non l'exécution effective du script PowerShell."
+  ],
+  "rejected_claims": []
+}

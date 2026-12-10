@@ -1,0 +1,206 @@
+{
+  "sample": {
+    "filename": "T08_decouverte_reseau.ps1",
+    "sha256": "a8957953c905b4f7c069d1f759816f77a93a0334ca0c8436fd91993676a3cf90",
+    "md5": "2006d0747f6ab9022f05118743b17516",
+    "size": 1030,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell, exécute une série d'actions de découverte système et de modification de registre. Il exécute des outils système standards (`ipconfig.exe`, `route.exe`, `arp.exe`) pour collecter des informations réseau. Par la suite, il écrit plusieurs clés de registre sous `HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent` et dépose un fichier texte local (`C:\\travail\\malsight_t08.txt`).",
+  "behaviors": [
+    {
+      "summary": "Exécution d'outils système pour la découverte d'informations réseau (Network Discovery)",
+      "evidence": "L'échantillon exécute successivement les commandes suivantes via powershell.exe : \"C:\\Windows\\system32\\ipconfig.exe\" /all, \"C:\\Windows\\system32\\ROUTE.EXE\" print, et \"C:\\Windows\\system32\\ARP.EXE\" -a.",
+      "kind": "observed"
+    },
+    {
+      "summary": "Modification de clés de registre pour configurer un agent système",
+      "evidence": "L'échantillon écrit plusieurs clés de registre sous la racine HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent, notamment : HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent, HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion, HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters, et HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters\\TrapPollTimeMilliSecs.",
+      "kind": "observed"
+    },
+    {
+      "summary": "Écriture d'un fichier local",
+      "evidence": "Un fichier est créé à l'emplacement : C:\\travail\\malsight_t08.txt.",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "a8957953c905b4f7c069d1f759816f77a93a0334ca0c8436fd91993676a3cf90",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "2006d0747f6ab9022f05118743b17516",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t08.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters\\TrapPollTimeMilliSecs",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [
+    {
+      "id": "T1016",
+      "name": "System Network Configuration Discovery",
+      "tactic": "discovery",
+      "source": "rule",
+      "confidence": "high",
+      "evidence": "règle R-T1016-processus : \"C:\\Windows\\system32\\ipconfig.exe\" /all (powershell.exe (7472))"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "T1547",
+      "name": "Boot or Logon Autostart Execution",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "L'écriture de clés de registre multiples sous HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent suggère une tentative de persistance ou de configuration de service système."
+    }
+  ],
+  "countermeasures": [
+    {
+      "id": "D3-FE",
+      "name": "File Encryption",
+      "technique": "T1016",
+      "tactic": "Harden",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileEncryption/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-DA",
+      "name": "Dynamic Analysis",
+      "technique": "T1016",
+      "tactic": "Detect",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:DynamicAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EFA",
+      "name": "Emulated File Analysis",
+      "technique": "T1016",
+      "tactic": "Detect",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:EmulatedFileAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FA",
+      "name": "File Analysis",
+      "technique": "T1016",
+      "tactic": "Detect",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FIM",
+      "name": "File Integrity Monitoring",
+      "technique": "T1016",
+      "tactic": "Detect",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-PSA",
+      "name": "Process Spawn Analysis",
+      "technique": "T1016",
+      "tactic": "Detect",
+      "artifact": "Create Process",
+      "url": "https://d3fend.mitre.org/technique/d3f:ProcessSpawnAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-SCA",
+      "name": "System Call Analysis",
+      "technique": "T1016",
+      "tactic": "Detect",
+      "artifact": "System Call",
+      "url": "https://d3fend.mitre.org/technique/d3f:SystemCallAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CF",
+      "name": "Content Filtering",
+      "technique": "T1016",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentFiltering/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CM",
+      "name": "Content Modification",
+      "technique": "T1016",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentModification/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CQ",
+      "name": "Content Quarantine",
+      "technique": "T1016",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentQuarantine/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EAL",
+      "name": "Executable Allowlisting",
+      "technique": "T1016",
+      "tactic": "Isolate",
+      "artifact": "Create Process",
+      "url": "https://d3fend.mitre.org/technique/d3f:ExecutableAllowlisting/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EDL",
+      "name": "Executable Denylisting",
+      "technique": "T1016",
+      "tactic": "Isolate",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ExecutableDenylisting/",
+      "source": "d3fend"
+    }
+  ],
+  "recommendations": [
+    "Mettre en place une surveillance des processus enfants (D3-PSA) pour détecter les cas où des outils système comme `ipconfig.exe` sont exécutés par des processus inattendus (ex: `powershell.exe`), afin de détecter les tentatives de découverte réseau (T1016).",
+    "Implémenter un File Integrity Monitoring (D3-FIM) sur les clés de registre critiques, notamment `HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent` et ses sous-clés, pour détecter toute modification non autorisée de la persistance ou des paramètres de configuration.",
+    "Utiliser le Content Filtering (D3-CF) pour bloquer l'exécution ou l'accès aux fichiers basés sur les hachages SHA256 (`a8957953c905b4f7c069d1f759816f77a93a0334ca0c8436fd91993676a3cf90`) et MD5 (`2006d0747f6ab9022f05118743b17516`), et pour bloquer l'accès au chemin de fichier `C:\\travail\\malsight_t08.txt`."
+  ],
+  "uncertainties": [
+    "La modification des clés de registre sous HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent n'indique pas de manière certaine une persistance active (T1547), mais elle est cohérente avec une tentative de configuration de service système."
+  ],
+  "rejected_claims": [
+    "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1082"
+  ]
+}

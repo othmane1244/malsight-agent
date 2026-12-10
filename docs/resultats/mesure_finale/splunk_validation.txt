@@ -1,0 +1,10 @@
+Partie validation : 121 journaux, états {'ok': 119, 'absent': 1, 'hors_perimetre': 1}
+VP 12  FP 83  FN 5  précision 0.126  rappel 0.706  F1 0.214
+  T1016      étiquetés   1  VP   1  FP   4  FN   0  rappel 1.0
+  T1037.001  étiquetés   0  VP   0  FP   0  FN   0  rappel None
+  T1053.005  étiquetés   3  VP   3  FP  11  FN   0  rappel 1.0
+  T1059.001  étiquetés   7  VP   3  FP  22  FN   4  rappel 0.429
+  T1082      étiquetés   1  VP   1  FP  19  FN   0  rappel 1.0
+  T1543.003  étiquetés   3  VP   3  FP  18  FN   0  rappel 1.0
+  T1547.001  étiquetés   2  VP   1  FP   7  FN   1  rappel 0.5
+  T1560      étiquetés   0  VP   0  FP   2  FN   0  rappel None

@@ -6,7 +6,7 @@ Les faits viennent des outils ; l'agent les corrèle et rédige.
 | --- | --- | --- | --- |
 | 1. Laboratoire isolé | Analyse statique et dynamique de l'échantillon | pefile, FLOSS, YARA, capa ; dynamique : Windows Sandbox + Sysmon/Procmon ([D1](decisions.md)), INetSim/CAPEv2 seulement si décidé au jalon J2 | Sorties brutes (JSON, logs) |
 | 2. Normalisation | Fusionner les sorties dans un format unique | Python, Pydantic | `cases/<sha256>/case.json` |
-| 3. Agent IA | Corréler, mapper sur ATT&CK, rédiger | LangGraph, Ollama, mitreattack-python, Chroma | Rapport JSON brut |
+| 3. Agent IA | Corréler, mapper sur ATT&CK, rédiger | Pipeline Python linéaire (pas de LangGraph), règles D7, Ollama via langchain-ollama, base ATT&CK locale (mitreattack-python), recherche lexicale (pas de Chroma, [D5](decisions.md)) | Rapport JSON brut |
 | 4. Vérificateur + rapport | Rejeter tout fait sans preuve, valider les IDs ATT&CK, mettre en forme | Pydantic, Jinja2, stix2 | `rapport.md`, `iocs.stix.json` |
 | 5. Validation humaine | Relire, corriger, publier | — | Rapport final |
 

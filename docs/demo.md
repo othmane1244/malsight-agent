@@ -32,7 +32,16 @@ preuves* (D10, D8). Tout est hors ligne, en local, et rien n'est exécuté par l
 | **2:00-2:50** | Rapport de T12 (terminal 2 terminé) | ouvrir `cases\561a7e11...\rapport.md` | **Techniques officielles** T1082 et T1547.001 avec leur règle et leur preuve ; **suggestions à valider** ; contre-mesures **D3FEND** avec liens ; recommandations ; incertitudes (tentative DNS = tentative, pas de communication). |
 | 2:50-3:00 | — | — | « Le rapport est à valider par un analyste : l'agent assiste, il ne décide pas. » |
 
+## Vérification automatique
+
+`pytest tests/test_demo_t12.py` rejoue l'enchaînement `comparer` → `extract` → `analyze --no-llm` →
+notation → `malsight tableau` sur une collecte T12 synthétique (aucune sandbox, aucun LLM). À lancer
+la veille de la soutenance.
+
 ## Plan B : Ollama lent ou indisponible
+
+- **Ollama arrêté** : `malsight analyze` ne plante plus ; il affiche un avertissement et produit le
+  rapport des outils et des règles (T1082, T1547.001), avec la panne notée dans les incertitudes.
 
 - **À 2:00, l'analyse n'est pas finie** : ouvrir le rapport déjà généré avec le même modèle,
   `docs\resultats\dev_gemma4_hybride\T12\rapport.md` (« même commande, exécutée ce matin ; le

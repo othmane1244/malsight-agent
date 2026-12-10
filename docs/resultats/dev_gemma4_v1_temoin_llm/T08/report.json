@@ -1,0 +1,97 @@
+{
+  "sample": {
+    "filename": "T08_decouverte_reseau.ps1",
+    "sha256": "a8957953c905b4f7c069d1f759816f77a93a0334ca0c8436fd91993676a3cf90",
+    "md5": "2006d0747f6ab9022f05118743b17516",
+    "size": 1030,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell, exécute plusieurs actions de type reconnaissance et de modification de système. Il exécute des outils système standards pour la découverte réseau (`ipconfig.exe`, `route.exe`, `arp.exe`), modifie des clés de registre spécifiques sous `HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent`, et écrit un fichier local sur le système.",
+  "behaviors": [
+    {
+      "summary": "Exécution d'outils système pour la découverte d'informations réseau (Reconnaissance)",
+      "evidence": "L'échantillon exécute successivement : \"C:\\Windows\\system32\\ipconfig.exe\" /all, \"C:\\Windows\\system32\\ROUTE.EXE\" print, et \"C:\\Windows\\system32\\ARP.EXE\" -a. Ces actions sont attribuées à powershell.exe (7472).",
+      "kind": "observed"
+    },
+    {
+      "summary": "Modification de clés de registre spécifiques",
+      "evidence": "L'échantillon interagit avec les clés suivantes, attribuées à ARP.EXE (8168) : HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent, HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion, HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters, et HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters\\TrapPollTimeMilliSecs.",
+      "kind": "observed"
+    },
+    {
+      "summary": "Création d'un fichier local",
+      "evidence": "Un fichier est créé à l'emplacement : C:\\travail\\malsight_t08.txt, attribué à powershell.exe (7472).",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "a8957953c905b4f7c069d1f759816f77a93a0334ca0c8436fd91993676a3cf90",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "2006d0747f6ab9022f05118743b17516",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t08.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters\\TrapPollTimeMilliSecs",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1542",
+      "name": "Pre-OS Boot",
+      "tactic": "stealth, persistence",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Modification de clés de registre sous HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent, suggérant une tentative de persistance ou de configuration système."
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactic": "command-and-control",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Création du fichier C:\\travail\\malsight_t08.txt."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Mettre en place des règles de détection basées sur les hachages SHA256 et MD5 fournis pour bloquer l'exécution de ces fichiers (Détection par hachage).",
+    "Surveiller et alerter sur toute modification ou création des clés de registre listées, en particulier dans la branche HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent, car elles pourraient indiquer une persistance ou une configuration malveillante (Surveillance de registre).",
+    "Effectuer une analyse de l'intégrité des fichiers système et des clés de registre mentionnées pour s'assurer qu'elles correspondent aux valeurs attendues et qu'aucune modification non autorisée n'a eu lieu (Vérification de l'intégrité).",
+    "Mettre en place une politique de restriction des droits d'écriture sur les chemins de fichiers spécifiques (ex: C:\\travail\\) pour limiter la capacité d'un attaquant à déposer des fichiers de manière persistante (Durcissement des chemins de fichiers)."
+  ],
+  "uncertainties": [
+    "Le but exact de la modification des clés de registre sous HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent n'est pas déterminé par les données fournies."
+  ],
+  "rejected_claims": [
+    "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1082"
+  ]
+}

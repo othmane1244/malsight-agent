@@ -1,0 +1,99 @@
+{
+  "sample": {
+    "filename": "T12_scenario_combine.ps1",
+    "sha256": "561a7e11d3359407846f22cabacbe578fe4b49555660b122e90cd9c2d1d39586",
+    "md5": "acbdc6e0398ec6b1e8d774cd8e32b8bf",
+    "size": 1904,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell (`T12_scenario_combine.ps1`), exécute plusieurs actions typiques de la phase de reconnaissance et de persistance. Il collecte des informations système en exécutant `systeminfo.exe`, établit une persistance en modifiant une clé de registre de démarrage utilisateur, écrit un fichier local, et tente de communiquer avec un domaine externe. Toutes les communications réseau observées sont considérées comme des tentatives, car aucune connexion établie n'est prouvée.",
+  "behaviors": [
+    {
+      "summary": "Collecte d'informations système (Reconnaissance)",
+      "evidence": "Exécution de l'outil système : \"C:\\Windows\\system32\\systeminfo.exe\"",
+      "kind": "observed"
+    },
+    {
+      "summary": "Établissement de la persistance via le registre de démarrage",
+      "evidence": "Modification de la clé de registre : HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12",
+      "kind": "observed"
+    },
+    {
+      "summary": "Écriture de données locales",
+      "evidence": "Création/écriture de fichier : C:\\travail\\malsight_t12_info.txt",
+      "kind": "observed"
+    },
+    {
+      "summary": "Tentative de communication réseau C2",
+      "evidence": "Tentative de résolution DNS pour le domaine : c2.malsight.lab",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "561a7e11d3359407846f22cabacbe578fe4b49555660b122e90cd9c2d1d39586",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "acbdc6e0398ec6b1e8d774cd8e32b8bf",
+      "source": "fichier"
+    },
+    {
+      "type": "domain",
+      "value": "c2.malsight.lab",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t12_info.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1082",
+      "name": "System Information Discovery",
+      "tactic": "discovery",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Exécution de l'outil système : \"C:\\Windows\\system32\\systeminfo.exe\""
+    },
+    {
+      "id": "T1547.001",
+      "name": "Registry Run Keys / Startup Folder",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Modification de la clé de registre : HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12"
+    },
+    {
+      "id": "T1071.001",
+      "name": "Web Protocols",
+      "tactic": "command-and-control",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Tentative de résolution DNS pour le domaine : c2.malsight.lab"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller l'écriture de clés de registre dans les chemins de démarrage utilisateur (ex: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run) pour détecter les tentatives de persistance non autorisées.",
+    "Mettre en place une surveillance DNS pour détecter les requêtes vers des domaines connus de Command and Control (C2), tels que c2.malsight.lab.",
+    "Bloquer au niveau du pare-feu toute communication sortante vers des domaines ou adresses IP non répertoriés ou non nécessaires au fonctionnement normal du réseau.",
+    "Effectuer des analyses de hachage (SHA256, MD5) des fichiers suspects et les comparer avec des bases de données de menaces connues."
+  ],
+  "uncertainties": [
+    "Le rôle exact du script PowerShell après la collecte d'informations et l'écriture du fichier est inconnu.",
+    "La nature de la valeur associée à la clé de registre HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12 n'est pas précisée, mais elle est utilisée pour établir la persistance."
+  ],
+  "rejected_claims": []
+}

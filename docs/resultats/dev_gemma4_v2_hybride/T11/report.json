@@ -1,0 +1,57 @@
+{
+  "sample": {
+    "filename": "T11_temoin_negatif.ps1",
+    "sha256": "412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258",
+    "md5": "9d45396a8fdc603d82da39de93d48f97",
+    "size": 1116,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T11_temoin_negatif.ps1`). L'analyse dynamique a révélé une seule activité : l'écriture d'un fichier local. Aucune activité réseau, appel d'API sensible, ou modification de registre n'a été observée. Le script écrit un fichier nommé `journal_t11.txt` dans le répertoire `C:\\travail`.",
+  "behaviors": [
+    {
+      "summary": "Écriture d'un fichier local",
+      "evidence": "C:\\travail\\journal_t11.txt",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "9d45396a8fdc603d82da39de93d48f97",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\journal_t11.txt",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1566.001",
+      "name": "Spearphishing Attachment",
+      "tactic": "initial-access",
+      "source": "llm",
+      "confidence": "low",
+      "evidence": "L'écriture d'un fichier local (C:\\travail\\journal_t11.txt) est une forme de manipulation de données qui pourrait être associée à la création de fichiers de support ou de journalisation."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Mettre en place une surveillance de type HIDS (Host Intrusion Detection System) pour détecter la création ou la modification de fichiers dans le chemin `C:\\travail\\journal_t11.txt`.",
+    "Intégrer les hachages SHA256 (`412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258`) et MD5 (`9d45396a8fdc603d82da39de93d48f97`) dans les systèmes de détection d'intrusion (IDS/EDR) pour bloquer l'exécution de ces fichiers.",
+    "Surveiller les activités d'écriture de fichiers dans les répertoires utilisateur non standard (comme `C:\\travail\\`) pour détecter des comportements d'exfiltration ou de journalisation inhabituels."
+  ],
+  "uncertainties": [
+    "Aucune activité réseau n'a été observée. Toute communication réseau est considérée comme une tentative non confirmée.",
+    "L'absence d'appels d'API sensibles ou de modifications de registre ne permet pas d'exclure des comportements plus complexes ou des mécanismes d'évasion."
+  ],
+  "rejected_claims": []
+}

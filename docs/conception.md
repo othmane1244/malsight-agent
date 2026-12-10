@@ -105,6 +105,11 @@ Tout est open source et gratuit, sauf l'API LLM cloud, optionnelle si vous utili
 
 Conseil : commencez avec **capa + pefile + FLOSS + Procmon/Sysmon** si CAPE est trop lourd à installer ; CAPE peut arriver en phase 2.
 
+> **État réel (décembre 2026)** : ce tableau décrit les choix envisagés au départ. Ont été retenus
+> Windows Sandbox + Sysmon/Procmon (D1), un pipeline Python linéaire sans LangGraph, la recherche
+> lexicale sans base vectorielle (D5) et un tableau de bord HTML statique à la place de Streamlit.
+> Le détail est dans [`architecture.md`](architecture.md) et [`decisions.md`](decisions.md).
+
 ## 6. Planning du projet
 
 Le projet tient en 14 semaines et 7 phases, avec un jalon tous les 3-4 semaines pour montrer un résultat à l'encadrant. Les dates sont à caler sur votre calendrier réel.

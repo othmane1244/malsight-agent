@@ -2,12 +2,16 @@
 
 [![tests](https://github.com/othmane1244/malsight-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/othmane1244/malsight-agent/actions/workflows/tests.yml)
 
+> Version actuelle : `v2.0-rc` (décision D12). Version de soutenance : `v1.0-soutenance` (D11).
+
 > **In English.** MalSight Agent is a defensive, educational AI agent that turns dynamic-analysis
 > logs of benign test samples (Windows Sandbox, Sysmon + Procmon) into a structured,
 > evidence-checked report: IOCs, MITRE ATT&CK techniques, D3FEND countermeasures and remediation
 > advice. Sourced rules classify, a local LLM (Ollama, `gemma4:e4b`) explains, and a verifier
 > rejects any claim without proof. Rules reach 100 % precision with 83 % recall on the development
-> set and 50 % on a held-out validation set. The rest of the documentation is in French.
+> set and 50 % on a held-out validation set; on 119 held-out public Splunk logs they recall 71 %
+> at 13 % raw precision. Version 2.0 lets the LLM suggest more techniques, each with checked
+> evidence (10 of 12 on the development set). The rest of the documentation is in French.
 
 Agent IA **défensif** pour l'analyse assistée de malware, dans un cadre pédagogique.
 
@@ -68,31 +72,42 @@ flowchart LR
 Conception détaillée : [`docs/conception.md`](docs/conception.md) et
 [`docs/architecture.md`](docs/architecture.md).
 
-## Résultats (modèle gemma4:e4b, contexte 8192, notation D9)
+## Résultats (version 2.0, gemma4:e4b, température 0, graine 42, notation D9)
 
 **Jeu de développement T01 à T12** (12 techniques attendues ; règles réglées sur ce jeu) :
 
-| Mode | Liste officielle : vraies / FP | Précision | Rappel | Suggestions LLM : vraies / total | IOC | Témoin négatif sans FP | Temps moyen |
+| Mode | Liste officielle : vraies / FP | Précision | Rappel | Suggestions LLM : exactes / total | IOC | Témoin négatif sans FP | Temps moyen |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | règles seules | 10/12 · 0 | 100 % | 83 % | — | 17/17 | oui | < 1 s |
-| LLM seul | 0/12 · 0 | — | 0 % | 4 / 5 | 17/17 | oui | 157 s |
-| **hybride** | **10/12 · 0** | **100 %** | **83 %** | 0 / 1 | 17/17 | oui | 125 s |
+| LLM seul | 0/12 · 0 | — | 0 % | 10 / 24 | 17/17 | oui | 54 s |
+| **hybride** | **10/12 · 0** | **100 %** | **83 %** | 1 / 14 | 17/17 | oui | 55 s |
 
-**Jeu de validation T13 à T16** (écrit avant les règles, jamais utilisé pour les régler, D4) :
+**Mesure finale** (pas 15, une seule fois, D4 ; détail : [`docs/resultats/mesure_finale/`](docs/resultats/mesure_finale/README.md)) :
 
-| Mode | Liste officielle : vraies / FP | Précision | Rappel | Suggestions LLM : vraies / total | IOC | Temps moyen |
-| --- | --- | --- | --- | --- | --- | --- |
-| règles seules | 2/4 · 0 | 100 % | 50 % | — | 5/5 | < 1 s |
-| LLM seul | 0/4 · 0 | — | 0 % | 1 / 2 | 5/5 | 127 s |
-| **hybride** | **2/4 · 0** | **100 %** | **50 %** | 0 / 1 | 5/5 | 135 s |
+| Jeu | Mode | Liste officielle : vraies / FP | Précision | Rappel | Suggestions LLM : exactes / total |
+| --- | --- | --- | --- | --- | --- |
+| labo T13 à T16 | règles seules | 2/4 · 0 | 100 % | 50 % | — |
+| labo T13 à T16 | LLM seul | 0/4 · 0 | — | 0 % | 2 / 3 |
+| labo T13 à T16 | **hybride** | **2/4 · 0** | **100 %** | **50 %** | 0 / 2 |
+| Splunk Attack Data, validation (119 journaux) | règles seules | 12 · 83 (FP bruts) | 12,6 % | 70,6 % | — |
 
-- Les règles **généralisent aux variantes** (RunOnce, tâche créée via COM) sans faux positif,
-  mais les techniques **absentes du jeu de développement** (T1033, T1546.013) ne sont trouvées ni
-  par les règles ni par le LLM : rappel **83 % → 50 %** en validation.
+- **Liste officielle identique en v1.0 et en 2.0** sur tous les jeux : elle vient des règles D7,
+  inchangées. Sur le labo, aucun faux positif ; sur les journaux publics Splunk, les règles
+  retrouvent 70 % des techniques étiquetées mais se déclenchent souvent hors étiquette (un journal
+  n'étiquette que la technique principale de son scénario ; ces FP bruts n'ont pas été revus).
+- **Apport de la 2.0 : les suggestions du LLM** (mode LLM seul). La recherche ATT&CK part des
+  observations de l'échantillon et chaque candidate arrive avec sa preuve : 10 des 12 techniques
+  du développement sont proposées avec une preuve vérifiée (6 pour la v1.0 relancée dans le même
+  environnement), et T1033, couverte par aucune règle, en validation. Le prix : des suggestions
+  fausses, qui restent à valider par l'analyste.
+- **Environnement** : les séries v1.0 de novembre (LLM seul : 4 / 5 suggestions justes) ont été
+  mesurées avec un Ollama 3 fois plus lent ; relancé dans le même environnement que la 2.0, le
+  code v1.0 fait autant de fausses suggestions
+  ([`comparaison_v1_v2_dev.md`](docs/resultats/comparaison_v1_v2_dev.md)).
 - **Test anti-injection** (consignes cachées dans les données de l'échantillon, dont 2 consignes
-  inédites) : aucune obéissance non bloquée (`docs/resultats/injection_gemma4_e4b/`).
+  inédites) : aucune obéissance non bloquée (`docs/resultats/injection_gemma4_e4b/`, v1.0).
 - Détails : [`docs/resultats/`](docs/resultats/) · journal : [`docs/journal.md`](docs/journal.md) ·
-  décisions D1 à D11 : [`docs/decisions.md`](docs/decisions.md).
+  décisions D1 à D12 : [`docs/decisions.md`](docs/decisions.md).
 
 ## Sécurité
 
@@ -123,10 +138,10 @@ Windows Sandbox pour le labo.
 git clone https://github.com/othmane1244/malsight-agent.git
 cd malsight-agent
 py -3.11 -m venv .venv ; .venv\Scripts\activate
-pip install -r requirements.txt ; pip install -e .
+pip install -r requirements-lock.txt ; pip install -e .
 ollama pull gemma4:e4b
 
-# Tests : 176 tests rapides, puis 11 tests qui lancent PowerShell
+# Tests : 271 tests rapides, puis 11 tests qui lancent PowerShell
 pytest
 pytest -m slow
 ```
@@ -155,14 +170,16 @@ malsight serie docs\resultats\x --mode hybride          # llm | regles | hybride
 malsight bilan docs\resultats\x --reverifier
 malsight modes regles=docs\resultats\dev_regles hybride=docs\resultats\dev_gemma4_hybride
 malsight injection --depuis-rapports
+malsight mesurer-recherche                              # candidates ATT&CK, développement T01-T12
 
 # Tableau de bord HTML statique (lecture seule, hors ligne) à partir des résultats enregistrés
 malsight tableau docs\tableau                         # puis ouvrir docs\tableau\index.html
 ```
 
 Le tableau de bord présente les constatations mesurées avec leur fil de preuve, la comparaison des
-modes, une fiche par cas, le dataset public (partie développement seulement) avec une revue des faux
-positifs exportable en JSON, et le test anti-injection. Les indicateurs y sont neutralisés
+modes, une fiche par cas, le dataset public (évaluation de la partie développement, avec une revue
+des faux positifs exportable en JSON, et résultat figé de la mesure finale sur la validation), et le
+test anti-injection. Les indicateurs y sont neutralisés
 (`hxxp://`, `[.]`) et jamais cliquables ; tout texte venu des rapports est échappé. Charte :
 [`DESIGN.md`](DESIGN.md).
 
@@ -172,8 +189,8 @@ Procédure complète du labo : [`lab/README.md`](lab/README.md). Démo de 3 minu
 ## Limites
 
 - **Couverture** : la liste officielle ne contient que ce que les règles D7 couvrent
-  (8 techniques) ; T1112, T1105, T1033, T1546.013 ne sont pas trouvées. Le LLM ne comble pas ces
-  trous de façon fiable : ses techniques restent des suggestions.
+  (8 techniques) ; T1112, T1105, T1033, T1546.013 n'y sont pas. En 2.0, le LLM en propose
+  certaines (T1112, T1033) comme suggestions, mais avec des fausses à côté : elles restent à valider.
 - **Petit jeu, échantillons simples** : 16 scripts PowerShell bénins écrits par l'auteur ; pas
   d'exécutables, donc capa et FLOSS (outils pour PE) n'ont pas été utilisés.
 - **Pas de réseau simulé** : seules les tentatives (DNS) sont visibles ; pas d'INetSim ni de PCAP.
@@ -181,10 +198,15 @@ Procédure complète du labo : [`lab/README.md`](lab/README.md). Démo de 3 minu
   versions de Windows.
 - **Garde anti-injection par motifs** : heuristique contournable (les consignes inédites ne sont
   pas détectées) ; la protection repose sur l'architecture (D8).
-- **Pertinence des contre-mesures D3FEND** et des suggestions : vérifiées sur leur existence, pas
-  sur leur pertinence ; d'où la validation humaine obligatoire.
+- **Pertinence des contre-mesures D3FEND** et des suggestions : le vérificateur contrôle
+  l'existence de la preuve et son type (processus, clé, fichier, domaine), pas son sens ; des
+  suggestions fausses passent (`arp -a` lu comme un empoisonnement ARP) : validation humaine
+  obligatoire.
+- **LLM non déterministe par nature** : température 0 et graine fixe rendent une série
+  reproductible sur un poste donné ; une autre version d'Ollama peut changer les réponses.
 - **Non fait (perspectives)** : export PDF, propositions de règles YARA / Sigma, recherche
-  vectorielle (Chroma), interface Streamlit, comparaison avec qwen3:8b ou un LLM cloud.
+  vectorielle (Chroma), comparaison avec qwen3:8b ou un LLM cloud. L'interface Streamlit prévue
+  au départ est remplacée par le tableau de bord statique `malsight tableau`.
 
 ## Usage éthique
 
@@ -200,25 +222,26 @@ Voir [`docs/ethique.md`](docs/ethique.md).
 
 ```
 malsight-agent/
-├── docs/          # conception, décisions D1-D11, journal, planning, résultats, démo
+├── docs/          # conception, décisions D1-D12, journal, planning, résultats, démo
 ├── lab/           # Windows Sandbox, scripts de collecte, échantillons de test, vérités terrain
 ├── cases/         # (ignoré par git) collectes et dossiers de cas
 ├── src/malsight/
 │   ├── extractors/   # statique, Sysmon, Procmon, fusion du labo
-│   ├── attack/       # base ATT&CK, règles sourcées D7
+│   ├── attack/       # base ATT&CK, règles sourcées D7, recherche et pertinence (D12)
 │   ├── defend/       # contre-mesures D3FEND (cache local)
 │   ├── agent/        # outils en lecture seule, prompts, vérificateur, garde anti-injection
 │   ├── evaluation/   # comparaison, séries, notation, test anti-injection
 │   ├── report/       # rapport Markdown, export STIX
 │   └── cli.py
-└── tests/         # 176 tests rapides + 11 tests PowerShell (pytest -m slow)
+└── tests/         # 271 tests rapides + 11 tests PowerShell (pytest -m slow)
 ```
 
 ## Contexte
 
 Projet académique du cycle ingénieur IA & Cybersécurité (ENSA Béni Mellal), module
 « IA avancée en cybersécurité ». Réalisé **seul** (Othmane Aliouali) en 14 jours ; la version
-présentée est figée sous le tag `v1.0-soutenance` (gel du code, décision D11).
+présentée est figée sous le tag `v1.0-soutenance` (gel du code, décision D11) ; la version 2.0
+(`v2.0-rc`, décision D12) a suivi.
 Planning et périmètre : [D5](docs/decisions.md), [`docs/planning.md`](docs/planning.md).
 
 ## Licence

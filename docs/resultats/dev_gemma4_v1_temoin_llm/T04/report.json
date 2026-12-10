@@ -1,0 +1,59 @@
+{
+  "sample": {
+    "filename": "T04_script_logon.ps1",
+    "sha256": "75f147e378deae3f4ad4f4bf64b5367f4e8bc203a47b2dfcb114510d54c9a37b",
+    "md5": "79df13f3d86a8156fb0bc208fd4c1536",
+    "size": 998,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell, est observé en train de modifier des points de persistance critiques du système d'exploitation. Il écrit des valeurs dans des clés de registre associées aux scripts de connexion utilisateur et au cache des tâches planifiées système. Ces actions indiquent une tentative d'établissement de persistance au niveau du système ou de l'utilisateur.",
+  "behaviors": [
+    {
+      "summary": "Modification des scripts de connexion utilisateur (User Logon Script)",
+      "evidence": "HKCU\\Environment\\UserInitMprLogonScript",
+      "kind": "observed"
+    },
+    {
+      "summary": "Modification du cache des tâches planifiées système",
+      "evidence": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "75f147e378deae3f4ad4f4bf64b5367f4e8bc203a47b2dfcb114510d54c9a37b",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "79df13f3d86a8156fb0bc208fd4c1536",
+      "source": "fichier"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Environment\\UserInitMprLogonScript",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre associées aux scripts de connexion utilisateur (ex: HKCU\\Environment\\UserInitMprLogonScript) pour détecter toute modification non autorisée (Détection Sysmon Event ID 13).",
+    "Mettre en place des règles de détection basées sur les hachages SHA256 et MD5 fournis pour identifier l'exécution de l'échantillon (Détection YARA/Sigma).",
+    "Surveiller les modifications des clés de registre dans les chemins de cache de tâches planifiées (ex: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\*) pour détecter les tentatives de persistance via des tâches planifiées.",
+    "Surveiller les tentatives d'accès ou de modification des chemins de registre spécifiques listés dans les IOCs, même en l'absence de comportement malveillant évident."
+  ],
+  "uncertainties": [],
+  "rejected_claims": [
+    "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1547.001",
+    "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1053.005"
+  ]
+}

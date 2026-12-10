@@ -10,7 +10,7 @@ from malsight.schemas import Case, DynamicData
 _RE = {
     "ip": re.compile(r"\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b"),
     "url": re.compile(r"\bhttps?://[^\s\"'<>]{4,}", re.I),
-    "domain": re.compile(r"\b(?:[a-z0-9-]{1,63}\.)+(?:com|net|org|io|ru|cn|info|biz|xyz|local|lab)\b", re.I),
+    "domain": re.compile(r"\b(?:[a-z0-9-]{1,63}\.){1,10}(?:com|net|org|io|ru|cn|info|biz|xyz|local|lab)\b", re.I),
     "registry_key": re.compile(r"\b(?:HKLM|HKCU|HKEY_[A-Z_]+)\\[^\s\"']+", re.I),
     "file_path": re.compile(r"\b[A-Z]:\\[^\s\"'<>|]+", re.I),
 }

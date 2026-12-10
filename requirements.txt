@@ -1,3 +1,6 @@
+# Dépendances directes, réellement importées par src/ (versions exactes : requirements-lock.txt).
+# Installation reproductible : pip install -r requirements-lock.txt ; pip install -e .
+
 # Extraction statique
 pefile>=2023.2.7
 yara-python>=4.5
@@ -7,20 +10,16 @@ yara-python>=4.5
 # Modèles et normalisation
 pydantic>=2.6
 
-# Base ATT&CK et RAG
+# Base ATT&CK locale (téléchargement et lecture de enterprise-attack.json)
 mitreattack-python>=3.0
-chromadb>=0.5
 
-# Agent LLM (local via Ollama, ou API cloud)
-langgraph>=0.2
+# LLM local via Ollama
 langchain-ollama>=0.2
-# langchain-anthropic / langchain-openai si API cloud
 
-# Rapport
+# Rapport, tableau de bord et export STIX
 jinja2>=3.1
 stix2>=3.0
 
-# CLI, interface et tests
+# CLI et tests
 typer>=0.12
-streamlit>=1.35
 pytest>=8.0
