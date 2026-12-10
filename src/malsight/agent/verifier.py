@@ -31,7 +31,7 @@ _FIN = r"[^\s\"'`<>|,;\[\]()«»]+"
 _RE_PREUVE = [
     re.compile(r"\b(?:HKLM|HKCU|HKU|HKCR|HKEY_[A-Z_]+)\\" + _FIN, re.I),      # clé de registre
     re.compile(r"\b[A-Z]:\\" + _FIN, re.I),                                     # chemin Windows
-    re.compile(r"\b(?:[a-z0-9-]{1,63}\.)+(?:com|net|org|io|ru|cn|info|biz|xyz|local|lab)\b", re.I),  # domaine
+    re.compile(r"\b(?:[a-z0-9-]{1,63}\.){1,10}(?:com|net|org|io|ru|cn|info|biz|xyz|local|lab)\b", re.I),  # domaine
     re.compile(r"\b[\w-]+\.(?:exe|dll|ps1|bat|cmd|vbs)\b", re.I),               # exécutable ou script cité seul
 ]
 _RE_MOT = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{3,}\b")

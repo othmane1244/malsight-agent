@@ -20,7 +20,8 @@ INDICES = {
     "ip": "network connection",
 }
 ECRITURE_REGISTRE = re.compile(r"RegSetValue|EID 13|SetValue", re.I)
-_EXE = re.compile(r"([^\\/\"' ]+)\.exe\b", re.I)
+# Au-delà, une valeur n'apporte plus de mot utile ; borne aussi le temps sur une collecte piégée
+LONGUEUR_MAX = 4096
 # Préfixes de chemin communs à toute machine Windows : ils ne disent rien du comportement et
 # rapprochent à tort toute observation des techniques dont la description cite ces chemins.
 CHEMIN_COMMUN = frozenset("""hklm hkcu hku hkey local machine current user software microsoft window
@@ -37,9 +38,16 @@ def mots_observation(kind: str, value: str, operations: list[str]) -> str:
     (EXTENSIONS_PARLANTES) avec le mot « file », sinon rien ; clé de registre -> ses
     composants hors préfixes communs ; domaine, IP -> seulement leur nature (le nom est arbitraire)."""
     if kind == "process":
-        value = value.replace('"', " ")
-        texte = " ".join(_EXE.findall(value)) + " " + " ".join(
-            a for a in _EXE.sub(" ", value).split() if not re.search(r"[\\/]", a) or a.startswith("/"))
+        # Découpage linéaire (pas d'expression régulière : une ligne de commande géante et piégée
+        # rendait l'ancienne recherche du « .exe » quadratique, donc bloquante)
+        noms, arguments = [], []
+        for jeton in value[:LONGUEUR_MAX].replace('"', " ").replace("'", " ").split():
+            base = jeton.replace("/", "\\").rsplit("\\", 1)[-1]
+            if base.lower().endswith(".exe"):
+                noms.append(base[:-4])
+            elif "\\" not in jeton and ("/" not in jeton or jeton.startswith("/")):
+                arguments.append(jeton)
+        texte = " ".join(noms + arguments)
     elif kind == "file":
         nom = value.rsplit("\\", 1)[-1]
         ext = nom.rsplit(".", 1)[-1].lower() if "." in nom else ""
@@ -89,11 +97,12 @@ def candidates_prouvees(case: Case, kb, k: int = 8, exclues=(), par_candidate: i
     query = requete_observations(case)
     if not query:
         return []
-    observations = []
+    observations, vues = [], set()
     for o in case.dynamic.observations:
-        if o.attribution == "sample_tree":
+        if o.attribution == "sample_tree" and o.value not in vues:
+            vues.add(o.value)
             m = set(mots(mots_observation(o.kind, o.value, o.operations)))
-            if m and all(o.value != v for _, v, _ in observations):
+            if m:
                 observations.append((o.kind, o.value, m))
     sortie = []
     for tid, _ in kb.search(query, k=k):
