@@ -1,7 +1,8 @@
 """Orchestration : faits déterministes -> LLM (option) -> vérificateur.
 
-Version de départ volontairement simple et linéaire. En phase 4, elle pourra devenir
-un graphe LangGraph (planificateur / outils / RAG / vérificateur) avec état sur disque.
+Pipeline volontairement simple et linéaire, sans LangGraph : le LLM ne choisit ni les outils
+ni la liste officielle (D10). Une orchestration en graphe ou multi-agent ne sera étudiée que
+si un besoin est mesuré (feuille de route 2.0, étape 5).
 """
 from __future__ import annotations
 

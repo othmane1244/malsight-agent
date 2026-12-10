@@ -54,7 +54,7 @@ class AttackKB:
         return ", ".join(self.techniques.get(tid, {}).get("tactics", []))
 
     def search(self, query: str, k: int = 5) -> list[tuple[str, str]]:
-        """Recherche lexicale simple. À remplacer par un index vectoriel (Chroma) en phase 4."""
+        """Recherche lexicale simple (pas d'index vectoriel : D5)."""
         words = {w for w in re.findall(r"\w{4,}", query.lower())}
         scored = []
         for tid, t in self.techniques.items():

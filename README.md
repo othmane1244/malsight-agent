@@ -109,7 +109,8 @@ Procédure complète du labo : [`lab/README.md`](lab/README.md). Démo de 3 minu
 - **Pertinence des contre-mesures D3FEND** et des suggestions : vérifiées sur leur existence, pas
   sur leur pertinence ; d'où la validation humaine obligatoire.
 - **Non fait (perspectives)** : export PDF, propositions de règles YARA / Sigma, recherche
-  vectorielle (Chroma), interface Streamlit, comparaison avec qwen3:8b ou un LLM cloud.
+  vectorielle (Chroma), comparaison avec qwen3:8b ou un LLM cloud. L'interface Streamlit prévue
+  au départ est remplacée par le tableau de bord statique `malsight tableau`.
 
 ## Usage éthique
 
