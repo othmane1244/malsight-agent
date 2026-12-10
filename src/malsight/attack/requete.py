@@ -72,3 +72,37 @@ def requete_observations(case: Case, max_observations: int = 60) -> str:
         if len(vues) >= max_observations:
             break
     return " ".join([requete_capa(case), *vues]).strip()
+
+
+def _mots_technique(kb, tid: str, query: str) -> list[str]:
+    if hasattr(kb, "mots_communs"):
+        return kb.mots_communs(tid, query)
+    t = getattr(kb, "techniques", {}).get(tid, {})          # base simplifiée (tests) : sans rareté
+    texte = set(mots(f"{t.get('name', '')} {t.get('description', '')}"))
+    return sorted(w for w in set(mots(query)) if w in texte)
+
+
+def candidates_prouvees(case: Case, kb, k: int = 8, exclues=(), par_candidate: int = 3) -> list[dict]:
+    """Techniques candidates avec ce qui les a fait remonter : les mots partagés avec la
+    description officielle et les observations de l'échantillon qui contiennent ces mots.
+    Une candidate sans observation n'a été trouvée que par capa ou les API."""
+    query = requete_observations(case)
+    if not query:
+        return []
+    observations = []
+    for o in case.dynamic.observations:
+        if o.attribution == "sample_tree":
+            m = set(mots(mots_observation(o.kind, o.value, o.operations)))
+            if m and all(o.value != v for _, v, _ in observations):
+                observations.append((o.kind, o.value, m))
+    sortie = []
+    for tid, _ in kb.search(query, k=k):
+        if tid in exclues:
+            continue
+        communs = _mots_technique(kb, tid, query)
+        poids = {w: len(communs) - i for i, w in enumerate(communs)}     # mot rare d'abord
+        liees = sorted((o for o in observations if o[2] & poids.keys()),
+                       key=lambda o: -sum(poids.get(w, 0) for w in o[2]))[:par_candidate]
+        sortie.append({"id": tid, "mots_communs": communs[:8],
+                       "observations": [{"kind": kd, "value": v} for kd, v, _ in liees]})
+    return sortie

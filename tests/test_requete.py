@@ -76,3 +76,59 @@ def test_cli_refuse_la_validation(tmp_path):
     r = CliRunner().invoke(app, ["mesurer-recherche", "--echantillon", "T13",
                                  "--attack-db", str(tmp_path / "absente.json")])
     assert r.exit_code == 2 and "D4" in r.output
+
+
+from malsight.attack.kb import AttackKB
+from malsight.attack.requete import candidates_prouvees
+
+KB = AttackKB({
+    "T1082": {"name": "System Information Discovery", "tactics": ["discovery"],
+              "description": "Adversaries may use systeminfo or hostname to get system details."},
+    "T1016": {"name": "System Network Configuration Discovery", "tactics": ["discovery"],
+              "description": "Adversaries may use ipconfig or route to see the network."},
+    "T1547.001": {"name": "Registry Run Keys", "tactics": ["persistence"],
+                  "description": "Adding a program to a Run registry key."},
+})
+
+
+def test_mots_communs_du_plus_rare_au_plus_courant():
+    assert KB.mots_communs("T1082", "systeminfo system discovery") == ["systeminfo", "discovery", "system"]
+    assert KB.mots_communs("T1082", "ipconfig") == []
+
+
+def test_candidates_avec_leurs_observations():
+    cas = _cas(Observation(kind="process", value=r"C:\Windows\system32\systeminfo.exe"),
+               Observation(kind="process", value=r"C:\Windows\system32\ipconfig.exe /all"),
+               Observation(kind="process", value=r"C:\Windows\system32\route.exe", attribution="service_window"))
+    c = {x["id"]: x for x in candidates_prouvees(cas, KB, k=5)}
+    assert c["T1082"]["mots_communs"] == ["systeminfo"]
+    assert c["T1082"]["observations"] == [{"kind": "process", "value": r"C:\Windows\system32\systeminfo.exe"}]
+    assert [o["value"] for o in c["T1016"]["observations"]] == [r"C:\Windows\system32\ipconfig.exe /all"]
+    assert "route" not in c["T1016"]["mots_communs"]          # bruit système : jamais une preuve
+    assert "T1547.001" not in c
+
+
+def test_candidates_exclues_et_cas_vide():
+    cas = _cas(Observation(kind="process", value=r"C:\Windows\system32\systeminfo.exe"))
+    assert [x["id"] for x in candidates_prouvees(cas, KB, exclues={"T1082"})] == []
+    assert candidates_prouvees(_cas(), KB) == []
+
+
+def test_prompt_porte_les_preuves_des_candidates():
+    from malsight.agent.pipeline import deterministic_report, llm_draft
+    from malsight.agent.tools import CaseTools
+    from malsight.agent.pipeline import LLMDraft
+
+    class Espion:
+        prompts = []
+        def with_structured_output(self, schema): return self
+        def invoke(self, m):
+            self.prompts.append(m[-1][1])
+            return LLMDraft(executive_summary="x")
+
+    cas = _cas(Observation(kind="process", value=r"C:\Windows\system32\systeminfo.exe"))
+    llm = Espion()
+    llm_draft(cas, CaseTools(cas), deterministic_report(cas, CaseTools(cas)), KB, llm=llm)
+    p = llm.prompts[0]
+    assert '"mots_communs": [\n   "systeminfo"' in p and "Un mot commun n'est PAS une preuve" in p
+    assert p.count("systeminfo.exe") >= 2                    # dans les faits et comme preuve de T1082

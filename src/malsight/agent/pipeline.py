@@ -113,10 +113,10 @@ def llm_draft(case: Case, tools: CaseTools, report: Report, kb=None, llm=None) -
     identifiees = [_fiche(kb, t.id) | {"source": t.source, "evidence": t.evidence} for t in report.attack]
     candidates = []
     if kb is not None:
-        from malsight.attack.requete import requete_observations
-        query = requete_observations(case)        # capa + API + observations de l'échantillon (2.0)
-        deja = {t.id for t in report.attack}
-        candidates = [_fiche(kb, tid) for tid, _ in kb.search(query, k=8) if tid not in deja]
+        from malsight.attack.requete import candidates_prouvees
+        # 2.0 : chaque candidate arrive avec les mots et les observations qui l'ont fait remonter
+        candidates = [_fiche(kb, c["id"]) | c for c in
+                      candidates_prouvees(case, kb, k=8, exclues={t.id for t in report.attack})]
     user = prompts.USER_TEMPLATE.format(
         facts=json.dumps(facts, ensure_ascii=False, indent=1, default=str)[:60000],
         capa_attack=json.dumps(identifiees, ensure_ascii=False, indent=1) if identifiees else "aucune",

@@ -98,3 +98,10 @@ class AttackKB:
             if score:
                 scored.append((round(score, 9), tid, self.techniques[tid]["name"]))
         return [(tid, name) for _, tid, name in sorted(scored, key=lambda x: (-x[0], x[1]))[:k]]
+
+    def mots_communs(self, tid: str, query: str) -> list[str]:
+        """Mots de la requête présents dans la technique, du plus rare au plus courant :
+        ce qui a fait remonter la technique (montré au LLM et à l'analyste)."""
+        docs, idf = self._index()
+        c = docs.get(tid, Counter())
+        return sorted({w for w in mots(query) if c[w]}, key=lambda w: (-idf[w], w))
