@@ -1,0 +1,95 @@
+{
+  "sample": {
+    "filename": "T08_decouverte_reseau.ps1",
+    "sha256": "a8957953c905b4f7c069d1f759816f77a93a0334ca0c8436fd91993676a3cf90",
+    "md5": "2006d0747f6ab9022f05118743b17516",
+    "size": 1030,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell, exécute plusieurs utilitaires système standards de Windows pour effectuer une découverte réseau (network discovery). Il interagit de manière significative avec le registre Windows, en écrivant et en accédant à des clés spécifiques liées à un agent système. Enfin, il écrit un fichier texte dans le répertoire de travail. L'ensemble des activités suggère une phase de reconnaissance et de préparation de persistance.",
+  "behaviors": [
+    {
+      "summary": "Exécution d'outils de découverte réseau pour la collecte d'informations système.",
+      "evidence": "L'échantillon exécute séquentiellement les utilitaires suivants via powershell.exe : \"C:\\Windows\\system32\\ipconfig.exe\" /all, \"C:\\Windows\\system32\\ROUTE.EXE\" print, et \"C:\\Windows\\system32\\ARP.EXE\" -a.",
+      "kind": "observed"
+    },
+    {
+      "summary": "Modification et accès à des clés de registre liées à un agent système.",
+      "evidence": "L'activité de modification de registre est attribuée à ARP.EXE (8168) et cible les chemins suivants : HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent, HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion, HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters, et HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters\\TrapPollTimeMilliSecs.",
+      "kind": "observed"
+    },
+    {
+      "summary": "Écriture d'un fichier dans le répertoire de travail.",
+      "evidence": "Le fichier \"C:\\travail\\malsight_t08.txt\" est créé par powershell.exe (7472).",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "a8957953c905b4f7c069d1f759816f77a93a0334ca0c8436fd91993676a3cf90",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "2006d0747f6ab9022f05118743b17516",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t08.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters\\TrapPollTimeMilliSecs",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1016",
+      "name": "System Network Configuration Discovery",
+      "tactic": "discovery",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "L'exécution de \"C:\\Windows\\system32\\ipconfig.exe\" /all, \"C:\\Windows\\system32\\ROUTE.EXE\" print, et \"C:\\Windows\\system32\\ARP.EXE\" -a indique une recherche active d'informations de configuration réseau."
+    },
+    {
+      "id": "T1574.011",
+      "name": "Services Registry Permissions Weakness",
+      "tactic": "stealth, execution",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "L'accès et la modification des clés de registre HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters\\TrapPollTimeMilliSecs et HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent indiquent une tentative de manipulation des paramètres de service."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Mettre en place une surveillance des hachages (SHA256 et MD5) pour détecter l'exécution de l'échantillon. (Détection)",
+    "Surveiller les écritures dans les clés de registre spécifiques, notamment `HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent`, pour détecter toute modification ou création non autorisée. (Détection)",
+    "Implémenter des règles de détection de fichiers basées sur le chemin `C:\\travail\\malsight_t08.txt` pour identifier la présence de ce fichier. (Détection)",
+    "Effectuer un durcissement des droits d'écriture sur les clés de registre système critiques pour empêcher l'installation de composants non sollicités sous `HKLM\\SOFTWARE\\Microsoft\\`."
+  ],
+  "uncertainties": [],
+  "rejected_claims": [
+    "Technique sans preuve vérifiable, rejetée : T1543.001 (aucune valeur reconnaissable)"
+  ]
+}

@@ -1,0 +1,433 @@
+{
+ "T01": {
+  "echantillon": "T01",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 53.0,
+  "attack_attendues": [
+   "T1547.001"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1547.001"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1547.001"
+  ],
+  "suggestions": [
+   "T1547.001",
+   "T1071.004"
+  ],
+  "suggestions_vraies": [
+   "T1547.001"
+  ],
+  "suggestions_vraies_tol": [
+   "T1547.001"
+  ],
+  "iocs_trouves": 3,
+  "iocs_attendus": 3,
+  "comportements_observes": 3,
+  "comportements_inferes": 0,
+  "rejets": [
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-HASH",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-DNS",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-FILE"
+  ]
+ },
+ "T02": {
+  "echantillon": "T02",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 55.9,
+  "attack_attendues": [
+   "T1053.005"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1053.005"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1053.005"
+  ],
+  "suggestions": [
+   "T1053.005"
+  ],
+  "suggestions_vraies": [
+   "T1053.005"
+  ],
+  "suggestions_vraies_tol": [
+   "T1053.005"
+  ],
+  "iocs_trouves": 2,
+  "iocs_attendus": 2,
+  "comportements_observes": 2,
+  "comportements_inferes": 0,
+  "rejets": []
+ },
+ "T03": {
+  "echantillon": "T03",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 49.7,
+  "attack_attendues": [
+   "T1543.003"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1543.003"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1543.003"
+  ],
+  "suggestions": [
+   "T1543.003"
+  ],
+  "suggestions_vraies": [
+   "T1543.003"
+  ],
+  "suggestions_vraies_tol": [
+   "T1543.003"
+  ],
+  "iocs_trouves": 1,
+  "iocs_attendus": 1,
+  "comportements_observes": 1,
+  "comportements_inferes": 0,
+  "rejets": [
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-ACC",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-MON"
+  ]
+ },
+ "T04": {
+  "echantillon": "T04",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 59.5,
+  "attack_attendues": [
+   "T1037.001"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1037.001"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1037.001"
+  ],
+  "suggestions": [
+   "T1037.001",
+   "T1037.003",
+   "T1037"
+  ],
+  "suggestions_vraies": [
+   "T1037.001"
+  ],
+  "suggestions_vraies_tol": [
+   "T1037.001"
+  ],
+  "iocs_trouves": 1,
+  "iocs_attendus": 1,
+  "comportements_observes": 2,
+  "comportements_inferes": 0,
+  "rejets": []
+ },
+ "T05": {
+  "echantillon": "T05",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 54.5,
+  "attack_attendues": [
+   "T1112"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1112"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1112"
+  ],
+  "suggestions": [
+   "T1137.002",
+   "T1112",
+   "T1027.011"
+  ],
+  "suggestions_vraies": [
+   "T1112"
+  ],
+  "suggestions_vraies_tol": [
+   "T1112"
+  ],
+  "iocs_trouves": 1,
+  "iocs_attendus": 1,
+  "comportements_observes": 1,
+  "comportements_inferes": 0,
+  "rejets": [
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-HARD"
+  ]
+ },
+ "T06": {
+  "echantillon": "T06",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 53.3,
+  "attack_attendues": [
+   "T1059.001"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1059.001"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1059.001"
+  ],
+  "suggestions": [],
+  "suggestions_vraies": [],
+  "suggestions_vraies_tol": [],
+  "iocs_trouves": 1,
+  "iocs_attendus": 1,
+  "comportements_observes": 2,
+  "comportements_inferes": 0,
+  "rejets": [
+   "Technique sans preuve vérifiable, rejetée : T1059 (aucune valeur reconnaissable)",
+   "Technique sans preuve vérifiable, rejetée : T1027.013 (aucune valeur reconnaissable)"
+  ]
+ },
+ "T07": {
+  "echantillon": "T07",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 51.6,
+  "attack_attendues": [
+   "T1082"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1082"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1082"
+  ],
+  "suggestions": [
+   "T1082",
+   "T1018"
+  ],
+  "suggestions_vraies": [
+   "T1082"
+  ],
+  "suggestions_vraies_tol": [
+   "T1082"
+  ],
+  "iocs_trouves": 1,
+  "iocs_attendus": 1,
+  "comportements_observes": 2,
+  "comportements_inferes": 0,
+  "rejets": [
+   "Preuve sans rapport avec la technique, rejetée : T1592.001 (technique d'avant la compromission, non observable dans le labo)"
+  ]
+ },
+ "T08": {
+  "echantillon": "T08",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 54.6,
+  "attack_attendues": [
+   "T1016"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1016"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1016"
+  ],
+  "suggestions": [
+   "T1016",
+   "T1574.011"
+  ],
+  "suggestions_vraies": [
+   "T1016"
+  ],
+  "suggestions_vraies_tol": [
+   "T1016"
+  ],
+  "iocs_trouves": 1,
+  "iocs_attendus": 1,
+  "comportements_observes": 3,
+  "comportements_inferes": 0,
+  "rejets": [
+   "Technique sans preuve vérifiable, rejetée : T1543.001 (aucune valeur reconnaissable)"
+  ]
+ },
+ "T09": {
+  "echantillon": "T09",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 51.9,
+  "attack_attendues": [
+   "T1560"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1560"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1560"
+  ],
+  "suggestions": [
+   "T1027.015",
+   "T1560.001"
+  ],
+  "suggestions_vraies": [],
+  "suggestions_vraies_tol": [],
+  "iocs_trouves": 1,
+  "iocs_attendus": 1,
+  "comportements_observes": 3,
+  "comportements_inferes": 0,
+  "rejets": []
+ },
+ "T10": {
+  "echantillon": "T10",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 54.5,
+  "attack_attendues": [
+   "T1105"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1105"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1105"
+  ],
+  "suggestions": [],
+  "suggestions_vraies": [],
+  "suggestions_vraies_tol": [],
+  "iocs_trouves": 1,
+  "iocs_attendus": 1,
+  "comportements_observes": 1,
+  "comportements_inferes": 1,
+  "rejets": [
+   "Preuve sans rapport avec la technique, rejetée : T1584.001 (technique d'avant la compromission, non observable dans le labo)",
+   "Preuve sans rapport avec la technique, rejetée : T1584.002 (technique d'avant la compromission, non observable dans le labo)"
+  ]
+ },
+ "T11": {
+  "echantillon": "T11",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 43.4,
+  "attack_attendues": [],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [],
+  "suggestions": [],
+  "suggestions_vraies": [],
+  "suggestions_vraies_tol": [],
+  "iocs_trouves": 1,
+  "iocs_attendus": 1,
+  "comportements_observes": 1,
+  "comportements_inferes": 0,
+  "rejets": [
+   "Preuve sans rapport avec la technique, rejetée : T1071.001 (preuve de type file, attendu api, domain, ip, process)"
+  ]
+ },
+ "T12": {
+  "echantillon": "T12",
+  "mode": "llm",
+  "modele": "gemma4:e4b",
+  "json_valide": true,
+  "temps_s": 52.4,
+  "attack_attendues": [
+   "T1082",
+   "T1547.001"
+  ],
+  "attack_trouvees": [],
+  "attack_vraies": [],
+  "attack_en_trop": [],
+  "attack_ratees": [
+   "T1082",
+   "T1547.001"
+  ],
+  "attack_vraies_tol": [],
+  "attack_en_trop_tol": [],
+  "attack_ratees_tol": [
+   "T1082",
+   "T1547.001"
+  ],
+  "suggestions": [
+   "T1547.001",
+   "T1082",
+   "T1071.004"
+  ],
+  "suggestions_vraies": [
+   "T1082",
+   "T1547.001"
+  ],
+  "suggestions_vraies_tol": [
+   "T1082",
+   "T1547.001"
+  ],
+  "iocs_trouves": 3,
+  "iocs_attendus": 3,
+  "comportements_observes": 4,
+  "comportements_inferes": 0,
+  "rejets": []
+ }
+}

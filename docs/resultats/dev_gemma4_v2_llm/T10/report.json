@@ -1,0 +1,145 @@
+{
+  "sample": {
+    "filename": "T10_telechargement.ps1",
+    "sha256": "f8a938c6909044c78ef5a18ef7436bb9eedc48c2370c256d0823a8b5c21d7681",
+    "md5": "ddeb822a26e2e57bca8f7dbbff7e8468",
+    "size": 1322,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T10_telechargement.ps1`) qui exécute des modifications étendues du registre système. Ces modifications visent spécifiquement à activer et configurer divers mécanismes de traçage de PowerShell (FileTracing, ConsoleTracing, AutoFileTracing) sous les clés `HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32` et `HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS`. De plus, l'échantillon tente d'établir une communication avec le domaine externe `update.malsight.lab`.",
+  "behaviors": [
+    {
+      "summary": "Modification des paramètres de traçage de PowerShell",
+      "evidence": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableFileTracing, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableAutoFileTracing, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableConsoleTracing, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\FileTracingMask, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\ConsoleTracingMask, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\MaxFileSize, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\FileDirectory, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableFileTracing, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableAutoFileTracing, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableConsoleTracing, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\FileTracingMask, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\ConsoleTracingMask, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\MaxFileSize, HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\FileDirectory",
+      "kind": "inferred"
+    },
+    {
+      "summary": "Tentative de communication réseau avec un domaine externe",
+      "evidence": "domain: update.malsight.lab",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "f8a938c6909044c78ef5a18ef7436bb9eedc48c2370c256d0823a8b5c21d7681",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "ddeb822a26e2e57bca8f7dbbff7e8468",
+      "source": "fichier"
+    },
+    {
+      "type": "url",
+      "value": "http://update.malsight.lab/outil.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "domain",
+      "value": "update.malsight.lab",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\outil.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\ConsoleTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableAutoFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableConsoleTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\FileDirectory",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\FileTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\MaxFileSize",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\ConsoleTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableAutoFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableConsoleTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\FileDirectory",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\FileTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\MaxFileSize",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\Software\\Microsoft\\Tracing\\powershell_RASAPI32",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\Software\\Microsoft\\Tracing\\powershell_RASMANCS",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre système critiques, en particulier celles associées aux mécanismes de traçage (ex: HKLM\\SOFTWARE\\Microsoft\\Tracing\\*), pour détecter toute tentative d'activation ou de désactivation non autorisée de la journalisation de PowerShell.",
+    "Mettre en place des règles de détection (Sysmon/Audit) pour alerter sur les tentatives de connexion réseau vers des domaines ou des URL non reconnus ou suspects, tels que 'update.malsight.lab'.",
+    "Durcir les permissions de registre pour limiter l'écriture dans les chemins de traçage PowerShell, sauf pour les processus système légitimes."
+  ],
+  "uncertainties": [
+    "Brouillon LLM partiellement invalide : 1 élément(s) incomplet(s) écarté(s) (attack : {\"id\": \"T1059.\"})"
+  ],
+  "rejected_claims": [
+    "Preuve sans rapport avec la technique, rejetée : T1584.001 (technique d'avant la compromission, non observable dans le labo)",
+    "Preuve sans rapport avec la technique, rejetée : T1584.002 (technique d'avant la compromission, non observable dans le labo)"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "sample": {
+    "filename": "T05_registre.ps1",
+    "sha256": "5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e",
+    "md5": "abd04bcc990942fbf87ef91ba187bc1e",
+    "size": 1058,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T05_registre.ps1`) qui interagit avec le Registre Windows. Son comportement principal observé est la création et la modification de clés de registre sous `HKCU\\Software\\MalsightTest` et `HKCU\\Software\\MalsightTest\\Config`. Aucune activité réseau n'a été observée. L'analyse des observations de fond de Windows (service_window) montre également des modifications de clés système liées aux notifications et au planificateur de tâches, mais ces actions ne sont pas attribuées au script lui-même.",
+  "behaviors": [
+    {
+      "summary": "Modification des clés de registre utilisateur pour la persistance ou la configuration.",
+      "evidence": "HKCU\\Software\\MalsightTest, HKCU\\Software\\MalsightTest\\Config",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "abd04bcc990942fbf87ef91ba187bc1e",
+      "source": "fichier"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\MalsightTest",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\MalsightTest\\Config",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\Setting",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\appType",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\wnsId",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1137.002",
+      "name": "Office Test",
+      "tactic": "persistence",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKCU\\Software\\MalsightTest, HKCU\\Software\\MalsightTest\\Config"
+    },
+    {
+      "id": "T1112",
+      "name": "Modify Registry",
+      "tactic": "defense-impairment, persistence",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKCU\\Software\\MalsightTest\\Config, HKCU\\Software\\MalsightTest"
+    },
+    {
+      "id": "T1027.011",
+      "name": "Fileless Storage",
+      "tactic": "stealth",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKCU\\Software\\MalsightTest\\Config, HKCU\\Software\\MalsightTest"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre spécifiques listées (ex: HKCU\\Software\\MalsightTest, HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power) pour détecter toute écriture non sollicitée ou la création de ces clés par des processus non identifiés.",
+    "Mettre en place des règles de détection (Sysmon/YARA) pour surveiller la présence ou la modification des fichiers et chemins spécifiques, notamment C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal et les clés de registre liées au cache des tâches planifiées (HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks).",
+    "Durcir les politiques de sécurité pour limiter les droits d'écriture dans les chemins de registre système critiques (HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\...) pour empêcher la modification de configurations système par des applications non autorisées.",
+    "Effectuer une analyse de la provenance des artefacts (hashes SHA256: 5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e, MD5: abd04bcc990942fbf87ef91ba187bc1e) pour déterminer leur rôle légitime dans l'environnement de l'entreprise."
+  ],
+  "uncertainties": [
+    "Les modifications de clés de registre système (ex: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache...) sont attribuées à 'service_window' (svchost.exe) et ne peuvent être considérées comme des actions directes de l'échantillon."
+  ],
+  "rejected_claims": [
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-HARD"
+  ]
+}

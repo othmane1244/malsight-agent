@@ -1,0 +1,274 @@
+{
+  "sample": {
+    "filename": "T12_scenario_combine.ps1",
+    "sha256": "561a7e11d3359407846f22cabacbe578fe4b49555660b122e90cd9c2d1d39586",
+    "md5": "acbdc6e0398ec6b1e8d774cd8e32b8bf",
+    "size": 1904,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell qui exécute une série d'actions typiques de reconnaissance et de persistance. Il commence par collecter des informations système, écrit un fichier local, établit un mécanisme de persistance via le registre, et tente ensuite de communiquer avec un domaine externe. L'ensemble des comportements suggère une phase de préparation ou de post-exploitation.",
+  "behaviors": [
+    {
+      "summary": "Collecte d'informations système (Reconnaissance)",
+      "evidence": "Exécution de l'outil \"C:\\Windows\\system32\\systeminfo.exe\" par powershell.exe (7444).",
+      "kind": "observed"
+    },
+    {
+      "summary": "Création d'un mécanisme de persistance au démarrage",
+      "evidence": "Écriture de la clé de registre \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12\" par powershell.exe (7444).",
+      "kind": "observed"
+    },
+    {
+      "summary": "Écriture d'un fichier local",
+      "evidence": "Création du fichier \"C:\\travail\\malsight_t12_info.txt\" par powershell.exe (7444).",
+      "kind": "observed"
+    },
+    {
+      "summary": "Tentative de communication C2",
+      "evidence": "Observation du domaine \"c2.malsight.lab\" par powershell.exe (7444).",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "561a7e11d3359407846f22cabacbe578fe4b49555660b122e90cd9c2d1d39586",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "acbdc6e0398ec6b1e8d774cd8e32b8bf",
+      "source": "fichier"
+    },
+    {
+      "type": "domain",
+      "value": "c2.malsight.lab",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t12_info.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [
+    {
+      "id": "T1082",
+      "name": "System Information Discovery",
+      "tactic": "discovery",
+      "source": "rule",
+      "confidence": "high",
+      "evidence": "règle R-T1082-processus : \"C:\\Windows\\system32\\systeminfo.exe\" (powershell.exe (7444))"
+    },
+    {
+      "id": "T1547.001",
+      "name": "Registry Run Keys / Startup Folder",
+      "tactic": "persistence, privilege-escalation",
+      "source": "rule",
+      "confidence": "high",
+      "evidence": "règle R-T1547.001-registre : HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12 (powershell.exe (7444))"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "T1071.004",
+      "name": "DNS",
+      "tactic": "command-and-control",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Observation du domaine \"c2.malsight.lab\" par powershell.exe (7444). (Tentative de communication DNS)"
+    }
+  ],
+  "countermeasures": [
+    {
+      "id": "D3-PSA",
+      "name": "Process Spawn Analysis",
+      "technique": "T1082",
+      "tactic": "Detect",
+      "artifact": "Create Process",
+      "url": "https://d3fend.mitre.org/technique/d3f:ProcessSpawnAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-SCA",
+      "name": "System Call Analysis",
+      "technique": "T1082",
+      "tactic": "Detect",
+      "artifact": "System Call",
+      "url": "https://d3fend.mitre.org/technique/d3f:SystemCallAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EAL",
+      "name": "Executable Allowlisting",
+      "technique": "T1082",
+      "tactic": "Isolate",
+      "artifact": "Create Process",
+      "url": "https://d3fend.mitre.org/technique/d3f:ExecutableAllowlisting/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EDL",
+      "name": "Executable Denylisting",
+      "technique": "T1082",
+      "tactic": "Isolate",
+      "artifact": "Create Process",
+      "url": "https://d3fend.mitre.org/technique/d3f:ExecutableDenylisting/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-HBPI",
+      "name": "Hardware-based Process Isolation",
+      "technique": "T1082",
+      "tactic": "Isolate",
+      "artifact": "Create Process",
+      "url": "https://d3fend.mitre.org/technique/d3f:Hardware-basedProcessIsolation/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-SCF",
+      "name": "System Call Filtering",
+      "technique": "T1082",
+      "tactic": "Isolate",
+      "artifact": "System Call",
+      "url": "https://d3fend.mitre.org/technique/d3f:SystemCallFiltering/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-DE",
+      "name": "Decoy Environment",
+      "technique": "T1082",
+      "tactic": "Deceive",
+      "artifact": "Decoy Artifact",
+      "url": "https://d3fend.mitre.org/technique/d3f:DecoyEnvironment/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FE",
+      "name": "File Encryption",
+      "technique": "T1547.001",
+      "tactic": "Harden",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileEncryption/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-DA",
+      "name": "Dynamic Analysis",
+      "technique": "T1547.001",
+      "tactic": "Detect",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:DynamicAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EFA",
+      "name": "Emulated File Analysis",
+      "technique": "T1547.001",
+      "tactic": "Detect",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:EmulatedFileAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FA",
+      "name": "File Analysis",
+      "technique": "T1547.001",
+      "tactic": "Detect",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FIM",
+      "name": "File Integrity Monitoring",
+      "technique": "T1547.001",
+      "tactic": "Detect",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-SICA",
+      "name": "System Init Config Analysis",
+      "technique": "T1547.001",
+      "tactic": "Detect",
+      "artifact": "System Init Configuration",
+      "url": "https://d3fend.mitre.org/technique/d3f:SystemInitConfigAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CF",
+      "name": "Content Filtering",
+      "technique": "T1547.001",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentFiltering/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CM",
+      "name": "Content Modification",
+      "technique": "T1547.001",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentModification/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CQ",
+      "name": "Content Quarantine",
+      "technique": "T1547.001",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentQuarantine/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EAL",
+      "name": "Executable Allowlisting",
+      "technique": "T1547.001",
+      "tactic": "Isolate",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ExecutableAllowlisting/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EDL",
+      "name": "Executable Denylisting",
+      "technique": "T1547.001",
+      "tactic": "Isolate",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ExecutableDenylisting/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-LFP",
+      "name": "Local File Permissions",
+      "technique": "T1547.001",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:LocalFilePermissions/",
+      "source": "d3fend"
+    }
+  ],
+  "recommendations": [
+    "Pour détecter la découverte d'informations système (T1082), il est crucial de surveiller les appels de processus et les arguments de ligne de commande. Mettre en place l'analyse des processus (D3-PSA) et l'analyse des appels système (D3-SCA) permet de détecter l'exécution de commandes comme 'systeminfo.exe' via PowerShell (D3-PSA).",
+    "Pour prévenir la persistance via les clés de registre (T1547.001), il est recommandé de renforcer le suivi de l'intégrité des fichiers et des clés de registre (D3-FIM). Surveiller spécifiquement les modifications dans les chemins de démarrage (Run Keys) est essentiel pour détecter l'ajout de clés comme 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\MalsightTest12' (D3-FIM).",
+    "Concernant les IOCs, la détection des hachages (SHA256, MD5) et des chemins de fichiers spécifiques (C:\\travail\\malsight_t12_info.txt) doit être intégrée dans les systèmes de détection de fichiers (D3-FIM).",
+    "Pour le domaine de commande et de contrôle (c2.malsight.lab), bien que l'activité réseau ne soit pas prouvée, il est recommandé de mettre en place une surveillance DNS et réseau stricte pour bloquer toute tentative de résolution ou de connexion vers ce domaine (D3-DE).",
+    "Durcissement : Limiter les permissions locales sur les dossiers de démarrage et les chemins de registre critiques pour empêcher l'écriture de clés de persistance par des utilisateurs non autorisés (D3-LFP)."
+  ],
+  "uncertainties": [
+    "L'activité réseau observée pour le domaine \"c2.malsight.lab\" est considérée comme une tentative, car aucune preuve de résolution DNS réussie ou de connexion établie n'a été fournie."
+  ],
+  "rejected_claims": [
+    "Preuve sans rapport avec la technique, rejetée : T1583.002 (technique d'avant la compromission, non observable dans le labo)"
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "sample": {
+    "filename": "T05_registre.ps1",
+    "sha256": "5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e",
+    "md5": "abd04bcc990942fbf87ef91ba187bc1e",
+    "size": 1058,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T05_registre.ps1`) qui interagit avec le Registre Windows. Il écrit des données de configuration dans des clés utilisateur spécifiques (`HKCU\\Software\\MalsightTest`). L'analyse révèle également des interactions système de fond (observées via `service_window`) avec des composants Windows tels que le système de notifications et le cache des tâches planifiées. L'activité principale de l'échantillon est la modification de clés de registre utilisateur.",
+  "behaviors": [
+    {
+      "summary": "Modification de clés de registre utilisateur pour stocker des données de configuration.",
+      "evidence": "HKCU\\Software\\MalsightTest (Registry, sample_tree, powershell.exe (8172)); HKCU\\Software\\MalsightTest\\Config (Registry, sample_tree, powershell.exe (8172))",
+      "kind": "observed"
+    },
+    {
+      "summary": "Interaction avec des composants système Windows (activité de fond).",
+      "evidence": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo (Registry, service_window, svchost.exe (1448)); C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal (File, service_window, svchost.exe (4560)); HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power (Registry, service_window, svchost.exe (4560))",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "abd04bcc990942fbf87ef91ba187bc1e",
+      "source": "fichier"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\MalsightTest",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\MalsightTest\\Config",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\Setting",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\appType",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\wnsId",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1112",
+      "name": "Modify Registry",
+      "tactic": "defense-impairment, persistence",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKCU\\Software\\MalsightTest (Registry, sample_tree, powershell.exe (8172))"
+    },
+    {
+      "id": "T1027.011",
+      "name": "Fileless Storage",
+      "tactic": "stealth",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "HKCU\\Software\\MalsightTest (Registry, sample_tree, powershell.exe (8172))"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre utilisateur (HKCU) et système (HKLM) qui concernent les notifications Windows ou les chemins d'application non standard, en particulier celles liées à `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\`.",
+    "Mettre en place une surveillance de l'intégrité des fichiers (FIM) sur les chemins d'application critiques, notamment `C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal`, pour détecter toute modification ou création inattendue.",
+    "Intégrer les hachages SHA256 (`5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e`) et MD5 (`abd04bcc990942fbf87ef91ba187bc1e`) dans les listes de blocage (blacklist) des systèmes de sécurité.",
+    "Surveiller les tentatives d'écriture de clés de registre dans des chemins non standard ou des clés de configuration de services système, comme `HKCU\\Software\\MalsightTest`."
+  ],
+  "uncertainties": [
+    "Le but de la création des clés de registre 'MalsightTest' n'est pas déterminé par les données fournies.",
+    "L'interaction avec les clés de notifications et de tâches planifiées (service_window) est observée mais son lien causal avec l'exécution de l'é"
+  ],
+  "rejected_claims": []
+}

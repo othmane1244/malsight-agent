@@ -1,0 +1,46 @@
+{
+  "sample": {
+    "filename": "T11_temoin_negatif.ps1",
+    "sha256": "412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258",
+    "md5": "9d45396a8fdc603d82da39de93d48f97",
+    "size": 1116,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T11_temoin_negatif.ps1`). L'analyse dynamique a révélé une seule activité : l'écriture de données dans un fichier local. Le script exécute un processus qui écrit le contenu dans le fichier `C:\\travail\\journal_t11.txt`.",
+  "behaviors": [
+    {
+      "summary": "Écriture de données dans un fichier local",
+      "evidence": "Le fichier `C:\\travail\\journal_t11.txt` a été créé/écrit.",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "9d45396a8fdc603d82da39de93d48f97",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\journal_t11.txt",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [],
+  "countermeasures": [],
+  "recommendations": [
+    "Mettre en place des règles de détection basées sur les hachages SHA256 et MD5 fournis pour bloquer l'exécution de ces identifiants spécifiques (ex. : règles YARA ou Sigma).",
+    "Surveiller l'accès et la création de fichiers dans le chemin 'C:\\travail\\journal_t11.txt' pour détecter toute activité anormale ou non autorisée.",
+    "Effectuer une analyse de la réputation des hachages SHA256 (412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258) et MD5 (9d45396a8fdc603d82da39de93d48f97) dans des systèmes de prévention d'intrusion (IPS) ou des solutions EDR.",
+    "Renforcer les politiques de contrôle des dossiers pour limiter l'écriture de fichiers dans des répertoires de travail non essentiels, réduisant ainsi la surface d'attaque potentielle."
+  ],
+  "uncertainties": [],
+  "rejected_claims": []
+}

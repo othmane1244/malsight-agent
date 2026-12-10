@@ -1,0 +1,218 @@
+{
+  "sample": {
+    "filename": "T09_archivage.ps1",
+    "sha256": "14a0a901790ea75816c93424419e51c61fad1628514a82f916d590baa33d0abd",
+    "md5": "6024d633dd165c894da09e563f5f7da5",
+    "size": 1270,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell (`T09_archivage.ps1`), exécute des actions de préparation de données (staging) en créant un répertoire, y écrivant plusieurs fichiers de données simulées, puis compressant l'ensemble de ces fichiers dans une archive ZIP. Aucune activité réseau, de registre ou d'API système n'a été observée. Le comportement principal est l'accumulation et l'archivage de données, techniques souvent associées à la préparation d'une exfiltration de données.",
+  "behaviors": [
+    {
+      "summary": "Création d'un répertoire de staging pour la collecte de données.",
+      "evidence": "C:\\travail\\collecte",
+      "kind": "observed"
+    },
+    {
+      "summary": "Écriture de plusieurs fichiers de données dans le répertoire de staging.",
+      "evidence": "C:\\travail\\collecte\\document1.txt, C:\\travail\\collecte\\document2.txt, C:\\travail\\collecte\\document3.txt",
+      "kind": "observed"
+    },
+    {
+      "summary": "Compression et archivage des fichiers collectés en un seul paquet.",
+      "evidence": "C:\\travail\\collecte.zip",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "14a0a901790ea75816c93424419e51c61fad1628514a82f916d590baa33d0abd",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "6024d633dd165c894da09e563f5f7da5",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte.zip",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte\\",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte\\document1.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte\\document2.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte\\document3.txt",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [
+    {
+      "id": "T1560",
+      "name": "Archive Collected Data",
+      "tactic": "collection",
+      "source": "rule",
+      "confidence": "high",
+      "evidence": "règle R-T1560-archive : C:\\travail\\collecte.zip (powershell.exe (7900))"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "T1027.015",
+      "name": "Compression",
+      "tactic": "stealth",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "C:\\travail\\collecte.zip"
+    },
+    {
+      "id": "T1560.001",
+      "name": "Archive via Utility",
+      "tactic": "collection",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "C:\\travail\\collecte.zip"
+    },
+    {
+      "id": "T1036.008",
+      "name": "Masquerade File Type",
+      "tactic": "stealth",
+      "source": "llm",
+      "confidence": "low",
+      "evidence": "C:\\travail\\collecte.zip"
+    }
+  ],
+  "countermeasures": [
+    {
+      "id": "D3-FE",
+      "name": "File Encryption",
+      "technique": "T1560",
+      "tactic": "Harden",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileEncryption/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FA",
+      "name": "File Analysis",
+      "technique": "T1560",
+      "tactic": "Detect",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FIM",
+      "name": "File Integrity Monitoring",
+      "technique": "T1560",
+      "tactic": "Detect",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CF",
+      "name": "Content Filtering",
+      "technique": "T1560",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentFiltering/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CM",
+      "name": "Content Modification",
+      "technique": "T1560",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentModification/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CQ",
+      "name": "Content Quarantine",
+      "technique": "T1560",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentQuarantine/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-LFP",
+      "name": "Local File Permissions",
+      "technique": "T1560",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:LocalFilePermissions/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-RFAM",
+      "name": "Remote File Access Mediation",
+      "technique": "T1560",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:RemoteFileAccessMediation/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-DF",
+      "name": "Decoy File",
+      "technique": "T1560",
+      "tactic": "Deceive",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:DecoyFile/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FEV",
+      "name": "File Eviction",
+      "technique": "T1560",
+      "tactic": "Evict",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileEviction/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-RF",
+      "name": "Restore File",
+      "technique": "T1560",
+      "tactic": "Restore",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:RestoreFile/",
+      "source": "d3fend"
+    }
+  ],
+  "recommendations": [
+    "**Détection de l'archivage de données (T1560)** : Mettre en place des règles de détection (Sysmon/Sigma) pour surveiller la création de fichiers compressés (ex:.zip) dans des répertoires non standard ou la création de multiples fichiers dans un même répertoire en peu de temps. (D3-FIM)",
+    "**Analyse des contenus archivés (T1560)** : Implémenter des mécanismes d'analyse des fichiers (D3-FA) pour inspecter le contenu des archives créées (comme C:\\travail\\collecte.zip) avant qu'elles ne soient utilisées ou déplacées, afin de détecter des données sensibles ou des signatures malveillantes.",
+    "**Durcissement des permissions de répertoires (T1560)** : Appliquer le principe du moindre privilège en restreignant les droits d'écriture (D3-LFP) sur les répertoires de travail utilisateur (ex: C:\\travail\\) pour empêcher l'accumulation de données collectées par l'échantillon.",
+    "**Filtrage des données sensibles (T1560)** : Mettre en place des politiques de filtrage de contenu (D3-CF) pour empêcher la collecte et l'archivage de types de données spécifiques (ex: fichiers contenant des identifiants ou des données PII) dans des répertoires temporaires."
+  ],
+  "uncertainties": [
+    "Le but réel des fichiers collectés (document1.txt, document2.txt, document3.txt) n'est pas déterminé. Il est incertain si ces fichiers représentent des données sensibles ou des données simulées.",
+    "L'échantillon ne montre aucune tentative d'exfiltration"
+  ],
+  "rejected_claims": []
+}

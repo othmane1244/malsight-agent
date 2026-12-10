@@ -1,0 +1,138 @@
+{
+  "sample": {
+    "filename": "T07_decouverte_systeme.ps1",
+    "sha256": "91379f80153cf471af84f022d11c9a6b683a02ed584a80d0bf3734b6bab1e5f7",
+    "md5": "83410fbb1e5852e13f895ac481f70758",
+    "size": 990,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, exécuté via PowerShell, effectue des actions de découverte de système et d'information sur l'hôte. Il exécute des utilitaires système standards (`systeminfo.exe` et `HOSTNAME.EXE`) pour collecter des métadonnées sur l'environnement. Enfin, il crée un fichier local dans le répertoire `C:\\travail\\`. Aucune activité réseau ou appel d'API sensible n'a été observé durant l'analyse.",
+  "behaviors": [
+    {
+      "summary": "Collecte d'informations sur l'hôte et le système d'exploitation (Discovery)",
+      "evidence": "Exécution de \"C:\\Windows\\system32\\HOSTNAME.EXE\" et \"C:\\Windows\\system32\\systeminfo.exe\" par powershell.exe (3320).",
+      "kind": "observed"
+    },
+    {
+      "summary": "Création de fichiers locaux",
+      "evidence": "Création du fichier \"C:\\travail\\malsight_t07.txt\" par powershell.exe (3320).",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "91379f80153cf471af84f022d11c9a6b683a02ed584a80d0bf3734b6bab1e5f7",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "83410fbb1e5852e13f895ac481f70758",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t07.txt",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [
+    {
+      "id": "T1082",
+      "name": "System Information Discovery",
+      "tactic": "discovery",
+      "source": "rule",
+      "confidence": "high",
+      "evidence": "règle R-T1082-processus : \"C:\\Windows\\system32\\HOSTNAME.EXE\" (powershell.exe (3320))"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "T1018",
+      "name": "Remote System Discovery",
+      "tactic": "discovery",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "L'exécution de \"C:\\Windows\\system32\\HOSTNAME.EXE\" est une tentative de découvrir des informations sur l'hôte, ce qui est lié à la découverte de systèmes distants."
+    }
+  ],
+  "countermeasures": [
+    {
+      "id": "D3-PSA",
+      "name": "Process Spawn Analysis",
+      "technique": "T1082",
+      "tactic": "Detect",
+      "artifact": "Create Process",
+      "url": "https://d3fend.mitre.org/technique/d3f:ProcessSpawnAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-SCA",
+      "name": "System Call Analysis",
+      "technique": "T1082",
+      "tactic": "Detect",
+      "artifact": "System Call",
+      "url": "https://d3fend.mitre.org/technique/d3f:SystemCallAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EAL",
+      "name": "Executable Allowlisting",
+      "technique": "T1082",
+      "tactic": "Isolate",
+      "artifact": "Create Process",
+      "url": "https://d3fend.mitre.org/technique/d3f:ExecutableAllowlisting/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EDL",
+      "name": "Executable Denylisting",
+      "technique": "T1082",
+      "tactic": "Isolate",
+      "artifact": "Create Process",
+      "url": "https://d3fend.mitre.org/technique/d3f:ExecutableDenylisting/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-HBPI",
+      "name": "Hardware-based Process Isolation",
+      "technique": "T1082",
+      "tactic": "Isolate",
+      "artifact": "Create Process",
+      "url": "https://d3fend.mitre.org/technique/d3f:Hardware-basedProcessIsolation/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-SCF",
+      "name": "System Call Filtering",
+      "technique": "T1082",
+      "tactic": "Isolate",
+      "artifact": "System Call",
+      "url": "https://d3fend.mitre.org/technique/d3f:SystemCallFiltering/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-DE",
+      "name": "Decoy Environment",
+      "technique": "T1082",
+      "tactic": "Deceive",
+      "artifact": "Decoy Artifact",
+      "url": "https://d3fend.mitre.org/technique/d3f:DecoyEnvironment/",
+      "source": "d3fend"
+    }
+  ],
+  "recommendations": [
+    "Pour détecter les tentatives de collecte d'informations système (T1082), il est recommandé de mettre en place une surveillance des processus enfants pour détecter les chaînes d'exécution inhabituelles (D3-PSA).",
+    "Pour limiter l'accès aux informations système, il est crucial de surveiller et d'analyser les appels système (D3-SCA) effectués par les processus pour identifier les requêtes anormales.",
+    "Le durcissement des systèmes doit inclure l'application d'une liste blanche (allowlisting) des exécutables système connus pour prévenir l'exécution de binaires non autorisés (D3-EAL).",
+    "Pour une isolation renforcée, il est recommandé de filtrer les appels système (D3-SCF) pour restreindre les fonctionnalités d'information système accessibles aux processus non essentiels."
+  ],
+  "uncertainties": [
+    "L'absence d'appels d'API ou d'activité réseau observée ne permet pas de déterminer si l'échantillon a des capacités de communication ou d'interaction avec le système d'exploitation au-delà des processus de découverte.",
+    "Le contenu et l'objectif du fichier créé (\"C:\\travail\\malsight_t07.txt\") ne sont pas connus, ce qui rend impossible de déterminer si ce fichier est un artefact de travail ou un indicateur de compromission."
+  ],
+  "rejected_claims": [
+    "Preuve sans rapport avec la technique, rejetée : T1592.001 (technique d'avant la compromission, non observable dans le labo)"
+  ]
+}

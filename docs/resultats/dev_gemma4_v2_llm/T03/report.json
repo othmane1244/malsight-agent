@@ -1,0 +1,90 @@
+{
+  "sample": {
+    "filename": "T03_service.ps1",
+    "sha256": "bd8fd8f188f1c0310a195806b74e512c7fb0eacca6daeadbf2dafa54c2ffa01f",
+    "md5": "bbe26e04013dda9baceada038738c305",
+    "size": 942,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell (`T03_service.ps1`), est associé à des modifications de registre qui définissent une nouvelle entrée de service Windows. Ces modifications sont attribuées à `services.exe` et visent de manière persistante la création d'un service nommé 'MalsightTest'. Aucune activité réseau ou autre comportement n'a été observé.",
+  "behaviors": [
+    {
+      "summary": "Création ou modification d'une entrée de service Windows pour assurer la persistance.",
+      "evidence": "Les modifications suivantes de clés de registre ont été observées : \n- HKLM\\System\\CurrentControlSet\\Services\\MalsightTest (Création de la clé principale)\n- HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\Type\n- HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\Start\n- HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ErrorControl\n- HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ImagePath\n- HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\DisplayName\n- HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ObjectName",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "bd8fd8f188f1c0310a195806b74e512c7fb0eacca6daeadbf2dafa54c2ffa01f",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "bbe26e04013dda9baceada038738c305",
+      "source": "fichier"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\DisplayName",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ErrorControl",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ImagePath",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\ObjectName",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\Start",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\System\\CurrentControlSet\\Services\\MalsightTest\\Type",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1543.003",
+      "name": "Windows Service",
+      "tactic": "persistence, privilege-escalation",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Modification des clés de registre pour définir un service : HKLM\\System\\CurrentControlSet\\Services\\MalsightTest"
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de services critiques dans le registre (HKLM\\System\\CurrentControlSet\\Services) pour détecter l'ajout de services non autorisés ou malveillants.",
+    "Appliquer le principe du moindre privilège (Least Privilege) pour les comptes utilisateurs et les processus qui ont le droit de créer ou de modifier des services système.",
+    "Mettre en place des règles de détection (Sysmon/EDR) pour alerter sur l'écriture de clés de registre spécifiques sous HKLM\\System\\CurrentControlSet\\Services, en particulier celles qui ne correspondent pas à des applications connues et légitimes."
+  ],
+  "uncertainties": [
+    "L'attribution des modifications de registre est marquée comme 'service_window' et provient de 'services.exe (852)', ce qui suggère que l'action est soit une activité normale du système, soit qu'elle est déclenchée par un mécanisme de service, mais la preuve directe que l'échantillon a initié cette séquence est indirecte."
+  ],
+  "rejected_claims": [
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-ACC",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-MON"
+  ]
+}
