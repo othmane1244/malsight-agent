@@ -66,8 +66,13 @@ def test_llm_ollama_contexte_et_limite_explicites(monkeypatch):
     monkeypatch.setitem(sys.modules, "langchain_ollama", types.SimpleNamespace(ChatOllama=FauxChatOllama))
     monkeypatch.setenv("LLM_PROVIDER", "ollama")
     monkeypatch.delenv("LLM_NUM_CTX", raising=False)
+    monkeypatch.delenv("LLM_SEED", raising=False)
     pipeline._llm()
     assert recus["num_ctx"] == 8192 and recus["num_predict"] == 2048
+    assert recus["seed"] == 42                                  # graine fixe par défaut
+    monkeypatch.setenv("LLM_SEED", "7")
+    pipeline._llm()
+    assert recus["seed"] == 7
     assert recus["client_kwargs"]["timeout"] == 600.0
     monkeypatch.setenv("LLM_NUM_CTX", "16384")
     pipeline._llm()

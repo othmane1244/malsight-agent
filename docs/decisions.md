@@ -562,6 +562,12 @@ la référence et ne sont pas réécrits. La 2.0 reprend le code sur une branche
    `x.x.x…` de 60 000 caractères bloquait l'analyse environ 95 s ; le temps croît comme le
    carré de la longueur). Bornée à 10 sous-domaines.
 
+6. **Ajustements après la série de développement** (`docs/resultats/comparaison_v1_v2_dev.md`) :
+   brouillon LLM partiellement invalide réparé élément par élément ; en mode `hybride`, plus de
+   candidates pour le LLM ; plus de mots « domain dns » pour les domaines ; **graine fixe**
+   (`LLM_SEED`, défaut 42). Le code v1.0 relancé dans le même environnement fait autant de
+   fausses suggestions que la 2.0 : leur hausse depuis novembre vient de l'environnement.
+
 ### Mesures (développement T01-T12 uniquement)
 
 | Étape | Mesure | Avant | Après |
