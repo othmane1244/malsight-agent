@@ -1,0 +1,33 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+{% block titre %}Cas analysés{% endblock %}
+{% block sommaire %}
+{% for s in series %}<li><a href="#{{ s.id }}"><span class="n">{{ loop.index }}</span>{{ s.libelle }}</a></li>{% endfor %}
+{% endblock %}
+{% block contenu %}
+<h1>Cas analysés</h1>
+<p class="chapeau">Un rapport par échantillon et par mode, tel qu'enregistré après passage par le vérificateur. Ouvrez une fiche pour suivre chaque technique jusqu'à sa preuve.</p>
+{% for s in series %}
+<section id="{{ s.id }}" aria-labelledby="t-{{ s.id }}">
+  <h2 id="t-{{ s.id }}"><span class="num">{{ loop.index }}</span>{{ s.libelle }}</h2>
+  <div class="tableau-defile">
+  <table>
+    <thead><tr><th scope="col">Échantillon</th><th scope="col">Fichier</th><th scope="col">Techniques officielles</th>
+      <th scope="col" class="n">Suggestions</th><th scope="col" class="n">Rejets</th><th scope="col" class="n">IOC</th></tr></thead>
+    <tbody>
+    {% for tid, rp in s.rapports.items() %}
+      <tr>
+        <th scope="row"><a href="{{ r }}cas/{{ s.id }}/{{ tid }}.html">{{ tid }}</a></th>
+        <td class="casse"><code>{{ rp.sample.filename | neutraliser }}</code></td>
+        <td>{{ m.ids(rp.attack | map(attribute="id") | list, "etabli") }}</td>
+        <td class="n">{{ rp.suggestions | length }}</td>
+        <td class="n">{{ rp.rejected_claims | length }}</td>
+        <td class="n">{{ rp.iocs | length }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

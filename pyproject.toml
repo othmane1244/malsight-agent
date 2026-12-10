@@ -17,7 +17,7 @@ malsight = "malsight.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
-malsight = ["report/templates/*.j2"]
+malsight = ["report/templates/*.j2", "tableau/templates/*.j2", "tableau/static/*", "tableau/static/fonts/*"]
 
 [tool.pytest.ini_options]
 # Les tests qui lancent PowerShell sont marqués « slow » et exclus par défaut.

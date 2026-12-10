@@ -1,0 +1,90 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+{% block titre %}Dataset public{% endblock %}
+{% block sommaire %}
+<li><a href="#corpus"><span class="n">1</span>Corpus</a></li>
+<li><a href="#mesure"><span class="n">2</span>Mesure (développement)</a></li>
+<li><a href="#revue"><span class="n">3</span>Revue des faux positifs</a></li>
+{% endblock %}
+{% block contenu %}
+{% if not ds %}
+<h1>Dataset public</h1>
+<p class="vide">Aucun manifeste trouvé (<code>data/datasets/splunk_manifeste.json</code>).</p>
+{% else %}
+<section id="corpus" aria-labelledby="t-corpus">
+  <h1 id="t-corpus"><span class="num">1</span>Corpus</h1>
+  <p class="chapeau">Journaux Sysmon publics de Splunk Attack Data (licence {{ ds.licence }}), téléchargés et vérifiés par SHA-256.
+  Découpage par scénario, figé dans le manifeste avant toute mesure.</p>
+  <div class="tableau-defile"><table>
+    <thead><tr><th scope="col">Partie</th><th scope="col" class="n">Journaux</th><th scope="col" class="n">Dont technique couverte par les règles</th><th scope="col">État</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Développement</th><td class="n">{{ ds.par_partie.developpement }}</td><td class="n">{{ ds.couverts_par_partie.developpement }}</td>
+        <td>{% if ds.resume_dev %}{{ m.etat("etabli", "mesurée") }}{% else %}{{ m.etat("neutre", "journaux absents de ce poste") }}{% endif %}</td></tr>
+      <tr><th scope="row">Validation</th><td class="n">{{ ds.par_partie.validation }}</td><td class="n">{{ ds.couverts_par_partie.validation }}</td>
+        <td>{{ m.etat("neutre", "non mesurée, réservée à la mesure finale") }}</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="mesure" aria-labelledby="t-mesure">
+  <h2 id="t-mesure"><span class="num">2</span>Mesure des règles sur la partie développement</h2>
+  {% if ds.resume_dev %}
+  {% set rd = ds.resume_dev %}
+  <div class="note renvoi"><strong>À lire avant les chiffres</strong>Chaque journal ne porte qu'une étiquette (la technique du scénario).
+  Une détection d'une autre technique compte comme faux positif brut, même quand l'activité est réellement présente
+  (bruit du banc de test, logiciels de la machine). La précision ci-dessous est donc un minimum ; la section 3 sert à trier.</div>
+  <dl class="fiche">
+    <div><dt>Journaux lus</dt><dd>{{ rd.etats.get("ok", 0) }} sur {{ rd.journaux }}</dd></div>
+    <div><dt>Vrais positifs</dt><dd>{{ rd.vp }}</dd></div>
+    <div><dt>Faux positifs bruts</dt><dd>{{ rd.fp }}</dd></div>
+    <div><dt>Manqués</dt><dd>{{ rd.fn }}</dd></div>
+    <div><dt>Rappel</dt><dd>{{ rd.rappel | nombre }}</dd></div>
+    <div><dt>Précision brute</dt><dd>{{ rd.precision | nombre }}</dd></div>
+  </dl>
+  <div class="tableau-defile"><table>
+    <caption>Par technique couverte par les règles</caption>
+    <thead><tr><th scope="col">Technique</th><th scope="col" class="n">Journaux étiquetés</th><th scope="col" class="n">Trouvés</th><th scope="col" class="n">Manqués</th><th scope="col" class="n">FP bruts</th><th scope="col" class="n">Rappel</th></tr></thead>
+    <tbody>{% for t, v in rd.par_technique | dictsort %}
+      <tr><th scope="row">{{ t }}</th><td class="n">{{ v.journaux_etiquetes }}</td><td class="n">{{ v.vp }}</td><td class="n">{{ v.fn }}</td><td class="n">{{ v.fp }}</td><td class="n">{{ v.rappel | nombre }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% set ecartes = rd.etats.get("absent", 0) + rd.etats.get("illisible", 0) %}
+  {% if ecartes %}<p class="compteur">{{ ecartes }} {{ "journaux non lus" if ecartes > 1 else "journal non lu" }} sur ce poste : retirés ou bloqués par Windows, probablement l'antivirus. Ils ne sont pas contournés.</p>{% endif %}
+  {% else %}
+  <p class="vide">Les journaux ne sont pas présents sur ce poste ; lancez le téléchargement puis <code>malsight tableau</code>.</p>
+  {% endif %}
+</section>
+
+<section id="revue" aria-labelledby="t-revue">
+  <h2 id="t-revue"><span class="num">3</span>Revue des faux positifs bruts</h2>
+  {% if ds.faux_positifs %}
+  <p class="chapeau">Donnez un verdict à chaque ligne. Les verdicts restent dans ce navigateur ; exportez-les en JSON pour les joindre au dépôt.
+  Rien n'est envoyé sur le réseau.</p>
+  {% set techniques = ds.faux_positifs | map(attribute="technique") | unique | sort %}
+  <div class="outils">
+    <label>Technique détectée
+      <select id="filtre-technique"><option value="">Toutes</option>{% for t in techniques %}<option>{{ t }}</option>{% endfor %}</select></label>
+    <label>Verdict
+      <select id="filtre-verdict"><option value="">Tous</option><option value="aucun">Sans verdict</option><option value="activite-reelle">Activité réelle</option><option value="erreur-regle">Erreur de règle</option><option value="bruit">Bruit du banc de test</option></select></label>
+    <button type="button" class="action" id="revue-export">Exporter les verdicts</button>
+    <span class="compteur" id="revue-compteur" aria-live="polite"></span>
+  </div>
+  <p class="statut" id="revue-statut" role="status"></p>
+  <div class="tableau-defile"><table id="revue-table">
+    <thead><tr><th scope="col">Technique détectée</th><th scope="col">Étiquette du journal</th><th scope="col">Journal</th><th scope="col">Preuve</th><th scope="col">Verdict</th></tr></thead>
+    <tbody>{% for f in ds.faux_positifs %}
+      <tr data-id="{{ f.id }}" data-technique="{{ f.technique }}">
+        <th scope="row">{{ f.technique }}</th>
+        <td>{{ f.etiquettes | join(", ") }}</td>
+        <td class="journal"><code>{{ f.scenario }}</code><span>{{ f.fichier }}</span></td>
+        <td class="casse preuve">{% if f.preuve_courte != f.preuve %}<details><summary><code>{{ f.preuve_courte | neutraliser }}</code></summary><code>{{ f.preuve | neutraliser }}</code></details>{% else %}<code>{{ f.preuve | neutraliser }}</code>{% endif %}</td>
+        <td><select aria-label="Verdict pour {{ f.technique }} dans {{ f.journal }}"><option value="">À revoir</option><option value="activite-reelle">Activité réelle</option><option value="erreur-regle">Erreur de règle</option><option value="bruit">Bruit du banc de test</option></select></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <p class="vide">Aucun faux positif brut à revoir.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

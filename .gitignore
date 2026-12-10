@@ -55,3 +55,9 @@ desktop.ini
 *.evtx
 *.pml
 *.PML
+
+# --- Datasets publics (journaux externes) : JAMAIS dans git, seul le manifeste est versionné ---
+data/datasets/*/
+
+# --- Tableau de bord généré (malsight tableau) : se régénère, non versionné ---
+docs/tableau/

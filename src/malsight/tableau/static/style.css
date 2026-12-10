@@ -1,0 +1,186 @@
+/* MalSight · tableau de bord. Univers : rapport d'enquête technique (voir DESIGN.md). */
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:200 900;font-display:swap;src:url("fonts/source-sans-3-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:200 900;font-display:swap;src:url("fonts/source-sans-3-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/source-serif-4-600-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/source-serif-4-600-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  --marine:#0E2A47; --marine-2:#163A60; --papier:#F6F7F9; --blanc:#FFFFFF;
+  --encre:#0E2A47; --encre-2:#3E5068; --encre-3:#5B6B7F;
+  --filet:#D5DBE3; --filet-2:#E6EAF0; --teinte:#EEF2F6;
+  --renvoi:#B5461A; --renvoi-fond:#FBEFE9;
+  --etabli:#1F5E3B; --etabli-fond:#E8F2EC;
+  --suggere:#1F4E8C; --suggere-fond:#E8EFF8;
+  --rejete:#5E6875; --rejete-fond:#EFF0F2;
+  --sans:"Source Sans 3",system-ui,sans-serif; --serif:"Source Serif 4",Georgia,serif;
+  --mono:Consolas,"Cascadia Mono","Courier New",monospace;
+  --pas:8px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light;scrollbar-color:#A9B4C2 var(--papier)}
+body{margin:0;font-family:var(--sans);font-size:16px;line-height:1.5;color:var(--encre);background:var(--papier);font-variant-numeric:tabular-nums}
+::selection{background:#F3D3C3;color:var(--marine)}
+:focus-visible{outline:3px solid var(--renvoi);outline-offset:2px}
+a{color:var(--marine);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--renvoi)}
+code,.mono{font-family:var(--mono);font-size:.875em}
+.evitement{position:absolute;left:-999px;top:8px;background:var(--blanc);padding:8px 12px;z-index:10}
+.evitement:focus{left:8px}
+
+/* Bandeau */
+.bandeau{background:var(--marine);color:var(--blanc);display:flex;align-items:center;gap:40px;padding:0 32px;min-height:64px;position:sticky;top:0;z-index:5}
+.bandeau .marque{font-weight:700;font-size:20px;letter-spacing:.02em;color:var(--blanc);text-decoration:none;display:flex;align-items:center;gap:10px}
+.bandeau .marque svg{flex:none}
+.bandeau nav{display:flex;gap:4px;flex-wrap:wrap}
+.bandeau nav a{color:#C9D3DF;text-decoration:none;padding:20px 14px 17px;font-size:15px;border-bottom:3px solid transparent}
+.bandeau nav a:hover{color:var(--blanc)}
+.bandeau nav a[aria-current=page]{color:var(--blanc);border-bottom-color:#E07A4C;font-weight:600}
+.bandeau .mention{margin-left:auto;font-size:13px;color:#C9D3DF}
+
+/* Gabarit de page */
+.page{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 64px)}
+.page.avec-fil{grid-template-columns:240px minmax(0,1fr) 360px}
+.sommaire{border-right:1px solid var(--filet);padding:28px 20px 28px 24px;font-size:15px}
+.sommaire ol{list-style:none;margin:0;padding:0;position:sticky;top:92px}
+.sommaire li{margin:0}
+.sommaire a{display:flex;gap:10px;padding:5px 0;text-decoration:none;color:var(--encre-2)}
+.sommaire a:hover{color:var(--renvoi)}
+.sommaire .n{min-width:34px;color:var(--encre-3)}
+.sommaire .sous a{padding-left:16px;font-size:14px}
+.contenu{padding:28px 40px 64px;min-width:0}
+.contenu>section{margin-bottom:48px;scroll-margin-top:84px}
+h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:32px;line-height:1.2;margin-bottom:8px}
+h2{font-size:24px;line-height:1.25;margin:0 0 12px}
+h3{font-size:17px;margin:28px 0 10px;font-weight:700}
+.chapeau{color:var(--encre-2);max-width:72ch;margin:0 0 24px}
+p{max-width:72ch}
+.num{color:var(--encre-3);font-family:var(--sans);font-weight:600;margin-right:10px}
+
+/* Constatations : liste numérotée, une ligne par fait */
+.constatations{list-style:none;margin:0;padding:0;border-top:2px solid var(--marine)}
+.constatation{border-bottom:1px solid var(--filet)}
+.constatation button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:56px minmax(0,1fr) 112px;gap:16px;align-items:baseline;width:100%;padding:14px 12px;cursor:pointer}
+.constatation button:hover{background:var(--blanc)}
+.constatation button:focus-visible{outline:3px solid var(--renvoi);outline-offset:-3px}
+.constatation[aria-current=true] button{background:var(--blanc);box-shadow:inset 0 0 0 2px var(--renvoi)}
+.constatation .ref{font-weight:700;color:var(--renvoi)}
+.constatation .texte{color:var(--encre)}
+.constatation .valeur{font-size:28px;font-weight:700;text-align:right;line-height:1.1}
+.sans-js .constatation button{cursor:default}
+
+/* Fil de preuve */
+.fil{background:var(--blanc);border-left:1px solid var(--filet);padding:28px 24px}
+.fil-col{position:sticky;top:92px}
+.fil h2{font-family:var(--sans);font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--encre-3);margin-bottom:16px}
+.fil .etapes{list-style:none;margin:0;padding:0;counter-reset:e}
+.fil .etapes li{position:relative;padding:0 0 18px 28px;font-size:15px;overflow-wrap:anywhere}
+.fil .etapes li::before{counter-increment:e;content:counter(e);position:absolute;left:0;top:1px;width:19px;height:19px;border:1.5px solid var(--marine);border-radius:50%;font-size:11px;font-weight:700;display:grid;place-items:center;background:var(--blanc)}
+.fil .etapes li::after{content:"";position:absolute;left:9px;top:22px;bottom:2px;border-left:1.5px solid var(--filet)}
+.fil .etapes li:last-child::after{display:none}
+.fil .etapes li:last-child::before{border-color:var(--renvoi);color:var(--renvoi)}
+.fil .etape{display:block;font-size:13px;color:var(--encre-3);font-weight:600}
+.fil [hidden]{display:none}
+.fil .lien{display:inline-block;margin-top:4px;font-weight:600}
+
+/* Tableaux */
+.tableau-defile{overflow-x:auto;border:1px solid var(--filet);background:var(--blanc)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+caption{text-align:left;font-size:14px;color:var(--encre-2);padding:0 0 8px;caption-side:top}
+th,td{padding:9px 12px;border-bottom:1px solid var(--filet-2);text-align:left;vertical-align:top}
+thead th{background:var(--teinte);font-weight:600;font-size:14px;color:var(--encre-2);white-space:nowrap;position:sticky;top:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+tbody tr:hover{background:#FAFBFC}
+tbody th{font-weight:600}
+.casse{overflow-wrap:anywhere;word-break:break-word}
+
+/* États : couleur + libellé, jamais la couleur seule */
+.etat{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:1px 8px;border-radius:3px;white-space:nowrap}
+.etat svg{flex:none}
+.etat.etabli{background:var(--etabli-fond);color:var(--etabli)}
+.etat.suggere{background:var(--suggere-fond);color:var(--suggere)}
+.etat.rejete{background:var(--rejete-fond);color:var(--rejete)}
+.etat.neutre{background:var(--teinte);color:var(--encre-2)}
+.etat.alerte{background:var(--renvoi-fond);color:var(--renvoi)}
+.barre{text-decoration:line-through;text-decoration-color:var(--rejete)}
+
+/* Bloc d'avertissement et notes */
+.note{border:1px solid var(--filet);background:var(--blanc);padding:14px 18px;max-width:80ch;margin:0 0 20px}
+.note.renvoi{border-color:var(--renvoi);background:var(--renvoi-fond)}
+.note strong{display:block;margin-bottom:2px}
+.limites{margin:0;padding-left:22px;max-width:80ch}
+.limites li{margin-bottom:8px}
+
+/* Fiche technique (cas) */
+.fiche{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border:1px solid var(--filet);background:var(--blanc);margin:0 0 28px}
+.fiche div{padding:12px 16px;border-right:1px solid var(--filet-2)}
+.fiche dt{font-size:13px;color:var(--encre-3);font-weight:600}
+.fiche dd{margin:2px 0 0;overflow-wrap:anywhere}
+dl.fiche{margin:0 0 28px}
+.technique{border:1px solid var(--filet);background:var(--blanc);margin-bottom:12px}
+.technique header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--filet-2)}
+.technique header b{font-size:17px}
+.technique .corps{padding:12px 16px}
+.technique ol.chaine{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0}
+.technique ol.chaine li{padding:4px 14px 4px 0;font-size:14px;overflow-wrap:anywhere}
+.technique ol.chaine li+li{padding-left:14px;border-left:1.5px solid var(--filet)}
+.technique ol.chaine .etape{display:block;font-size:12px;color:var(--encre-3);font-weight:600}
+.technique.suggestion{border-color:#B9CBE3}
+.technique.rejet{background:var(--papier)}
+.vide{color:var(--encre-3);font-style:italic}
+
+/* Contrôles de la revue */
+.outils{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 12px}
+label{font-size:14px;font-weight:600;color:var(--encre-2);display:flex;flex-direction:column;gap:4px}
+select,input[type=search]{font:inherit;font-size:15px;color:var(--encre);background:var(--blanc);border:1px solid #A9B4C2;border-radius:3px;padding:6px 8px;min-height:36px}
+select:hover,input:hover{border-color:var(--marine)}
+button.action{font:inherit;font-weight:600;font-size:15px;background:var(--marine);color:var(--blanc);border:0;border-radius:3px;padding:8px 16px;min-height:36px;cursor:pointer}
+button.action:hover{background:var(--marine-2)}
+button.action.secondaire{background:var(--blanc);color:var(--marine);border:1px solid var(--marine)}
+button.action:disabled{opacity:.5;cursor:not-allowed}
+.compteur{font-size:14px;color:var(--encre-2)}
+td select{min-width:170px}
+.statut{min-height:1.5em;font-size:14px;color:var(--etabli)}
+
+/* Pied */
+.pied{border-top:1px solid var(--filet);padding:16px 32px;font-size:13px;color:var(--encre-3);display:flex;gap:24px;flex-wrap:wrap}
+
+@media (max-width:1180px){
+  .page.avec-fil{grid-template-columns:220px minmax(0,1fr)}
+  .page.avec-fil .fil{grid-column:2;border-left:0;border-top:1px solid var(--filet)}
+}
+@media (max-width:820px){
+  .bandeau{gap:12px;padding:0 16px;flex-wrap:wrap}
+  .bandeau nav a{padding:12px 10px 9px}
+  .bandeau .mention{display:none}
+  .page,.page.avec-fil{grid-template-columns:1fr}
+  .page.avec-fil .fil{grid-column:1}
+  .sommaire{border-right:0;border-bottom:1px solid var(--filet);padding:12px 16px}
+  .sommaire ol{position:static;display:flex;flex-wrap:wrap;gap:4px 16px}
+  .sommaire .sous{display:none}
+  .contenu{padding:20px 16px 48px}
+  .constatation button{grid-template-columns:44px minmax(0,1fr);}
+  .constatation .valeur{grid-column:2;text-align:left;font-size:24px}
+}
+@media print{
+  .bandeau{position:static}.sommaire,.outils,.evitement{display:none}
+  .page,.page.avec-fil{display:block}.fil{border:0;padding:0}
+  .fil [hidden]{display:block}
+}
+@media (prefers-reduced-motion:no-preference){
+  .constatation button,.bandeau nav a{transition:background-color .15s ease-out,color .15s ease-out}
+}
+.fil .ref{color:var(--renvoi)}
+
+/* Corrections après revue dans le navigateur */
+td.journal{min-width:240px}
+td.journal code{display:block;overflow-wrap:anywhere}
+td.journal span{display:block;font-size:13px;color:var(--encre-3)}
+td.preuve{max-width:520px}
+td.preuve summary{cursor:pointer;list-style-position:outside}
+td.preuve details[open] summary{margin-bottom:6px;color:var(--encre-3)}
+td.preuve details>code{display:block;max-height:240px;overflow:auto;background:var(--papier);padding:6px 8px;border:1px solid var(--filet-2)}
+.fiche-lien{font-size:13px;margin-left:4px;white-space:nowrap}
+.note code{background:var(--teinte);padding:0 3px}
+p,li,.constatation .texte,.note{text-wrap:pretty}
+@media (max-width:820px){.bandeau{position:static}.contenu>section{scroll-margin-top:12px}}

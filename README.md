@@ -155,7 +155,16 @@ malsight serie docs\resultats\x --mode hybride          # llm | regles | hybride
 malsight bilan docs\resultats\x --reverifier
 malsight modes regles=docs\resultats\dev_regles hybride=docs\resultats\dev_gemma4_hybride
 malsight injection --depuis-rapports
+
+# Tableau de bord HTML statique (lecture seule, hors ligne) à partir des résultats enregistrés
+malsight tableau docs\tableau                         # puis ouvrir docs\tableau\index.html
 ```
+
+Le tableau de bord présente les constatations mesurées avec leur fil de preuve, la comparaison des
+modes, une fiche par cas, le dataset public (partie développement seulement) avec une revue des faux
+positifs exportable en JSON, et le test anti-injection. Les indicateurs y sont neutralisés
+(`hxxp://`, `[.]`) et jamais cliquables ; tout texte venu des rapports est échappé. Charte :
+[`DESIGN.md`](DESIGN.md).
 
 Procédure complète du labo : [`lab/README.md`](lab/README.md). Démo de 3 minutes :
 [`docs/demo.md`](docs/demo.md).

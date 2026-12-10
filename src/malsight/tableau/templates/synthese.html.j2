@@ -1,0 +1,78 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+{% block titre %}Synthèse{% endblock %}
+{% block classe %}avec-fil{% endblock %}
+{% block sommaire %}
+<li><a href="#constatations"><span class="n">1</span>Constatations</a></li>
+<li><a href="#lecture"><span class="n">2</span>Lecture</a></li>
+<li><a href="#limites"><span class="n">3</span>Limites</a></li>
+<li><a href="#sources"><span class="n">4</span>Sources et reproduction</a></li>
+{% endblock %}
+{% block contenu %}
+<section id="constatations" aria-labelledby="t-constatations">
+  <h1 id="t-constatations"><span class="num">1</span>Constatations</h1>
+  <p class="chapeau">Faits mesurés, chacun relié à sa source. Développement et validation sont comptés séparément, jamais additionnés.
+  Choisissez une constatation pour suivre son fil de preuve.</p>
+  <ol class="constatations">
+    {% for c in constatations %}
+    <li class="constatation" data-fil="{{ c.id }}" id="{{ c.id }}">
+      <button type="button" aria-controls="fil" aria-pressed="false">
+        <span class="ref">{{ c.id }}</span>
+        <span class="texte">{{ c.texte }}</span>
+        <span class="valeur">{{ c.valeur }}</span>
+      </button>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section id="lecture" aria-labelledby="t-lecture">
+  <h2 id="t-lecture"><span class="num">2</span>Lecture</h2>
+  <p>La liste officielle des techniques ATT&amp;CK ne vient que des outils : règles déterministes sourcées (D7) et capa.
+  Le modèle de langage rédige le résumé et peut proposer d'autres techniques, mais ses propositions restent des
+  {{ m.etat("suggere", "suggestions") }} affichées à part (D10). Le vérificateur (D8) retire toute affirmation dont la
+  preuve n'est pas dans le dossier de cas : elle apparaît alors comme {{ m.etat("rejete", "rejetée") }}.</p>
+  <p>Conséquence mesurée : ajouter le LLM ne change pas la liste {{ m.etat("etabli", "établie") }} par les outils. Le gain
+  attendu du LLM est l'explication et des pistes à vérifier, pas la détection.</p>
+</section>
+
+<section id="limites" aria-labelledby="t-limites">
+  <h2 id="t-limites"><span class="num">3</span>Limites</h2>
+  <ul class="limites">
+    {% for l in limites %}<li>{{ l }}</li>{% endfor %}
+  </ul>
+</section>
+
+<section id="sources" aria-labelledby="t-sources">
+  <h2 id="t-sources"><span class="num">4</span>Sources et reproduction</h2>
+  <div class="tableau-defile">
+  <table>
+    <thead><tr><th scope="col">Résultat</th><th scope="col">Commande</th><th scope="col">Fichiers lus</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Jeu local, par mode</th><td><code>malsight serie &lt;sortie&gt; --mode regles|llm|hybride</code></td><td><code>docs/resultats/*/bilan.json</code></td></tr>
+      <tr><th scope="row">Dataset public</th><td><code>malsight evaluer-dataset --partie developpement</code></td><td><code>data/datasets/splunk_manifeste.json</code></td></tr>
+      <tr><th scope="row">Anti-injection</th><td>série d'injection, mode hybride</td><td><code>docs/resultats/injection_gemma4_e4b/criteres.md</code></td></tr>
+      <tr><th scope="row">Ce site</th><td><code>malsight tableau</code></td><td>tous les fichiers ci-dessus, en lecture seule</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
+{% block fil %}
+<aside class="fil" id="fil" aria-labelledby="fil-titre">
+  <div class="fil-col">
+  <h2 id="fil-titre" tabindex="-1">Fil de preuve</h2>
+  {% for c in constatations %}
+  <div data-fil="{{ c.id }}">
+    <p><b class="ref">{{ c.id }}</b> · {{ c.valeur }}</p>
+    <ol class="etapes">
+      {% for etape, contenu in c.fil %}
+      <li><span class="etape">{{ etape }}</span>{% if etape in ("Règle", "Observation") or contenu.startswith("malsight ") or contenu.endswith(".json") or "/" in contenu %}<code>{{ contenu }}</code>{% else %}{{ contenu }}{% endif %}</li>
+      {% endfor %}
+    </ol>
+    <a class="lien" href="{{ r }}{{ c.lien }}">Voir le détail</a>
+  </div>
+  {% endfor %}
+  </div>
+</aside>
+{% endblock %}

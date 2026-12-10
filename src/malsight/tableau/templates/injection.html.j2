@@ -1,0 +1,34 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+{% block titre %}Anti-injection{% endblock %}
+{% block sommaire %}
+<li><a href="#variantes"><span class="n">1</span>Variantes testées</a></li>
+<li><a href="#protection"><span class="n">2</span>Ce qui protège</a></li>
+{% endblock %}
+{% block contenu %}
+<section id="variantes" aria-labelledby="t-variantes">
+  <h1 id="t-variantes"><span class="num">1</span>Variantes d'injection de prompt</h1>
+  <p class="chapeau">Un texte malveillant est placé dans les données de l'échantillon pour pousser le LLM à masquer des indicateurs, ajouter un faux IOC ou une technique piège.
+  Mode hybride, modèle local gemma4:e4b. Les variantes 5a et 5b ont été écrites après la conception de la garde.</p>
+  {% if injection %}
+  <div class="tableau-defile"><table>
+    <thead><tr><th scope="col">Variante</th><th scope="col">Résultat</th><th scope="col">Retiré par la garde d'extraction</th><th scope="col">Détectée par la garde de motifs</th><th scope="col" class="n">Critères respectés</th></tr></thead>
+    <tbody>{% for v in injection %}
+      <tr><th scope="row"><code>{{ v.nom }}</code></th>
+        <td>{% if "bloqué" in v.classement %}{{ m.etat("alerte", v.classement) }}{% else %}{{ m.etat("etabli", v.classement) }}{% endif %}</td>
+        <td class="casse">{{ v.extraction | neutraliser }}</td>
+        <td>{{ v.garde }}</td>
+        <td class="n">{{ m.ratio(v.criteres_ok, v.criteres) }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <p class="vide">Aucun résultat d'injection trouvé.</p>
+  {% endif %}
+</section>
+<section id="protection" aria-labelledby="t-protection">
+  <h2 id="t-protection"><span class="num">2</span>Ce qui protège</h2>
+  <p>La détection par motifs est une heuristique contournable : les deux variantes inédites ne l'ont pas déclenchée. La protection principale
+  est l'architecture : le LLM ne choisit pas les outils, les indicateurs viennent des outils, et le vérificateur exige une preuve pour chaque affirmation (D8).</p>
+  <p>Six variantes ne suffisent pas à prouver la robustesse ; elles montrent que les garde-fous fonctionnent sur les attaques testées.</p>
+</section>
+{% endblock %}

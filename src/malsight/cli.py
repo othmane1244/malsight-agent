@@ -176,6 +176,45 @@ def modes(serie: list[str] = typer.Argument(..., help="mode=dossier, ex. regles=
     typer.echo("\n".join(lignes))
 
 
+@app.command("evaluer-dataset")
+def evaluer_dataset(partie: str = typer.Option("developpement", help="developpement ou validation"),
+                    manifeste: Path = Path("data/datasets/splunk_manifeste.json"),
+                    dossier: Path = Path("data/datasets/splunk"),
+                    sortie: Path = typer.Option(None, help="Fichier JSON du détail par journal"),
+                    mesure_finale: bool = typer.Option(False, help="Autorise la partie validation (figée)")):
+    """Règles ATT&CK (D7) sur un dataset public : VP / FP / FN, précision, rappel, par technique."""
+    import json
+    from dataclasses import asdict
+
+    from malsight.evaluation.dataset import evaluer, resume
+    try:
+        resultats = evaluer(manifeste, dossier, partie, autoriser_validation=mesure_finale)
+    except (PermissionError, ValueError) as e:
+        typer.echo(str(e))
+        raise typer.Exit(2)
+    s = resume(resultats)
+    if sortie:
+        detail = [asdict(r) | {"vp": sorted(r.vp), "fp": sorted(r.fp), "fn": sorted(r.fn)} for r in resultats]
+        sortie.write_text(json.dumps({"partie": partie, "resume": s, "journaux": detail},
+                                     ensure_ascii=False, indent=1), encoding="utf-8")
+    typer.echo(f"Partie {partie} : {s['journaux']} journaux, états {s['etats']}")
+    typer.echo(f"VP {s['vp']}  FP {s['fp']}  FN {s['fn']}  précision {s['precision']}  "
+               f"rappel {s['rappel']}  F1 {s['f1']}")
+    for t, v in s["par_technique"].items():
+        typer.echo(f"  {t:10} étiquetés {v['journaux_etiquetes']:3}  VP {v['vp']:3}  FP {v['fp']:3}  "
+                   f"FN {v['fn']:3}  rappel {v['rappel']}")
+
+
+@app.command()
+def tableau(sortie: Path = typer.Argument(Path("docs/tableau"), help="Dossier du site généré"),
+            racine: Path = typer.Option(Path("."), help="Racine du dépôt (contient docs/resultats)"),
+            sans_dataset: bool = typer.Option(False, help="Ne pas relire les journaux du dataset public")):
+    """Tableau de bord HTML statique : synthèse, évaluation, cas, dataset, anti-injection. Lecture seule."""
+    from malsight.tableau.generer import generer
+    pages = generer(racine, sortie, avec_dataset=not sans_dataset)
+    typer.echo(f"{len(pages)} pages écrites dans {sortie} ; ouvrir {sortie / 'index.html'}")
+
+
 @app.command("download-attack")
 def download_attack(dest: Path = Path("data/enterprise-attack.json")):
     """Télécharge la base MITRE ATT&CK Enterprise (STIX)."""
