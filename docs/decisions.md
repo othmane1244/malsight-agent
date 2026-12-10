@@ -564,8 +564,8 @@ la référence et ne sont pas réécrits. La 2.0 reprend le code sur une branche
 
 6. **Ajustements après la série de développement** (`docs/resultats/comparaison_v1_v2_dev.md`) :
    brouillon LLM partiellement invalide réparé élément par élément ; en mode `hybride`, plus de
-   candidates pour le LLM ; plus de mots « domain dns » pour les domaines ; **graine fixe**
-   (`LLM_SEED`, défaut 42). Le code v1.0 relancé dans le même environnement fait autant de
+   candidates pour le LLM ; plus de mots « domain dns » pour les domaines ; **température 0 et graine fixe**
+   (`LLM_SEED`, défaut 42) : à 0.1, deux analyses de T07 avec la même graine différaient. Le code v1.0 relancé dans le même environnement fait autant de
    fausses suggestions que la 2.0 : leur hausse depuis novembre vient de l'environnement.
 
 ### Mesures (développement T01-T12 uniquement)

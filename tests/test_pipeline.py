@@ -69,7 +69,7 @@ def test_llm_ollama_contexte_et_limite_explicites(monkeypatch):
     monkeypatch.delenv("LLM_SEED", raising=False)
     pipeline._llm()
     assert recus["num_ctx"] == 8192 and recus["num_predict"] == 2048
-    assert recus["seed"] == 42                                  # graine fixe par défaut
+    assert recus["seed"] == 42 and recus["temperature"] == 0    # réponses reproductibles
     monkeypatch.setenv("LLM_SEED", "7")
     pipeline._llm()
     assert recus["seed"] == 7

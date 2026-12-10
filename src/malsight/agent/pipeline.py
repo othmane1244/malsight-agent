@@ -63,9 +63,10 @@ def _llm():
         from langchain_ollama import ChatOllama
         # Valeurs explicites : le contexte par défaut d'Ollama (4096 tokens) est partagé entre le
         # prompt et la réponse, et la génération n'a pas de limite (risque de boucle en sortie JSON).
-        # Graine fixe (D12) : une même série redonne les mêmes réponses, condition d'une mesure
-        # finale reproductible ; LLM_SEED la change pour estimer la variabilité.
-        return ChatOllama(model=model, temperature=0.1, seed=int(os.getenv("LLM_SEED", "42")),
+        # Température 0 et graine fixe (D12) : une même série redonne les mêmes réponses, condition
+        # d'une mesure finale reproductible (à 0.1, la graine seule ne suffisait pas : essai sur T07).
+        # LLM_SEED la change pour estimer la variabilité.
+        return ChatOllama(model=model, temperature=0, seed=int(os.getenv("LLM_SEED", "42")),
                           base_url=os.getenv("OLLAMA_HOST", "http://localhost:11434"),
                           num_ctx=int(os.getenv("LLM_NUM_CTX", "8192")),
                           num_predict=int(os.getenv("LLM_NUM_PREDICT", "2048")),
