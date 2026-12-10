@@ -23,6 +23,9 @@ PAR_TACTIQUE: dict[str, frozenset[str]] = {
     "persistence": frozenset({"registry", "file", "process", "api"}),
     "privilege-escalation": frozenset({"registry", "file", "process", "api"}),
     "defense-evasion": frozenset({"registry", "file", "process", "api"}),
+    # ATT&CK récent : defense-evasion scindée en deux tactiques (base locale data/)
+    "stealth": frozenset({"registry", "file", "process", "api"}),
+    "defense-impairment": frozenset({"registry", "file", "process", "api"}),
     "credential-access": frozenset({"process", "file", "registry", "api"}),
     "collection": frozenset({"file", "process", "api"}),
     "command-and-control": frozenset({"domain", "ip", "process", "api"}),

@@ -85,3 +85,17 @@ def test_outils_non_concernes():
     r = verify(Report(sample=SAMPLE, attack=[AttackTechnique(id="T1082", source="capa", confidence="high",
                                                              evidence=CLE)]), cas(), KB())
     assert [t.id for t in r.attack] == ["T1082"]
+
+
+def test_toutes_les_tactiques_de_la_base_sont_couvertes():
+    # Une tactique absente de la table désactive le contrôle : la base locale ne doit pas en avoir
+    from pathlib import Path
+    from malsight.attack.kb import AttackKB
+    from malsight.attack.pertinence import PAR_TACTIQUE
+    base = Path("data/enterprise-attack.json")
+    if not base.exists():
+        pytest.skip("base ATT&CK locale absente")
+    kb = AttackKB.load(base)
+    absentes = {t for v in kb.techniques.values() for t in v["tactics"]} - PAR_TACTIQUE.keys()
+    assert not absentes
+    assert types_admis("T1027", kb.tactic("T1027")) != TOUT
