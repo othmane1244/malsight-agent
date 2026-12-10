@@ -205,6 +205,16 @@ def evaluer_dataset(partie: str = typer.Option("developpement", help="developpem
                    f"FN {v['fn']:3}  rappel {v['rappel']}")
 
 
+@app.command()
+def tableau(sortie: Path = typer.Argument(Path("docs/tableau"), help="Dossier du site généré"),
+            racine: Path = typer.Option(Path("."), help="Racine du dépôt (contient docs/resultats)"),
+            sans_dataset: bool = typer.Option(False, help="Ne pas relire les journaux du dataset public")):
+    """Tableau de bord HTML statique : synthèse, évaluation, cas, dataset, anti-injection. Lecture seule."""
+    from malsight.tableau.generer import generer
+    pages = generer(racine, sortie, avec_dataset=not sans_dataset)
+    typer.echo(f"{len(pages)} pages écrites dans {sortie} ; ouvrir {sortie / 'index.html'}")
+
+
 @app.command("download-attack")
 def download_attack(dest: Path = Path("data/enterprise-attack.json")):
     """Télécharge la base MITRE ATT&CK Enterprise (STIX)."""

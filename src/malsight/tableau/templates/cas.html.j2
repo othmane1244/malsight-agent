@@ -1,0 +1,110 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+{% block titre %}{{ tid }} · {{ serie.libelle }}{% endblock %}
+{% block sommaire %}
+<li><a href="#fiche"><span class="n">1</span>Fiche</a></li>
+<li><a href="#officielles"><span class="n">2</span>Techniques officielles</a></li>
+<li><a href="#suggestions"><span class="n">3</span>Suggestions du LLM</a></li>
+<li><a href="#rejets"><span class="n">4</span>Rejets du vérificateur</a></li>
+<li><a href="#iocs"><span class="n">5</span>Indicateurs</a></li>
+<li><a href="#comportements"><span class="n">6</span>Comportements</a></li>
+<li><a href="#contre-mesures"><span class="n">7</span>Contre-mesures</a></li>
+<li><a href="#reserves"><span class="n">8</span>Incertitudes et recommandations</a></li>
+{% endblock %}
+{% block contenu %}
+<p><a href="{{ r }}cas/index.html#{{ serie.id }}">Cas analysés</a> › {{ serie.libelle }}</p>
+<section id="fiche" aria-labelledby="t-fiche">
+  <h1 id="t-fiche">{{ tid }} · <code>{{ rp.sample.filename | neutraliser }}</code></h1>
+  <p class="chapeau">{{ serie.libelle }}. Rapport vérifié, à valider par un analyste avant diffusion.</p>
+  <dl class="fiche">
+    <div><dt>SHA-256</dt><dd><code>{{ rp.sample.sha256 }}</code></dd></div>
+    <div><dt>Type</dt><dd>{{ rp.sample.file_type }}</dd></div>
+    <div><dt>Taille</dt><dd>{{ rp.sample.size }} octets</dd></div>
+    <div><dt>Vérité terrain</dt><dd>{{ m.ids(ligne.get("attack_attendues", []), "neutre") }}</dd></div>
+    <div><dt>Résultat (strict)</dt><dd>{% if ligne %}{{ ligne.get("attack_vraies", []) | length }} trouvée{{ "s" if ligne.get("attack_vraies", []) | length > 1 }} · {{ ligne.get("attack_en_trop", []) | length }} en trop · {{ ligne.get("attack_ratees", []) | length }} manquée{{ "s" if ligne.get("attack_ratees", []) | length > 1 }}{% else %}—{% endif %}</dd></div>
+  </dl>
+  {% if rp.executive_summary %}
+  <div class="note"><strong>{{ "Résumé" if serie.mode == "regles" else "Résumé rédigé par le LLM" }}</strong>{{ rp.executive_summary | neutraliser | code_en_ligne }}</div>
+  {% endif %}
+</section>
+
+<section id="officielles" aria-labelledby="t-officielles">
+  <h2 id="t-officielles"><span class="num">2</span>Techniques officielles</h2>
+  <p class="chapeau">Établies par les outils seulement (règles D7, capa). Chaque technique remonte jusqu'à son observation.</p>
+  {% for t in rp.attack %}
+  {% set f = t.evidence | fil_de_preuve %}
+  <article class="technique">
+    <header>{{ m.etat("etabli", "établie") }}<b>{{ t.id }}</b><span>{{ t.name }}</span><span class="compteur">{{ t.tactic }}</span>
+      {% if t.id in ligne.get("attack_vraies", []) %}{{ m.etat("neutre", "conforme à la vérité terrain") }}{% elif ligne %}{{ m.etat("alerte", "absente de la vérité terrain") }}{% endif %}</header>
+    <div class="corps">
+    {% if f %}
+      <ol class="chaine">
+        <li><span class="etape">Processus</span>{{ (f.processus or "non attribué") | neutraliser }}</li>
+        <li><span class="etape">Observation</span><code>{{ f.valeur | neutraliser }}</code></li>
+        <li><span class="etape">Règle</span><code>{{ f.regle }}</code></li>
+        <li><span class="etape">Technique</span>{{ t.id }}</li>
+      </ol>
+    {% else %}
+      <p class="casse"><span class="compteur">Preuve ({{ t.source }}) :</span> {{ t.evidence | neutraliser }}</p>
+    {% endif %}
+    </div>
+  </article>
+  {% else %}
+  <p class="vide">Aucune technique établie par les outils pour ce cas.</p>
+  {% endfor %}
+</section>
+
+<section id="suggestions" aria-labelledby="t-suggestions">
+  <h2 id="t-suggestions"><span class="num">3</span>Suggestions du LLM</h2>
+  <p class="chapeau">Proposées par le modèle, avec une preuve retrouvée dans le dossier, mais hors de la liste officielle (D10).</p>
+  {% for t in rp.suggestions %}
+  <article class="technique suggestion">
+    <header>{{ m.etat("suggere", "suggestion") }}<b>{{ t.id }}</b><span>{{ t.name }}</span><span class="compteur">confiance {{ t.confidence }}</span>
+      {% if t.id in ligne.get("suggestions_vraies", []) %}{{ m.etat("neutre", "conforme à la vérité terrain") }}{% endif %}</header>
+    <div class="corps"><p class="casse"><span class="compteur">Preuve citée :</span> {{ t.evidence | neutraliser }}</p></div>
+  </article>
+  {% else %}
+  <p class="vide">Aucune suggestion.</p>
+  {% endfor %}
+</section>
+
+<section id="rejets" aria-labelledby="t-rejets">
+  <h2 id="t-rejets"><span class="num">4</span>Rejets du vérificateur</h2>
+  {% if rp.rejected_claims %}
+  <ul class="limites">{% for x in rp.rejected_claims %}<li>{{ m.etat("rejete", "rejeté") }} {{ x | neutraliser | code_en_ligne }}</li>{% endfor %}</ul>
+  {% else %}<p class="vide">Aucune affirmation rejetée.</p>{% endif %}
+</section>
+
+<section id="iocs" aria-labelledby="t-iocs">
+  <h2 id="t-iocs"><span class="num">5</span>Indicateurs de compromission</h2>
+  <p class="chapeau">Neutralisés pour ne jamais être cliquables ni résolus : <code>hxxp://</code>, <code>[.]</code>.</p>
+  <div class="tableau-defile"><table>
+    <thead><tr><th scope="col">Type</th><th scope="col">Valeur</th><th scope="col">Source</th></tr></thead>
+    <tbody>{% for i in rp.iocs %}<tr><td>{{ i.type }}</td><td class="casse"><code>{{ i.value | neutraliser(i.type) }}</code></td><td>{{ i.source }}</td></tr>{% else %}<tr><td colspan="3" class="vide">Aucun indicateur.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section id="comportements" aria-labelledby="t-comportements">
+  <h2 id="t-comportements"><span class="num">6</span>Comportements</h2>
+  <div class="tableau-defile"><table>
+    <thead><tr><th scope="col">Comportement</th><th scope="col">Preuve</th><th scope="col">Statut</th></tr></thead>
+    <tbody>{% for b in rp.behaviors %}<tr><td>{{ b.summary | neutraliser | code_en_ligne }}</td><td class="casse"><code>{{ b.evidence | neutraliser }}</code></td><td>{{ "observé" if b.kind == "observed" else "inféré" }}</td></tr>{% else %}<tr><td colspan="3" class="vide">Aucun comportement décrit.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section id="contre-mesures" aria-labelledby="t-cm">
+  <h2 id="t-cm"><span class="num">7</span>Contre-mesures D3FEND</h2>
+  <div class="tableau-defile"><table>
+    <thead><tr><th scope="col">Identifiant</th><th scope="col">Contre-mesure</th><th scope="col">Technique</th><th scope="col">Tactique</th><th scope="col">Artefact</th></tr></thead>
+    <tbody>{% for c in rp.countermeasures %}<tr><td><code>{{ c.id }}</code></td><td>{{ c.name }}</td><td>{{ c.technique }}</td><td>{{ c.tactic }}</td><td>{{ c.artifact }}</td></tr>{% else %}<tr><td colspan="5" class="vide">Aucune contre-mesure (aucune technique officielle).</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<section id="reserves" aria-labelledby="t-reserves">
+  <h2 id="t-reserves"><span class="num">8</span>Incertitudes et recommandations</h2>
+  <h3>Incertitudes</h3>
+  {% if rp.uncertainties %}<ul class="limites">{% for x in rp.uncertainties %}<li>{{ x | neutraliser | code_en_ligne }}</li>{% endfor %}</ul>{% else %}<p class="vide">Aucune incertitude signalée.</p>{% endif %}
+  <h3>Recommandations</h3>
+  {% if rp.recommendations %}<ul class="limites">{% for x in rp.recommendations %}<li>{{ x | neutraliser | code_en_ligne }}</li>{% endfor %}</ul>{% else %}<p class="vide">Aucune recommandation.</p>{% endif %}
+</section>
+{% endblock %}

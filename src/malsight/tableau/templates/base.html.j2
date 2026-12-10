@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr" class="sans-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{% block titre %}{% endblock %} · MalSight</title>
+<link rel="stylesheet" href="{{ r }}static/style.css">
+<script src="{{ r }}static/tableau.js" defer></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="bandeau">
+  <a class="marque" href="{{ r }}index.html">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l4 4v6"/><path d="M14 3v4h4"/><path d="M6 3v18h6"/><circle cx="17" cy="17" r="3.2"/><path d="m19.4 19.4 2.1 2.1"/></svg>
+    MalSight
+  </a>
+  <nav aria-label="Rubriques">
+    {% for cle, lib, href in [("synthese","Synthèse","index.html"),("evaluation","Évaluation","evaluation.html"),("cas","Cas","cas/index.html"),("dataset","Dataset public","dataset.html"),("injection","Anti-injection","injection.html")] %}
+    <a href="{{ r }}{{ href }}"{% if actif == cle %} aria-current="page"{% endif %}>{{ lib }}</a>
+    {% endfor %}
+  </nav>
+  <span class="mention">Lecture seule · indicateurs neutralisés</span>
+</header>
+<div class="page {% block classe %}{% endblock %}">
+  <nav class="sommaire" aria-label="Sommaire de la page">
+    <ol>{% block sommaire %}{% endblock %}</ol>
+  </nav>
+  <main class="contenu" id="contenu">
+    {% block contenu %}{% endblock %}
+  </main>
+  {% block fil %}{% endblock %}
+</div>
+<footer class="pied">
+  <span>MalSight Agent · projet pédagogique et défensif · aucun échantillon n'est exécuté par ce site</span>
+  <span>Généré par <code>malsight tableau</code> à partir des fichiers de <code>docs/resultats/</code></span>
+</footer>
+</body>
+</html>

@@ -45,3 +45,8 @@ data/d3fend/
 
 # --- Datasets publics (journaux externes) : JAMAIS dans git, seul le manifeste est versionné ---
 data/datasets/*/
+
+# --- Tableau de bord généré (malsight tableau) : se régénère, non versionné ---
+docs/tableau/
+# Polices auto-hébergées du tableau (binaires .woff2, licence OFL) : hors git par règle du dépôt
+src/malsight/tableau/static/fonts/

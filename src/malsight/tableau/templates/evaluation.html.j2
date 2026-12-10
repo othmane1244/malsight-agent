@@ -1,0 +1,97 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+{% block titre %}Évaluation sur le jeu local{% endblock %}
+{% block sommaire %}
+<li><a href="#modes"><span class="n">1</span>Comparaison des modes</a></li>
+<li class="sous"><a href="#developpement"><span class="n">1.1</span>Développement</a></li>
+<li class="sous"><a href="#validation"><span class="n">1.2</span>Validation</a></li>
+<li><a href="#echantillons"><span class="n">2</span>Par échantillon</a></li>
+<li><a href="#notation"><span class="n">3</span>Notation</a></li>
+{% endblock %}
+{% block contenu %}
+<section id="modes" aria-labelledby="t-modes">
+  <h1 id="t-modes"><span class="num">1</span>Comparaison des modes</h1>
+  <p class="chapeau">Scripts bénins écrits par l'équipe, analysés dans le laboratoire isolé puis comparés à leur vérité terrain.
+  Le jeu de validation a été figé avant toute mesure et n'a servi à écrire aucune règle (D4).</p>
+  {% for partie, num in [("developpement", "1.1"), ("validation", "1.2")] %}
+  {% set ss = series | selectattr("partie", "equalto", partie) | list %}
+  <section id="{{ partie }}" aria-labelledby="t-{{ partie }}">
+  <h3 id="t-{{ partie }}"><span class="num">{{ num }}</span>{{ LIBELLES_PARTIES[partie] }}{% if ss %} · {{ ss[0].bilan | length }} échantillons, {{ ss[0].scores.attendues }} techniques attendues{% endif %}</h3>
+  {% if ss %}
+  <div class="tableau-defile">
+  <table>
+    <thead><tr>
+      <th scope="col">Mode</th><th scope="col" class="n">Vraies (strict)</th><th scope="col" class="n">Faux positifs</th>
+      <th scope="col" class="n">Précision</th><th scope="col" class="n">Rappel</th><th scope="col" class="n">Vraies (tolérant)</th>
+      <th scope="col" class="n">Suggestions justes</th><th scope="col" class="n">IOC</th><th scope="col" class="n">Temps moyen</th>
+    </tr></thead>
+    <tbody>
+    {% for s in ss %}
+      <tr>
+        <th scope="row">{{ LIBELLES_MODES[s.mode] }}</th>
+        <td class="n">{{ m.ratio(s.scores.strict.vraies, s.scores.attendues) }}</td>
+        <td class="n">{{ s.scores.strict.fp }}</td>
+        <td class="n">{{ s.scores.strict.precision | pourcent }}</td>
+        <td class="n">{{ s.scores.strict.rappel | pourcent }}</td>
+        <td class="n">{{ m.ratio(s.scores.tolerant.vraies, s.scores.attendues) }}</td>
+        <td class="n">{% if s.scores.suggestions.total %}{{ m.ratio(s.scores.suggestions.vraies, s.scores.suggestions.total) }}{% else %}—{% endif %}</td>
+        <td class="n">{{ m.ratio(s.iocs[0], s.iocs[1]) }}</td>
+        <td class="n">{{ s.temps_moyen | nombre(1) }} s</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vide">Aucune série enregistrée pour cette partie.</p>
+  {% endif %}
+  </section>
+  {% endfor %}
+</section>
+
+<section id="echantillons" aria-labelledby="t-echantillons">
+  <h2 id="t-echantillons"><span class="num">2</span>Par échantillon</h2>
+  <p class="chapeau">Liste officielle de chaque mode comparée à la vérité terrain. Les suggestions du LLM sont à part et ne comptent pas dans la note.</p>
+  {% for partie in ["developpement", "validation"] %}
+  {% set ss = series | selectattr("partie", "equalto", partie) | list %}
+  {% if ss %}
+  {% set ref = ss[0] %}
+  <h3>{{ LIBELLES_PARTIES[partie] }}</h3>
+  <div class="tableau-defile">
+  <table>
+    <thead><tr><th scope="col">Échantillon</th><th scope="col">Attendues</th>
+      {% for s in ss %}<th scope="col">{{ LIBELLES_MODES[s.mode] }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for tid, ligne in ref.bilan | dictsort %}
+      <tr>
+        <th scope="row">{{ tid }}</th>
+        <td>{{ m.ids(ligne.attack_attendues, "neutre") }}</td>
+        {% for s in ss %}
+        {% set l = s.bilan.get(tid, {}) %}
+        <td>
+          {% for t in l.get("attack_vraies", []) %}{{ m.etat("etabli", t) }} {% endfor %}
+          {% for t in l.get("attack_en_trop", []) %}{{ m.etat("alerte", t ~ " en trop") }} {% endfor %}
+          {% for t in l.get("attack_ratees", []) %}{{ m.etat("rejete", t ~ " manquée") }} {% endfor %}
+          {% for t in l.get("suggestions", []) %}{{ m.etat("suggere", t ~ (" juste" if t in l.get("suggestions_vraies", []) else "")) }} {% endfor %}
+          {% if tid in s.rapports %}<a class="fiche-lien" href="{{ r }}cas/{{ s.id }}/{{ tid }}.html" aria-label="Fiche {{ tid }}, {{ LIBELLES_MODES[s.mode] }}">fiche</a>{% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+  {% endfor %}
+</section>
+
+<section id="notation" aria-labelledby="t-notation">
+  <h2 id="t-notation"><span class="num">3</span>Notation</h2>
+  <ul class="limites">
+    <li><b>Strict</b> : identifiant ATT&amp;CK exact. <b>Tolérant</b> : une sous-technique compte pour sa technique parente (D9).</li>
+    <li>Un rapport au JSON invalide compte comme zéro technique trouvée.</li>
+    <li>Légende : {{ m.etat("etabli", "trouvée et attendue") }} {{ m.etat("alerte", "trouvée en trop") }} {{ m.etat("rejete", "attendue, manquée") }} {{ m.etat("suggere", "suggestion du LLM") }}</li>
+    <li>Les temps LLM ont été mesurés sur un poste de travail avec le modèle local gemma4:e4b ; les règles seules ne coûtent rien.</li>
+  </ul>
+</section>
+{% endblock %}

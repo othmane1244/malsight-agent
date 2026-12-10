@@ -1,0 +1,14 @@
+{% macro etat(sorte, libelle) -%}
+<span class="etat {{ sorte }}">
+{%- if sorte == "etabli" -%}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- elif sorte == "suggere" -%}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.2 1.8"/></svg>
+{%- elif sorte == "rejete" -%}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 3 6 6M9 3 3 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+{%- elif sorte == "alerte" -%}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 11 10.5H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 5v2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+{%- endif %}{{ libelle }}</span>
+{%- endmacro %}
+
+{% macro ids(liste, sorte) -%}
+{% for t in liste %}{{ etat(sorte, t) }}{% if not loop.last %} {% endif %}{% else %}<span class="vide">aucune</span>{% endfor %}
+{%- endmacro %}
+
+{% macro ratio(a, b) -%}{{ a }}/{{ b }}{%- endmacro %}
