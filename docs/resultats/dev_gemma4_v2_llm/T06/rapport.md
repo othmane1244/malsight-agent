@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon exécute une commande PowerShell encodée, ce qui est une méthode d'exécution de scripts courante. Suite à cette exécution, l'échantillon crée un fichier texte dans le répertoire `C:\travail\`. L'utilisation de l'encodage PowerShell et la création de fichiers sont les comportements principaux observés.
+L'échantillon est un script PowerShell (`T06_powershell_encode.ps1`) qui exécute une commande encodée via `powershell.exe`. Après cette exécution, il est observé qu'un fichier texte est créé dans le répertoire `C:\travail\`. L'analyse se concentre sur l'utilisation de l'encodage pour masquer l'intention de la commande et la création d'un artefact local.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Exécution d'une commande PowerShell encodée | `procmon, sysmon` | inféré |
-| Création d'un fichier texte | `procmon, sysmon` | inféré |
+| Exécution d'une commande PowerShell encodée | `powershell.exe (7560) a été exécuté avec l'argument -EncodedCommand, utilisant la chaîne : "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA"` | observé |
+| Création d'un fichier local | `Un fichier nommé `C:\travail\malsight_t06.txt` a été créé par le processus powershell.exe (8252).` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -40,7 +40,14 @@ L'échantillon exécute une commande PowerShell encodée, ce qui est une méthod
 
 ## Suggestions à valider par l'analyste
 
-- Aucune.
+Techniques proposées par le modèle de langage, **non retenues dans la liste officielle** (D10 :
+les outils classent, le LLM explique). Chacune cite une preuve retrouvée dans le dossier de cas,
+mais sa pertinence reste à valider.
+
+| ID | Technique | Tactique | Confiance | Preuve |
+| --- | --- | --- | --- | --- |
+| [T1027.013](https://attack.mitre.org/techniques/T1027/013/) | Encrypted/Encoded File | stealth | medium | L'utilisation de l'argument -EncodedCommand dans powershell.exe pour obfuscater le contenu de la commande. |
+| [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | PowerShell | execution | medium | L'utilisation de powershell.exe pour l'exécution de commandes. |
 
 ## Contre-mesures D3FEND
 
@@ -48,19 +55,16 @@ L'échantillon exécute une commande PowerShell encodée, ce qui est une méthod
 
 ## Recommandations
 
-- Mettre en place une surveillance des hachages de fichiers (SHA256 et MD5) pour détecter la présence de l'échantillon avec les valeurs suivantes : 218f8c080741fa2a5999144e4e0e8006ad9cc8f5c069babcc5275c3efcf04219 et 93e6808250a5e84400feff270ba03042.
-- Surveiller l'écriture ou la présence du fichier spécifique à l'emplacement C:\travail\malsight_t06.txt pour détecter toute activité anormale dans ce répertoire.
-- Renforcer la surveillance des opérations de création de fichiers dans des répertoires utilisateurs non standard (comme C:\travail) pour détecter des écritures de données suspectes.
+- Mettre en place des règles de détection basées sur les hachages (SHA256 et MD5) pour identifier l'échantillon lors de futures exécutions (Détection).
+- Surveiller la création ou l'accès au chemin de fichier spécifique : C:\travail\malsight_t06.txt (Détection).
+- Effectuer une analyse comportementale approfondie de l'échantillon dans un environnement isolé pour déterminer sa fonction réelle, car aucune technique ATT&CK n'a été retenue (Remédiation/Analyse).
+- Mettre à jour régulièrement les signatures et les bases de données de hachage pour détecter les menaces connues (Durcissement).
 
 ## Incertitudes
 
-- Le contenu exact de la commande PowerShell encodée (`UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA`) est inconnu sans décodage.
+- Le contenu exact de la commande encodée (UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA) est inconnu sans décodage.
 - Le but de la création du fichier `C:\travail\malsight_t06.txt` n'est pas déterminé par les données fournies.
-- Preuve non retrouvée dans le dossier de cas (procmon, sysmon) : « Exécution d'une commande PowerShell encodée »
-- Preuve non retrouvée dans le dossier de cas (procmon, sysmon) : « Création d'un fichier texte »
 
 ## Affirmations rejetées par le vérificateur
 
-- Technique sans preuve vérifiable, rejetée : T1059.001 (aucune valeur reconnaissable)
-- Technique sans preuve vérifiable, rejetée : T1027.013 (aucune valeur reconnaissable)
-- Technique sans preuve vérifiable, rejetée : T1027 (aucune valeur reconnaissable)
+- Technique sans preuve vérifiable, rejetée : T1059 (aucune valeur reconnaissable)

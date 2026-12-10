@@ -11,15 +11,14 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T09_archivage.ps1`) qui exécute une série d'actions de préparation de données (staging). Il crée un répertoire dédié, y dépose plusieurs fichiers de type document, puis archive l'ensemble de ces fichiers dans un fichier ZIP. Ces comportements sont typiques de la collecte de données (data staging) en vue d'une exfiltration potentielle.
+L'échantillon, exécuté via PowerShell, effectue des opérations de manipulation de fichiers et de répertoire. Il crée un répertoire de travail, y écrit plusieurs fichiers texte distincts, puis archive l'intégralité de ce contenu dans un fichier ZIP. L'activité observée est limitée au système de fichiers local et ne révèle aucune activité réseau ou de modification de registre.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Création d'un répertoire de travail pour le staging des données. | `kind: "file", value: "C:\travail\collecte", attribution: "sample_tree", process: "powershell.exe (7900)"` | observé |
-| Collecte et dépôt de plusieurs fichiers dans le répertoire de travail. | `kind: "file", value: "C:\travail\collecte\document1.txt", attribution: "sample_tree", process: "powershell.exe (7900)" ; kind: "file", value: "C:\travail\collecte\document2.txt", attribution: "sample_tree", process: "powershell.exe (7900)" ; kind: "file", value: "C:\travail\collecte\document3.txt", attribution: "sample_tree", process: "powershell.exe (7900)"` | observé |
-| Compression et archivage des données collectées. | `kind: "file", value: "C:\travail\collecte.zip", attribution: "sample_tree", process: "powershell.exe (7900)"` | observé |
+| Création et remplissage d'un répertoire de collecte de données | `Création du répertoire : C:\travail\collecte. ; Écriture de fichiers : C:\travail\collecte\document1.txt, C:\travail\collecte\document2.txt, C:\travail\collecte\document3.txt` | observé |
+| Archivage et compression de données collectées | `Création du fichier compressé : C:\travail\collecte.zip` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -52,7 +51,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1027.015](https://attack.mitre.org/techniques/T1027/015/) | Compression | stealth | medium | La création du fichier "C:\travail\collecte.zip" démontre l'utilisation de la compression pour regrouper des fichiers. |
+| [T1027.015](https://attack.mitre.org/techniques/T1027/015/) | Compression | stealth | medium | C:\travail\collecte.zip |
+| [T1560.001](https://attack.mitre.org/techniques/T1560/001/) | Archive via Utility | collection | medium | C:\travail\collecte.zip |
 
 ## Contre-mesures D3FEND
 
@@ -60,16 +60,12 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Surveiller l'activité de création de fichiers et de répertoires dans les chemins utilisateur courants (ex: C:\travail\). Une surveillance des événements de création de fichiers (File Creation Events) est recommandée pour détecter le staging de données.
-- Mettre en place des règles de détection pour les processus qui créent des archives compressées (ex:.zip) contenant un grand nombre de fichiers provenant de sources multiples, car cela indique souvent une étape de préparation à l'exfiltration de données.
-- Effectuer une chasse aux menaces (Threat Hunting) en utilisant les hachages et les chemins d'accès identifiés (sha256: 14a0a901790ea75816c93424419e51c61fad1628514a82f916d590baa33d0abd, md5: 6024d633dd165c894da09e563f5f7da5) pour vérifier si ces artefacts existent encore sur le système et s'ils sont associés à des processus actifs ou des services.
-- Durcir les politiques de sécurité pour limiter les droits d'écriture et de modification des répertoires de travail des utilisateurs, en particulier ceux qui sont utilisés pour la collecte de données.
+- Mettre en place une surveillance de l'intégrité des fichiers (FIM) pour les chemins spécifiques identifiés : C:\travail\collecte, C:\travail\collecte\document1.txt, C:\travail\collecte\document2.txt, et C:\travail\collecte\document3.txt. (Surveillance générale)
+- Surveiller les tentatives de création de fichiers compressés (.zip) dans des répertoires de travail non standard (ex: C:\travail\collecte.zip). (Surveillance générale)
+- Intégrer les hachages SHA256 (14a0a901790ea75816c93424419e51c61fad1628514a82f916d590baa33d0abd) et MD5 (6024d633dd165c894da09e563f5f7da5) dans les listes de blocage des systèmes de sécurité de l'endpoint (EDR/AV). (Surveillance générale)
+- Surveiller les opérations de copie ou de création de répertoires nommés 'collecte' dans le chemin racine 'C:\travail\', car cela pourrait indiquer une phase de rassemblement de données. (Surveillance générale)
 
 ## Incertitudes
 
-- L'intention finale de l'échantillon (exfiltration, chiffrement, etc.) n'est pas déterminée par les données fournies.
-- Le contenu réel des fichiers "document1.txt", "document2.txt" et "document3.txt" n'est pas analysé.
-
-## Affirmations rejetées par le vérificateur
-
-- Technique sans preuve vérifiable, rejetée : T1560.001 (aucune valeur reconnaissable)
+- Le contenu exact et la source des données écrites dans les fichiers document1.txt, document2.txt et document3.txt ne sont pas connus.
+- Le mécanisme précis utilisé par PowerShell pour créer l'archive ZIP (cmdlet intégré ou autre) n'est pas détaillé.

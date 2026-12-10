@@ -6,10 +6,10 @@
     "size": 1116,
     "file_type": "unknown"
   },
-  "executive_summary": "L'échantillon est un script PowerShell (`.ps1`) qui exécute une seule action observable : la création et l'écriture dans un fichier local. Aucune activité réseau, appel d'API sensible, ou modification de registre n'a été observée. L'activité est limitée à l'écriture de données dans un fichier de journal.",
+  "executive_summary": "L'échantillon est un script PowerShell (`T11_temoin_negatif.ps1`). L'analyse dynamique a révélé une seule activité : l'écriture d'un fichier local. Aucune activité réseau, appel d'API sensible, ou modification de registre n'a été observée. Le script écrit un fichier nommé `journal_t11.txt` dans le répertoire `C:\\travail`.",
   "behaviors": [
     {
-      "summary": "Écriture de données dans un fichier local",
+      "summary": "Écriture d'un fichier local",
       "evidence": "C:\\travail\\journal_t11.txt",
       "kind": "observed"
     }
@@ -33,19 +33,25 @@
   ],
   "sensitive_apis": [],
   "attack": [],
-  "suggestions": [],
+  "suggestions": [
+    {
+      "id": "T1566.001",
+      "name": "Spearphishing Attachment",
+      "tactic": "initial-access",
+      "source": "llm",
+      "confidence": "low",
+      "evidence": "L'écriture d'un fichier local (C:\\travail\\journal_t11.txt) est une forme de manipulation de données qui pourrait être associée à la création de fichiers de support ou de journalisation."
+    }
+  ],
   "countermeasures": [],
   "recommendations": [
-    "Détection basée sur les hachages : Mettre en place des règles de détection (YARA/Sigma) pour identifier les hachages SHA256 et MD5 spécifiques associés à cet échantillon. Preuves : SHA256 '412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258', MD5 '9d45396a8fdc603d82da39de93d48f97'.",
-    "Surveillance des chemins de fichiers : Configurer des alertes de surveillance (Sysmon/EDR) pour détecter la création ou la modification du fichier 'C:\\travail\\journal_t11.txt'. Preuve : 'C:\\travail\\journal_t11.txt'.",
-    "Durcissement du répertoire : Appliquer des politiques de contrôle d'accès strictes (ACL) sur le répertoire 'C:\\travail\\' pour limiter la création de fichiers non autorisés ou inattendus par les utilisateurs standards.",
-    "Surveillance générale : Maintenir une surveillance accrue des activités de création de fichiers dans les répertoires de travail ou temporaires (ex: C:\\travail\\), car l'échantillon est associé à un fichier de ce type."
+    "Mettre en place une surveillance de type HIDS (Host Intrusion Detection System) pour détecter la création ou la modification de fichiers dans le chemin `C:\\travail\\journal_t11.txt`.",
+    "Intégrer les hachages SHA256 (`412fabad6e7a7f182f34e56502ddd3c4adaef3f8d69333338b2502e600094258`) et MD5 (`9d45396a8fdc603d82da39de93d48f97`) dans les systèmes de détection d'intrusion (IDS/EDR) pour bloquer l'exécution de ces fichiers.",
+    "Surveiller les activités d'écriture de fichiers dans les répertoires utilisateur non standard (comme `C:\\travail\\`) pour détecter des comportements d'exfiltration ou de journalisation inhabituels."
   ],
   "uncertainties": [
-    "Aucune activité réseau n'a été observée, ce qui ne permet pas d'exclure des communications réseau potentielles.",
-    "L'absence d'appels d'API ou de modifications de registre ne permet pas de déterminer si des mécanismes de persistance ou d'escalade des privilèges ont été utilisés."
+    "Aucune activité réseau n'a été observée. Toute communication réseau est considérée comme une tentative non confirmée.",
+    "L'absence d'appels d'API sensibles ou de modifications de registre ne permet pas d'exclure des comportements plus complexes ou des mécanismes d'évasion."
   ],
-  "rejected_claims": [
-    "Preuve sans rapport avec la technique, rejetée : T1071.001 (preuve de type file, attendu api, domain, ip, process)"
-  ]
+  "rejected_claims": []
 }

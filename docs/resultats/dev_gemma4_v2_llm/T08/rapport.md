@@ -11,15 +11,15 @@
 
 ## Résumé
 
-L'échantillon, un script PowerShell nommé `T08_decouverte_reseau.ps1`, exécute une série de commandes système visant la découverte d'informations réseau (network discovery). Il modifie également plusieurs clés de registre spécifiques sous `HKLM\SOFTWARE\Microsoft\RFC1156Agent` et dépose un fichier texte dans le répertoire `C:\travail`. L'activité est caractérisée par l'utilisation d'outils système légitimes (`ipconfig.exe`, `route.exe`, `arp.exe`) pour des objectifs potentiellement malveillants de reconnaissance.
+L'échantillon est un script PowerShell (`T08_decouverte_reseau.ps1`) qui exécute plusieurs outils système standards pour effectuer une reconnaissance réseau. Il modifie également plusieurs clés de registre sous `HKLM\SOFTWARE\Microsoft\RFC1156Agent` et écrit un fichier local. L'ensemble des actions suggère une phase de collecte d'informations et de persistance.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Exécution d'outils système pour la découverte d'informations réseau (Network Discovery) | `Exécution de "C:\Windows\system32\ipconfig.exe" /all par powershell.exe (7472) ; Exécution de "C:\Windows\system32\ROUTE.EXE" print par powershell.exe (7472) ; Exécution de "C:\Windows\system32\ARP.EXE" -a par powershell.exe (7472).` | observé |
-| Modification et écriture de clés de registre liées à l'agent RFC1156 | `Modification des clés suivantes : HKLM\SOFTWARE\Microsoft\RFC1156Agent ; HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion ; HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters ; HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters\TrapPollTimeMilliSecs. Ces modifications sont attribuées à ARP.EXE (8168).` | observé |
-| Création d'un fichier de données | `Écriture du fichier "C:\travail\malsight_t08.txt" par powershell.exe (7472).` | observé |
+| Exécution d'outils système pour la découverte de configuration réseau (Reconnaissance) | `L'échantillon exécute successivement les outils suivants via `powershell.exe` : "C:\Windows\system32\ipconfig.exe" /all, "C:\Windows\system32\ROUTE.EXE" print, et "C:\Windows\system32\ARP.EXE" -a.` | observé |
+| Modification de clés de registre pour la persistance ou la configuration | `L'échantillon modifie plusieurs clés de registre sous la racine `HKLM\SOFTWARE\Microsoft\RFC1156Agent` : HKLM\SOFTWARE\Microsoft\RFC1156Agent, HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion, HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters, et HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters\TrapPollTimeMilliSecs.` | observé |
+| Écriture d'un fichier local | `Un fichier est créé à l'emplacement : C:\travail\malsight_t08.txt.` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -51,9 +51,9 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1016](https://attack.mitre.org/techniques/T1016/) | System Network Configuration Discovery | discovery | medium | L'exécution de "C:\Windows\system32\ipconfig.exe" /all, "C:\Windows\system32\ROUTE.EXE" print, et "C:\Windows\system32\ARP.EXE" -a indique une recherche active d'informations de configuration réseau. |
-| [T1557.002](https://attack.mitre.org/techniques/T1557/002/) | ARP Cache Poisoning | credential-access, collection | medium | L'utilisation de l'outil ARP.EXE et la modification des clés de registre HKLM\SOFTWARE\Microsoft\RFC1156Agent sont cohérentes avec une activité de manipulation de la table ARP. |
-| [T1547.012](https://attack.mitre.org/techniques/T1547/012/) | Print Processors | persistence, privilege-escalation | medium | L'exécution de "C:\Windows\system32\ROUTE.EXE" print et les modifications de registre sont associées à l'abus de processeurs d'impression. |
+| [T1016](https://attack.mitre.org/techniques/T1016/) | System Network Configuration Discovery | discovery | medium | L'exécution des outils "C:\Windows\system32\ipconfig.exe" /all, "C:\Windows\system32\ROUTE.EXE" print, et "C:\Windows\system32\ARP.EXE" -a indique une recherche d'informations sur la configuration réseau du système. |
+| [T1557.002](https://attack.mitre.org/techniques/T1557/002/) | ARP Cache Poisoning | credential-access, collection | medium | L'utilisation de l'outil "C:\Windows\system32\ARP.EXE" -a et la modification des clés de registre sous HKLM\SOFTWARE\Microsoft\RFC1156Agent sont associées à des techniques de manipulation de la couche réseau. |
+| [T1543](https://attack.mitre.org/techniques/T1543/) | Create or Modify System Process | persistence, privilege-escalation | medium | La modification de clés de registre spécifiques (ex: HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters\TrapPollTimeMilliSecs) est utilisée pour établir un mécanisme de persistance ou de lancement de processus système. |
 
 ## Contre-mesures D3FEND
 
@@ -61,11 +61,11 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Surveiller l'écriture de clés de registre spécifiques, notamment celles associées à l'agent RFC1156, pour détecter toute modification non autorisée ou l'ajout de paramètres inhabituels. (Surveillance générale)
-- Mettre en place des règles de détection (YARA/Sigma) basées sur les hachages SHA256 et MD5 fournis pour identifier rapidement toute réapparition de l'échantillon. (Détection)
-- Surveiller les chemins de fichiers spécifiques, tels que C:\travail\malsight_t08.txt, pour détecter la création ou la modification de fichiers suspects dans des répertoires non standard. (Détection)
-- Effectuer des analyses de comportement basées sur les clés de registre persistantes (HKLM\SOFTWARE\Microsoft\RFC1156Agent) pour vérifier l'intégrité du système et détecter les modifications de configuration de l'agent.
+- Surveiller la création ou la modification du fichier 'C:\travail\malsight_t08.txt' pour détecter toute activité suspecte.
+- Mettre en place des règles de détection (YARA/Sigma) pour identifier les clés de registre spécifiques : 'HKLM\SOFTWARE\Microsoft\RFC1156Agent', 'HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion', 'HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters', et 'HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters\TrapPollTimeMilliSecs'.
+- Intégrer les hachages SHA256 (a8957953c905b4f7c069d1f759816f77a93a0334ca0c8436fd91993676a3cf90) et MD5 (2006d0747f6ab9022f05118743b17516) dans les systèmes de détection d'intrusion (IDS/EDR) pour bloquer l'exécution de ces artefacts.
+- Effectuer un durcissement des politiques de registre pour limiter l'écriture dans les chemins 'HKLM\SOFTWARE\Microsoft\RFC1156Agent' pour les processus non autorisés.
 
 ## Incertitudes
 
-- Brouillon LLM partiellement invalide : 1 élément(s) incomplet(s) écarté(s) (attack : {"id": "T1543", "source": "capa", "confidence": "medium"})
+- Aucune signalée.

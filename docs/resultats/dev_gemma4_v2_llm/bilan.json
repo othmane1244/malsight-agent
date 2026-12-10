@@ -4,7 +4,7 @@
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 64.7,
+  "temps_s": 51.1,
   "attack_attendues": [
    "T1547.001"
   ],
@@ -21,8 +21,7 @@
   ],
   "suggestions": [
    "T1547.001",
-   "T1112",
-   "T1071.001"
+   "T1112"
   ],
   "suggestions_vraies": [
    "T1547.001"
@@ -32,8 +31,8 @@
   ],
   "iocs_trouves": 3,
   "iocs_attendus": 3,
-  "comportements_observes": 3,
-  "comportements_inferes": 0,
+  "comportements_observes": 2,
+  "comportements_inferes": 1,
   "rejets": []
  },
  "T02": {
@@ -41,7 +40,7 @@
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 56.9,
+  "temps_s": 59.0,
   "attack_attendues": [
    "T1053.005"
   ],
@@ -57,29 +56,26 @@
    "T1053.005"
   ],
   "suggestions": [
-   "T1053",
-   "T1105"
+   "T1053.005"
   ],
-  "suggestions_vraies": [],
+  "suggestions_vraies": [
+   "T1053.005"
+  ],
   "suggestions_vraies_tol": [
    "T1053.005"
   ],
   "iocs_trouves": 2,
   "iocs_attendus": 2,
-  "comportements_observes": 2,
-  "comportements_inferes": 0,
-  "rejets": [
-   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
-   "ID D3FEND absent du cache retiré d'une recommandation : D3-HARD",
-   "ID D3FEND absent du cache retiré d'une recommandation : D3-DET"
-  ]
+  "comportements_observes": 0,
+  "comportements_inferes": 2,
+  "rejets": []
  },
  "T03": {
   "echantillon": "T03",
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 49.6,
+  "temps_s": 47.2,
   "attack_attendues": [
    "T1543.003"
   ],
@@ -107,14 +103,19 @@
   "iocs_attendus": 1,
   "comportements_observes": 1,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG"
+  ]
  },
  "T04": {
   "echantillon": "T04",
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 53.2,
+  "temps_s": 60.0,
   "attack_attendues": [
    "T1037.001"
   ],
@@ -131,8 +132,9 @@
   ],
   "suggestions": [
    "T1037.001",
+   "T1037.003",
    "T1037",
-   "T1485"
+   "T1037.002"
   ],
   "suggestions_vraies": [
    "T1037.001"
@@ -151,7 +153,7 @@
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 67.9,
+  "temps_s": 62.1,
   "attack_attendues": [
    "T1112"
   ],
@@ -166,21 +168,32 @@
   "attack_ratees_tol": [
    "T1112"
   ],
-  "suggestions": [],
-  "suggestions_vraies": [],
-  "suggestions_vraies_tol": [],
+  "suggestions": [
+   "T1112",
+   "T1027.011"
+  ],
+  "suggestions_vraies": [
+   "T1112"
+  ],
+  "suggestions_vraies_tol": [
+   "T1112"
+  ],
   "iocs_trouves": 1,
   "iocs_attendus": 1,
-  "comportements_observes": 4,
+  "comportements_observes": 1,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-T1053",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG"
+  ]
  },
  "T06": {
   "echantillon": "T06",
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 53.6,
+  "temps_s": 55.2,
   "attack_attendues": [
    "T1059.001"
   ],
@@ -195,17 +208,22 @@
   "attack_ratees_tol": [
    "T1059.001"
   ],
-  "suggestions": [],
-  "suggestions_vraies": [],
-  "suggestions_vraies_tol": [],
+  "suggestions": [
+   "T1027.013",
+   "T1059.001"
+  ],
+  "suggestions_vraies": [
+   "T1059.001"
+  ],
+  "suggestions_vraies_tol": [
+   "T1059.001"
+  ],
   "iocs_trouves": 1,
   "iocs_attendus": 1,
-  "comportements_observes": 0,
-  "comportements_inferes": 2,
+  "comportements_observes": 2,
+  "comportements_inferes": 0,
   "rejets": [
-   "Technique sans preuve vérifiable, rejetée : T1059.001 (aucune valeur reconnaissable)",
-   "Technique sans preuve vérifiable, rejetée : T1027.013 (aucune valeur reconnaissable)",
-   "Technique sans preuve vérifiable, rejetée : T1027 (aucune valeur reconnaissable)"
+   "Technique sans preuve vérifiable, rejetée : T1059 (aucune valeur reconnaissable)"
   ]
  },
  "T07": {
@@ -213,7 +231,7 @@
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 53.0,
+  "temps_s": 48.7,
   "attack_attendues": [
    "T1082"
   ],
@@ -229,8 +247,7 @@
    "T1082"
   ],
   "suggestions": [
-   "T1082",
-   "T1018"
+   "T1082"
   ],
   "suggestions_vraies": [
    "T1082"
@@ -242,16 +259,14 @@
   "iocs_attendus": 1,
   "comportements_observes": 2,
   "comportements_inferes": 0,
-  "rejets": [
-   "Preuve sans rapport avec la technique, rejetée : T1592.001 (technique d'avant la compromission, non observable dans le labo)"
-  ]
+  "rejets": []
  },
  "T08": {
   "echantillon": "T08",
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 58.1,
+  "temps_s": 58.2,
   "attack_attendues": [
    "T1016"
   ],
@@ -269,7 +284,7 @@
   "suggestions": [
    "T1016",
    "T1557.002",
-   "T1547.012"
+   "T1543"
   ],
   "suggestions_vraies": [
    "T1016"
@@ -288,7 +303,7 @@
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 53.6,
+  "temps_s": 51.4,
   "attack_attendues": [
    "T1560"
   ],
@@ -304,24 +319,23 @@
    "T1560"
   ],
   "suggestions": [
-   "T1027.015"
+   "T1027.015",
+   "T1560.001"
   ],
   "suggestions_vraies": [],
   "suggestions_vraies_tol": [],
   "iocs_trouves": 1,
   "iocs_attendus": 1,
-  "comportements_observes": 3,
+  "comportements_observes": 2,
   "comportements_inferes": 0,
-  "rejets": [
-   "Technique sans preuve vérifiable, rejetée : T1560.001 (aucune valeur reconnaissable)"
-  ]
+  "rejets": []
  },
  "T10": {
   "echantillon": "T10",
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 68.5,
+  "temps_s": 63.1,
   "attack_attendues": [
    "T1105"
   ],
@@ -337,7 +351,8 @@
    "T1105"
   ],
   "suggestions": [
-   "T1112"
+   "T1112",
+   "T1685"
   ],
   "suggestions_vraies": [],
   "suggestions_vraies_tol": [],
@@ -346,7 +361,7 @@
   "comportements_observes": 2,
   "comportements_inferes": 0,
   "rejets": [
-   "Technique sans preuve vérifiable, rejetée : T1685 (aucune valeur reconnaissable)"
+   "Technique sans preuve vérifiable, rejetée : T1059.010 (aucune valeur reconnaissable)"
   ]
  },
  "T11": {
@@ -354,7 +369,7 @@
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 48.2,
+  "temps_s": 47.0,
   "attack_attendues": [],
   "attack_trouvees": [],
   "attack_vraies": [],
@@ -364,7 +379,7 @@
   "attack_en_trop_tol": [],
   "attack_ratees_tol": [],
   "suggestions": [
-   "T1030"
+   "T1566.001"
   ],
   "suggestions_vraies": [],
   "suggestions_vraies_tol": [],
@@ -379,7 +394,7 @@
   "mode": "llm",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 56.3,
+  "temps_s": 50.3,
   "attack_attendues": [
    "T1082",
    "T1547.001"
@@ -399,7 +414,8 @@
   ],
   "suggestions": [
    "T1082",
-   "T1547.001"
+   "T1547.001",
+   "T1071.001"
   ],
   "suggestions_vraies": [
    "T1082",

@@ -11,17 +11,14 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T02_tache_planifiee.ps1`). L'analyse dynamique révèle que l'exécution de ce script entraîne des modifications significatives du système, spécifiquement la création et la modification de tâches planifiées et le dépôt d'un fichier dans le répertoire des tâches système. Toutes les observations de ces comportements sont attribuées à un processus système (`svchost.exe (1448)`) et sont donc considérées comme des actions déclenchées par le système plutôt que directement par l'échantillon lui-même.
+L'échantillon, un script PowerShell (`T02_tache_planifiee.ps1`), n'a pas d'appels API ou d'imports statiques visibles. L'analyse dynamique montre que l'activité observée est entièrement centrée sur la manipulation du planificateur de tâches de Windows (Task Scheduler). Ces actions (écriture de clés de registre et création de fichiers) sont attribuées à un processus système (`svchost.exe`) et consistent en la création ou la modification de structures de tâches planifiées, y compris des chemins de fichiers et des clés de registre spécifiques au cache des tâches.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Création et modification de tâches planifiées (Persistence) | `Les observations montrent l'écriture de multiples clés de registre sous la branche de cache des tâches planifiées, incluant : 
-- `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\MalsightTest`
-- `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Actions`
-- `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Triggers`` | observé |
-| Dépôt d'un fichier dans le répertoire des tâches système | `Le système écrit un fichier à l'emplacement : `C:\Windows\System32\Tasks\MalsightTest`` | observé |
+| Création et modification de tâches planifiées de Windows | `L'échantillon est associé à des écritures multiples dans le cache des tâches de registre, indiquant la définition de tâches spécifiques.` | inféré |
+| Déploiement d'un fichier de tâche dans le système | `Un fichier est écrit dans le répertoire des tâches système, et des clés de registre associées sont créées pour référencer ce fichier.` | inféré |
 
 ## Indicateurs de compromission (IOC)
 
@@ -63,8 +60,7 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1053](https://attack.mitre.org/techniques/T1053/) | Scheduled Task/Job | execution, persistence, privilege-escalation | medium | Modification des clés de registre de la tâche planifiée : `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Actions` |
-| [T1105](https://attack.mitre.org/techniques/T1105/) | Ingress Tool Transfer | command-and-control | medium | Écriture du fichier : `C:\Windows\System32\Tasks\MalsightTest` |
+| [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Scheduled Task | execution, persistence, privilege-escalation | medium | HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Actions, HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Triggers, HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\MalsightTest |
 
 ## Contre-mesures D3FEND
 
@@ -72,16 +68,13 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Surveiller les modifications des clés de registre associées au planificateur de tâches (Task Scheduler) pour détecter la création ou la modification de tâches non standard.
-- Durcir les permissions sur les clés de registre du planificateur de tâches (HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache) pour limiter l'écriture aux utilisateurs et processus autorisés uniquement.
-- Mettre en place des règles de détection (YARA/Sigma) ciblant les chemins de registre spécifiques utilisés pour la persistance de tâches planifiées, tels que HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F} et les clés de son arborescence.
+- Surveiller les modifications des clés de registre associées aux tâches planifiées (TaskCache) pour détecter toute création ou modification non autorisée. (D3-REGISTRY_MONITORING)
+- Appliquer le principe du moindre privilège pour limiter les utilisateurs et les processus capables de créer ou de modifier des tâches planifiées système (T1053.12).
+- Utiliser des règles de détection (ex: Sysmon) pour alerter sur l'écriture de données dans les chemins de registre suivants : HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\*.
+- Nettoyer les IOCs identifiés : supprimer le fichier 'C:\Windows\System32\Tasks\MalsightTest' et toutes les clés de registre associées aux tâches planifiées listées dans les données d'échantillon.
 
 ## Incertitudes
 
-- L'attribution des actions est attribuée à `service_window` via `svchost.exe (1448)`, et non directement à l'échantillon. Il est incertain si l'échantillon est le déclencheur initial ou s'il interagit avec un service système existant pour effectuer ces modifications.
-
-## Affirmations rejetées par le vérificateur
-
-- ID D3FEND absent du cache retiré d'une recommandation : D3-REG
-- ID D3FEND absent du cache retiré d'une recommandation : D3-HARD
-- ID D3FEND absent du cache retiré d'une recommandation : D3-DET
+- L'attribution de toutes les observations dynamiques est faite à `service_window` (via `svchost.exe (1448)`), et non directement au processus de l'échantillon. Il est incertain si l'échantillon a déclenché cette activité ou si elle est une activité de fond du système.
+- Preuve non retrouvée dans le dossier de cas (L'échantillon est associé à des écritures multiples dans le cache des tâches de registre, indiquant la définition de tâches spécifiques.) : « Création et modification de tâches planifiées de Windows »
+- Preuve non retrouvée dans le dossier de cas (Un fichier est écrit dans le répertoire des tâches système, et des clés de registre associées sont créées pour référencer ce fichier.) : « Déploiement d'un fichier de tâche dans le système »

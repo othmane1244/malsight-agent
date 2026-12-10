@@ -11,19 +11,15 @@
 
 ## Résumé
 
-L'échantillon, identifié comme un script PowerShell (T03_service.ps1), exécute une série d'opérations d'écriture de registre visant à créer ou modifier un service Windows nommé 'MalsightTest'. Ces modifications sont effectuées en écrivant plusieurs clés de configuration de service sous la branche HKLM\System\CurrentControlSet\Services. L'activité observée est une tentative de persistance système en modifiant les paramètres d'un service.
+L'échantillon, un script PowerShell (`T03_service.ps1`), a été observé en train de modifier de manière extensive des clés de registre système. L'action principale est la création ou la modification d'une entrée de service Windows nommée `MalsightTest`. Ces modifications visent à établir une persistance en configurant les paramètres essentiels d'un service système, ce qui est une technique de persistance bien établie.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Création ou modification d'un service Windows pour la persistance. | `Les clés de registre suivantes ont été écrites sous HKLM\System\CurrentControlSet\Services\MalsightTest : 
-- HKLM\System\CurrentControlSet\Services\MalsightTest\Type
-- HKLM\System\CurrentControlSet\Services\MalsightTest\Start
-- HKLM\System\CurrentControlSet\Services\MalsightTest\ErrorControl
-- HKLM\System\CurrentControlSet\Services\MalsightTest\ImagePath
-- HKLM\System\CurrentControlSet\Services\MalsightTest\DisplayName
-- HKLM\System\CurrentControlSet\Services\MalsightTest\ObjectName` | observé |
+| Création et configuration d'un service Windows pour établir la persistance. | `Les modifications suivantes ont été observées dans le registre, attribuées à `services.exe (852)` : 
+- Création de la clé de service : `HKLM\System\CurrentControlSet\Services\MalsightTest`
+- Définition des paramètres de service : `HKLM\System\CurrentControlSet\Services\MalsightTest\Type`, `HKLM\System\CurrentControlSet\Services\MalsightTest\Start`, `HKLM\System\CurrentControlSet\Services\MalsightTest\ErrorControl`, `HKLM\System\CurrentControlSet\Services\MalsightTest\ImagePath`, `HKLM\System\CurrentControlSet\Services\MalsightTest\DisplayName`, et `HKLM\System\CurrentControlSet\Services\MalsightTest\ObjectName`.` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -52,7 +48,13 @@ L'échantillon, identifié comme un script PowerShell (T03_service.ps1), exécut
 
 ## Suggestions à valider par l'analyste
 
-- Aucune.
+Techniques proposées par le modèle de langage, **non retenues dans la liste officielle** (D10 :
+les outils classent, le LLM explique). Chacune cite une preuve retrouvée dans le dossier de cas,
+mais sa pertinence reste à valider.
+
+| ID | Technique | Tactique | Confiance | Preuve |
+| --- | --- | --- | --- | --- |
+| [T1112](https://attack.mitre.org/techniques/T1112/) | Modify Registry | defense-impairment, persistence | medium | Modification de clés de registre système, notamment `HKLM\System\CurrentControlSet\Services\MalsightTest\ImagePath`. |
 
 ## Contre-mesures D3FEND
 
@@ -67,10 +69,10 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Détection : Surveiller les modifications des clés de registre associées à la création de services système. Des règles Sysmon ou Sigma doivent cibler les écritures dans les chemins suivants : HKLM\System\CurrentControlSet\Services\MalsightTest\* (Exemples de clés : HKLM\System\CurrentControlSet\Services\MalsightTest\ImagePath, HKLM\System\CurrentControlSet\Services\MalsightTest\Start).
-- Durcissement : Limiter les permissions d'écriture sur les clés de services critiques du registre pour empêcher l'installation de services non autorisés. Appliquer des contrôles de configuration système (D3-SCP).
-- Remédiation/Analyse : Effectuer un inventaire des services système pour identifier et vérifier l'existence de services non documentés ou récemment ajoutés, en se basant sur les IOCs observés (D3-DI).
-- Détection : Mettre en place des règles de détection basées sur les hachages et les clés de registre spécifiques observés pour identifier la présence de l'artefact (sha256: bd8fd8f188f1c0310a195806b74e512c7fb0eacca6daeadbf2dafa54c2ffa01f, HKLM\System\CurrentControlSet\Services\MalsightTest).
+- Détection : Surveiller les modifications des clés de registre sous HKLM\System\CurrentControlSet\Services pour détecter la création ou la modification de services non autorisés. Les chemins spécifiques à surveiller incluent HKLM\System\CurrentControlSet\Services\MalsightTest.* (Sysmon Event ID 12/13).
+- Durcissement : Appliquer des restrictions de permissions sur les clés de registre de services critiques pour limiter la capacité des utilisateurs ou des processus non privilégiés à créer ou modifier des services système. (D3-SCP)
+- Remédiation : En cas de détection de services persistants non désirés, procéder à la suppression des clés de registre associées au service, notamment HKLM\System\CurrentControlSet\Services\MalsightTest, et à la suppression des fichiers binaires associés (ex. services.exe).
+- Détection : Mettre en place des règles de détection (YARA/Sigma) ciblant la séquence d'écriture des clés de registre nécessaires à l'installation d'un service (ex. création de la clé de service, puis écriture de l'ImagePath et du Start value).
 
 ## Incertitudes
 

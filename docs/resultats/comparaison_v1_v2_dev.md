@@ -1,6 +1,7 @@
 # v1.0 et 2.0 : jeu de développement T01 à T12
 
-**Modèle : gemma4:e4b** (Ollama 0.40.19, contexte 8192, température 0.1, sans graine fixe).
+**Modèle : gemma4:e4b** (Ollama 0.40.19, contexte 8192). Séries du tag `v2.0-rc` : température 0,
+graine 42 (`d24af2d`), reproductibles ; séries précédentes : température 0.1, sans graine.
 Validation non mesurée (D4). Notation des suggestions : « même famille » = parente ou sœur d'une
 technique attendue (D9 tolérant).
 
@@ -17,16 +18,28 @@ technique attendue (D9 tolérant).
 4. **Une seule série ne suffit pas** : deux séries 2.0 au code presque identique donnent 9 puis
    7 exactes. Les écarts d'une ou deux techniques sont du bruit.
 
-## Séries d'aujourd'hui (même environnement)
+## Séries du tag `v2.0-rc` (température 0, graine 42)
+
+| Mode | Série | Exactes | Même famille | Fausses | JSON valides |
+| --- | --- | --- | --- | --- | --- |
+| `llm` | `dev_gemma4_v2_llm` | **10** | 4 | 10 | 12/12 |
+| `hybride` | `dev_gemma4_v2_hybride` | 1 | 1 | 12 | 12/12 |
+
+Mode `llm` : 10 des 12 techniques attendues proposées avec une preuve vérifiée (manquent T1560
+au sens strict, proposée en T1560.001, et T1105). Mode `hybride` : la liste officielle reste à
+10/12 (précision 100 %), les suggestions du LLM restent surtout fausses, comme pour la v1.0
+relancée dans le même environnement.
+
+## Séries d'aujourd'hui à température 0.1 (même environnement)
 
 | Mode | Code | Série | Exactes | Même famille | Fausses | JSON valides |
 | --- | --- | --- | --- | --- | --- | --- |
 | `llm` | v1.0 | `dev_gemma4_v1_temoin_llm` | 6 | 1 | 9 | 12/12 |
 | `llm` | 2.0 (`36d12a1`) | 1re série, dans `cffe961` | 9 | 3 | 7 | 12/12 (1 réparé) |
-| `llm` | 2.0 (`aa6fc9b`) | `dev_gemma4_v2_llm` | 7 | 2 | 10 | 12/12 (1 réparé) |
+| `llm` | 2.0 (`aa6fc9b`) | dans `91bb05d` | 7 | 2 | 10 | 12/12 (1 réparé) |
 | `hybride` | v1.0 | `dev_gemma4_v1_temoin_hybride` | 1 | 0 | 12 | 12/12 |
 | `hybride` | 2.0 (`36d12a1`, avec candidates) | 1re série, dans `cffe961` | 1 | 2 | 13 | 12/12 |
-| `hybride` | 2.0 (`aa6fc9b`, sans candidates) | `dev_gemma4_v2_hybride` | 1 | 0 | 10 | 12/12 |
+| `hybride` | 2.0 (`aa6fc9b`, sans candidates) | dans `91bb05d` | 1 | 0 | 10 | 12/12 |
 
 ## Séries de novembre (référence de la soutenance, autre environnement)
 

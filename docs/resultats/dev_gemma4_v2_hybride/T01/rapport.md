@@ -11,15 +11,15 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T01_persistance_run.ps1`) qui exécute plusieurs actions distinctes : il établit une persistance en modifiant une clé de registre de démarrage utilisateur, dépose un fichier local, et tente une résolution DNS vers un domaine spécifique. Toutes les actions sont attribuées au processus `powershell.exe (7552)` et sont considérées comme des tentatives d'établissement de présence sur le système.
+L'échantillon, un script PowerShell, exécute plusieurs actions visant à établir une persistance et à déposer des fichiers sur le système. Il modifie une clé de registre de démarrage utilisateur et crée un fichier local. De plus, il effectue une tentative d'interaction avec un domaine externe, ce qui suggère une activité de communication réseau potentielle.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Établissement de persistance via une clé de registre de démarrage utilisateur. | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest` | observé |
-| Déploiement d'un fichier local sur le système de fichiers. | `C:\travail\malsight_test.txt` | observé |
-| Tentative de communication réseau en résolvant un domaine spécifique. | `test.malsight.lab` | observé |
+| Établissement de la persistance via une clé de registre de démarrage utilisateur. | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest` | observé |
+| Création ou écriture d'un fichier local sur le système de fichiers. | `C:\travail\malsight_test.txt` | observé |
+| Tentative d'interaction avec un domaine externe. | `test.malsight.lab` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -50,8 +50,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1071.004](https://attack.mitre.org/techniques/T1071/004/) | DNS | command-and-control | medium | test.malsight.lab |
 | [T1105](https://attack.mitre.org/techniques/T1105/) | Ingress Tool Transfer | command-and-control | medium | C:\travail\malsight_test.txt |
+| [T1071](https://attack.mitre.org/techniques/T1071/) | Application Layer Protocol | command-and-control | medium | test.malsight.lab |
 
 ## Contre-mesures D3FEND
 
@@ -75,12 +75,11 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Surveiller les modifications des clés de registre de démarrage critiques, en particulier celles sous HKCU\Software\Microsoft\Windows\CurrentVersion\Run, pour détecter l'ajout de chemins d'exécution non autorisés. (D3-SICA)
-- Mettre en place une surveillance d'intégrité des fichiers (FIM) sur les clés de registre de démarrage critiques, telles que HKCU\Software\Microsoft\Windows\CurrentVersion\Run, pour détecter toute écriture non prévue. (D3-FIM)
-- Durcir les permissions locales (D3-LFP) sur les clés de registre de démarrage pour limiter l'écriture aux utilisateurs et processus autorisés, empêchant ainsi l'ajout de clés de persistance par des processus non système.
-- Détecter les chaînes d'exécution qui déclenchent des processus (comme powershell.exe) à partir de clés de registre de démarrage, même si le contenu de la clé est modifié. (D3-SICA)
+- Détection : Mettre en place une surveillance des modifications de clés de registre critiques, en particulier les chemins de démarrage (Run Keys), pour détecter l'ajout de valeurs non autorisées. (D3-FIM)
+- Durcissement : Appliquer des politiques de sécurité pour restreindre l'écriture dans les clés de registre de démarrage utilisateur et système, en particulier HKCU\Software\Microsoft\Windows\CurrentVersion\Run. (D3-SICA)
+- Détection : Surveiller les processus qui sont lancés à partir de chemins de registre de démarrage (Run Keys) et analyser les arguments de ces processus, comme l'exécution de PowerShell. (D3-FIM)
+- Remédiation : Nettoyer et vérifier manuellement les clés de registre de démarrage (HKCU\Software\Microsoft\Windows\CurrentVersion\Run) pour identifier et supprimer les entrées suspectes ou non reconnues.
 
 ## Incertitudes
 
-- L'activité réseau observée (résolution de 'test.malsight.lab') est considérée comme une tentative, car aucune preuve de connexion établie ou de données échangées n'est fournie. De plus, l'environnement de laboratoire est supposé ne pas avoir de réseau, ce qui rend cette observation une tentative de communication.
-- Le type exact de contenu du fichier 'C:\travail\malsight_test.txt' n'est pas déterminé par les données fournies.
+- L'activité réseau observée est limitée à l'observation d'un domaine ('test.malsight.lab') et ne prouve pas une résolution DNS réussie, une connexion établie ou un échange de données. Il s'agit donc d'une tentative de communication potentielle.

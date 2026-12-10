@@ -6,21 +6,21 @@
     "size": 1030,
     "file_type": "unknown"
   },
-  "executive_summary": "L'échantillon, un script PowerShell, exécute plusieurs outils système pour effectuer une découverte d'informations réseau (Network Discovery). Il modifie également plusieurs clés de registre sous la racine `HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent` et écrit un fichier local nommé `C:\\travail\\malsight_t08.txt`. L'ensemble des actions est orienté vers la collecte d'informations sur le système et son environnement réseau.",
+  "executive_summary": "L'échantillon, un script PowerShell, exécute une série d'actions de découverte système et de modification de registre. Il exécute des outils système standards (`ipconfig.exe`, `route.exe`, `arp.exe`) pour collecter des informations réseau. Par la suite, il écrit plusieurs clés de registre sous `HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent` et dépose un fichier texte local (`C:\\travail\\malsight_t08.txt`).",
   "behaviors": [
     {
       "summary": "Exécution d'outils système pour la découverte d'informations réseau (Network Discovery)",
-      "evidence": "L'exécution de \"C:\\Windows\\system32\\ipconfig.exe\" /all, \"C:\\Windows\\system32\\ROUTE.EXE\" print, et \"C:\\Windows\\system32\\ARP.EXE\" -a, toutes attribuées à powershell.exe (7472).",
+      "evidence": "L'échantillon exécute successivement les commandes suivantes via powershell.exe : \"C:\\Windows\\system32\\ipconfig.exe\" /all, \"C:\\Windows\\system32\\ROUTE.EXE\" print, et \"C:\\Windows\\system32\\ARP.EXE\" -a.",
       "kind": "observed"
     },
     {
-      "summary": "Modification de clés de registre spécifiques",
-      "evidence": "L'écriture de clés de registre par ARP.EXE (8168) : HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent, HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion, HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters, et HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters\\TrapPollTimeMilliSecs.",
+      "summary": "Modification de clés de registre pour configurer un agent système",
+      "evidence": "L'échantillon écrit plusieurs clés de registre sous la racine HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent, notamment : HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent, HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion, HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters, et HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\CurrentVersion\\Parameters\\TrapPollTimeMilliSecs.",
       "kind": "observed"
     },
     {
       "summary": "Écriture d'un fichier local",
-      "evidence": "Création du fichier \"C:\\travail\\malsight_t08.txt\" par powershell.exe (7472).",
+      "evidence": "Un fichier est créé à l'emplacement : C:\\travail\\malsight_t08.txt.",
       "kind": "observed"
     }
   ],
@@ -74,12 +74,12 @@
   ],
   "suggestions": [
     {
-      "id": "T1119",
-      "name": "Automated Collection",
-      "tactic": "collection",
+      "id": "T1547",
+      "name": "Boot or Logon Autostart Execution",
+      "tactic": "persistence, privilege-escalation",
       "source": "llm",
       "confidence": "medium",
-      "evidence": "L'utilisation combinée de plusieurs outils système (ipconfig.exe, route.exe, arp.exe) pour collecter des informations sur l'état du système et du réseau."
+      "evidence": "L'écriture de clés de registre multiples sous HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent suggère une tentative de persistance ou de configuration de service système."
     }
   ],
   "countermeasures": [
@@ -193,13 +193,14 @@
     }
   ],
   "recommendations": [
-    "Surveiller l'exécution de l'outil `ipconfig.exe` lorsqu'il est appelé par des processus non standard (comme `powershell.exe`) pour détecter les tentatives de découverte de configuration réseau. (D3-PSA)",
-    "Mettre en place une surveillance de l'intégrité des fichiers (FIM) sur les clés de registre critiques, en particulier celles modifiées ou consultées dans les chemins `HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent\\*`, pour détecter les tentatives de persistance. (D3-FIM)",
-    "Utiliser des signatures basées sur les hachages (SHA256 : a8957953c905b4f7c069d1f759816f77a93a0334ca0c8436fd91993676a3cf90) pour détecter l'échantillon connu. (D3-DA)",
-    "Durcir les politiques d'exécution pour limiter l'utilisation des outils système de ligne de commande (comme `ipconfig.exe`) aux processus légitimes et attendus. (D3-EAL)"
+    "Mettre en place une surveillance des processus enfants (D3-PSA) pour détecter les cas où des outils système comme `ipconfig.exe` sont exécutés par des processus inattendus (ex: `powershell.exe`), afin de détecter les tentatives de découverte réseau (T1016).",
+    "Implémenter un File Integrity Monitoring (D3-FIM) sur les clés de registre critiques, notamment `HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent` et ses sous-clés, pour détecter toute modification non autorisée de la persistance ou des paramètres de configuration.",
+    "Utiliser le Content Filtering (D3-CF) pour bloquer l'exécution ou l'accès aux fichiers basés sur les hachages SHA256 (`a8957953c905b4f7c069d1f759816f77a93a0334ca0c8436fd91993676a3cf90`) et MD5 (`2006d0747f6ab9022f05118743b17516`), et pour bloquer l'accès au chemin de fichier `C:\\travail\\malsight_t08.txt`."
   ],
   "uncertainties": [
-    "Nom ATT&CK corrigé pour T1119 : « System Information Discovery » -> « Automated Collection » (base officielle)"
+    "La modification des clés de registre sous HKLM\\SOFTWARE\\Microsoft\\RFC1156Agent n'indique pas de manière certaine une persistance active (T1547), mais elle est cohérente avec une tentative de configuration de service système."
   ],
-  "rejected_claims": []
+  "rejected_claims": [
+    "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1082"
+  ]
 }

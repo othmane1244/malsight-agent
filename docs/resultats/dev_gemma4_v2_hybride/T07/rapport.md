@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T07_decouverte_systeme.ps1`) qui exécute des outils système natifs pour collecter des informations sur l'environnement cible (découverte de système) et écrit ensuite un fichier texte local. Aucune activité réseau n'a été observée, et toutes les actions sont attribuées à l'exécution du processus `powershell.exe` par l'échantillon lui-même.
+L'échantillon est un script PowerShell (`T07_decouverte_systeme.ps1`) qui exécute des outils système natifs de Windows pour collecter des informations sur l'environnement cible. Il est également observé qu'il écrit un fichier texte dans le répertoire `C:\travail\`. L'activité principale est donc la découverte d'informations système et la création de fichiers locaux.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Collecte d'informations système et d'identification de l'hôte (System Discovery) | `Exécution de "C:\Windows\system32\HOSTNAME.EXE" et "C:\Windows\system32\systeminfo.exe" par powershell.exe (3320).` | observé |
-| Création d'un fichier local (File Dropping) | `Création du fichier "C:\travail\malsight_t07.txt" par powershell.exe (3320).` | observé |
+| Collecte d'informations système détaillées (System Discovery) | `L'échantillon exécute des utilitaires système natifs via powershell.exe (3320) pour récupérer des métadonnées de l'OS et du système.` | observé |
+| Écriture de fichiers locaux (File Staging) | `Le processus powershell.exe (3320) écrit ou crée le fichier `C:\travail\malsight_t07.txt`.` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -41,13 +41,7 @@ L'échantillon est un script PowerShell (`T07_decouverte_systeme.ps1`) qui exéc
 
 ## Suggestions à valider par l'analyste
 
-Techniques proposées par le modèle de langage, **non retenues dans la liste officielle** (D10 :
-les outils classent, le LLM explique). Chacune cite une preuve retrouvée dans le dossier de cas,
-mais sa pertinence reste à valider.
-
-| ID | Technique | Tactique | Confiance | Preuve |
-| --- | --- | --- | --- | --- |
-| [T1105](https://attack.mitre.org/techniques/T1105/) | Ingress Tool Transfer | command-and-control | medium | Création du fichier "C:\travail\malsight_t07.txt" |
+- Aucune.
 
 ## Contre-mesures D3FEND
 
@@ -66,11 +60,11 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Pour détecter les tentatives de collecte d'informations système (T1082), il est recommandé de surveiller les événements de création de processus (Process Spawn Analysis) pour identifier les chaînes d'exécution inhabituelles ou l'utilisation de binaires système pour des tâches de reconnaissance. (D3-PSA)
-- Mettre en place une analyse des appels système (System Call Analysis) pour détecter les séquences d'API utilisées pour interroger les métadonnées du système d'exploitation (ex: récupération du nom d'hôte, version du système). (D3-SCA)
-- Durcir l'environnement en appliquant l'Allowlisting exécutable (Executable Allowlisting) pour garantir que seuls les binaires système et les applications autorisées puissent être exécutés, limitant ainsi l'utilisation de chemins non standard pour la découverte d'informations. (D3-EAL)
-- Implémenter un filtrage des appels système (System Call Filtering) pour bloquer les appels spécifiques qui correspondent aux signatures de reconnaissance de système, même si le processus est légitime. (D3-SCF)
+- Mettre en place une détection des processus enfants (Process Spawn Analysis) pour surveiller les exécutions de commandes système inhabituelles, en particulier celles utilisant des outils de ligne de commande comme PowerShell (D3-PSA).
+- Implémenter une analyse des appels système (System Call Analysis) pour détecter les séquences d'appels typiques de la collecte d'informations système (D3-SCA).
+- Durcir l'environnement en appliquant une liste blanche d'exécutables (Executable Allowlisting) pour limiter les outils système pouvant être détournés pour la découverte d'informations (D3-EAL).
 
 ## Incertitudes
 
-- Aucune signalée.
+- Le but exact de l'exécution des utilitaires `HOSTNAME.EXE` et `systeminfo.exe` n'est pas déterminé, mais cela constitue une activité de découverte.
+- Le contenu et la finalité du fichier `C:\travail\malsight_t07.txt` ne sont pas connus.

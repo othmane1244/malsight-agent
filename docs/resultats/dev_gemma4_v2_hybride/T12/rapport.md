@@ -11,16 +11,16 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell qui exécute plusieurs actions typiques d'une phase de reconnaissance et de persistance. Il collecte des informations système, établit une persistance au niveau du registre, écrit un fichier local, et tente de communiquer avec un domaine externe. L'ensemble des activités suggère une préparation pour une exfiltration de données ou un contrôle à distance.
+L'échantillon est un script PowerShell qui exécute plusieurs actions typiques de la phase de reconnaissance et de persistance. Il commence par collecter des informations système détaillées, puis établit une persistance en écrivant une clé de registre de démarrage. Il dépose également un fichier local et tente de communiquer avec un domaine externe, suggérant une tentative de communication de commande et de contrôle (C2).
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Collecte d'informations système (Discovery) | `C:\Windows\system32\systeminfo.exe` | observé |
-| Établissement d'une persistance au démarrage | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest12` | observé |
-| Création d'un fichier local | `C:\travail\malsight_t12_info.txt` | observé |
-| Tentative de communication réseau avec un domaine C2 | `c2.malsight.lab` | observé |
+| Collecte d'informations système (System Information Discovery) | `kind: "process", value: "C:\Windows\system32\systeminfo.exe", attribution: "sample_tree", process: "powershell.exe (7444)"` | observé |
+| Établissement de la persistance via une clé de registre de démarrage | `kind: "registry", value: "HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest12", attribution: "sample_tree", process: "powershell.exe (7444)"` | observé |
+| Dépose un fichier local sur le système | `kind: "file", value: "C:\travail\malsight_t12_info.txt", attribution: "sample_tree", process: "powershell.exe (7444)"` | observé |
+| Tentative de communication réseau externe | `kind: "domain", value: "c2.malsight.lab", attribution: "sample_tree", process: "powershell.exe (7444)"` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -52,8 +52,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1071.001](https://attack.mitre.org/techniques/T1071/001/) | Web Protocols | command-and-control | low | c2.malsight.lab |
-| [T1566.001](https://attack.mitre.org/techniques/T1566/001/) | Spearphishing Attachment | initial-access | low | C:\travail\malsight_t12_info.txt |
+| [T1105](https://attack.mitre.org/techniques/T1105/) | Ingress Tool Transfer | command-and-control | medium | kind: "file", value: "C:\travail\malsight_t12_info.txt", attribution: "sample_tree", process: "powershell.exe (7444)" |
+| [T1071](https://attack.mitre.org/techniques/T1071/) | Application Layer Protocol | command-and-control | medium | kind: "domain", value: "c2.malsight.lab", attribution: "sample_tree", process: "powershell.exe (7444)" |
 
 ## Contre-mesures D3FEND
 
@@ -84,17 +84,13 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Mettre en place une détection basée sur l'analyse des arguments de ligne de commande pour détecter l'exécution d'outils système comme 'systeminfo.exe' via des interpréteurs comme powershell.exe (D3-PSA).
-- Surveiller les modifications des clés de registre de démarrage (Run Keys) pour détecter les tentatives de persistance, en particulier dans HKCU\Software\Microsoft\Windows\CurrentVersion\Run (D3-FIM).
-- Implémenter des politiques de contrôle des applications (Application Whitelisting) pour restreindre l'exécution des binaires non autorisés ou non signés (D3-EAL).
-- Surveiller les tentatives de création ou de modification de fichiers dans des répertoires sensibles comme C:\travail\ (D3-LFP).
+- Pour détecter la collecte d'informations système (T1082), surveiller l'exécution de commandes système comme 'systeminfo.exe' via des processus intermédiaires (ex: powershell.exe). (D3-PSA)
+- Pour prévenir l'établissement de persistance via les clés de registre de démarrage (T1547.001), appliquer des contrôles de permissions stricts sur les chemins de registre critiques comme HKCU\Software\Microsoft\Windows\CurrentVersion\Run. (D3-LFP)
+- Mettre en place une surveillance de l'intégrité des fichiers système et des clés de registre critiques pour détecter toute modification non autorisée, notamment sur les chemins de démarrage. (D3-FIM)
+- Pour renforcer la sécurité des processus, utiliser des mécanismes de filtrage au niveau des appels système pour bloquer les séquences d'API typiques de reconnaissance d'informations. (D3-SCF)
+- Surveiller les tentatives d'écriture de fichiers ou de modifications de registre en utilisant des outils de surveillance de fichiers et de registre pour détecter les IOCs spécifiques (ex: HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest12). (D3-FIM)
+- Analyser les hachages et les chemins de fichiers suspects (ex: 561a7e11d3359407846f22cabacbe578fe4b49555660b122e90cd9c2d1d39586, C:\travail\malsight_t12_info.txt) pour bloquer leur exécution ou leur utilisation. (D3-FA)
 
 ## Incertitudes
 
-- Le contenu exact du fichier créé, 'C:\travail\malsight_t12_info.txt', n'est pas connu.
-- L'objectif de la résolution DNS ou de la connexion au domaine 'c2.malsight.lab' n'est pas déterminé (tentative de C2 ou simple reconnaissance).
-- Nom ATT&CK corrigé pour T1071.001 : « C2 » -> « Web Protocols » (base officielle)
-
-## Affirmations rejetées par le vérificateur
-
-- Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1059.001
+- Aucune signalée.

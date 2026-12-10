@@ -11,13 +11,15 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T05_registre.ps1`) qui exécute des opérations d'écriture dans le registre de l'utilisateur actuel (HKCU). Il crée et modifie des clés spécifiques sous la racine `HKCU\Software\MalsightTest`. Aucune activité réseau, aucune tâche planifiée, ni aucune autre modification de système de fond n'est attribuée à l'échantillon lui-même. L'activité observée est limitée à la modification de clés de configuration utilisateur.
+L'échantillon est un script PowerShell (`T05_registre.ps1`) qui exécute plusieurs opérations d'écriture sur le système. Il modifie des clés de registre utilisateur spécifiques (`HKCU\Software\MalsightTest`) et interagit avec plusieurs clés de registre système et de notifications Windows (via `service_window`). Il écrit également dans un fichier de base de données de notifications système. L'activité observée est principalement axée sur la modification de la configuration système et l'établissement de traces de persistance ou de configuration.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Modification de clés de registre utilisateur pour la configuration. | `HKCU\Software\MalsightTest, HKCU\Software\MalsightTest\Config` | observé |
+| Création de clés de registre utilisateur personnalisées | `HKCU\Software\MalsightTest, HKCU\Software\MalsightTest\Config` | observé |
+| Modification de clés de registre système et de notifications Windows | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\DynamicInfo, HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\Windows.SystemToast.Power, HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\Windows.SystemToast.Power\Setting, HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\Windows.SystemToast.Power\appType, HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\Windows.SystemToast.Power\wnsId` | observé |
+| Écriture dans un fichier de base de données de notifications | `C:\Users\WDAGUtilityAccount\AppData\Local\Microsoft\Windows\Notifications\wpndatabase.db-wal` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -52,7 +54,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1547](https://attack.mitre.org/techniques/T1547/) | Boot or Logon Autostart Execution | persistence, privilege-escalation | medium | HKCU\Software\MalsightTest |
+| [T1112](https://attack.mitre.org/techniques/T1112/) | Modify Registry | defense-impairment, persistence | medium | Modification de clés de registre utilisateur et système (ex: HKCU\Software\MalsightTest, HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\Windows.SystemToast.Power) |
+| [T1547](https://attack.mitre.org/techniques/T1547/) | Boot or Logon Autostart Execution | persistence, privilege-escalation | medium | Modification de clés de registre liées aux tâches planifiées ou aux services système (ex: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\DynamicInfo) |
 
 ## Contre-mesures D3FEND
 
@@ -60,18 +63,19 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Surveiller les modifications des clés de registre utilisateur et système, en particulier celles liées aux notifications Windows et aux tâches planifiées, pour détecter des tentatives de persistance non standard.
-- Mettre en place des règles de détection (YARA/Sigma) basées sur les chemins de registre et les clés observées pour identifier les tentatives de modification de configuration système ou de persistance.
-- Durcir les permissions sur les chemins de registre critiques (ex: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache) pour limiter l'écriture aux processus non autorisés.
-- Bloquer les hachages SHA256 et MD5 identifiés pour prévenir l'exécution de l'échantillon.
+- Surveiller les modifications des clés de registre liées aux notifications système et aux tâches planifiées, car l'échantillon a écrit plusieurs clés dans ces emplacements.
+- Mettre en place des règles de détection (YARA/Sigma) basées sur les chemins de registre et les clés spécifiques observées pour détecter toute réécriture de ces valeurs.
+- Durcir les politiques de registre pour limiter l'écriture dans les chemins de configuration utilisateur et système, en particulier ceux liés aux notifications et aux tâches planifiées.
+- Surveiller les tentatives de modification des fichiers de base de données de notifications (ex: wpndatabase.db-wal) pour détecter des activités d'écriture non sollicitées.
 
 ## Incertitudes
 
-- L'attribution des modifications de registre sous HKCU\Software\MalsightTest est basée sur l'attribution 'sample_tree' (powershell.exe), ce qui indique que l'échantillon est responsable de ces actions.
+- L'attribution des modifications de clés de registre système et de fichiers de notifications (service_window) est attribuée à des processus système (svchost.exe) et ne peut pas être directement liée à l'intention malveillante de l'échantillon sans contexte supplémentaire.
 
 ## Affirmations rejetées par le vérificateur
 
 - ID D3FEND absent du cache retiré d'une recommandation : D3-REG
+- ID D3FEND absent du cache retiré d'une recommandation : D3-T1053
 - ID D3FEND absent du cache retiré d'une recommandation : D3-DET
 - ID D3FEND absent du cache retiré d'une recommandation : D3-HARD
-- ID D3FEND absent du cache retiré d'une recommandation : D3-BLCK
+- ID D3FEND absent du cache retiré d'une recommandation : D3-MON

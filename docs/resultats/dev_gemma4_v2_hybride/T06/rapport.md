@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T06_powershell_encode.ps1`) qui exécute une commande PowerShell encodée. Ce processus est suivi de la création d'un fichier texte local dans le répertoire `C:\travail\`. L'activité principale observée est l'exécution d'un script obfusqué et le dépôt d'un fichier de données.
+L'échantillon est un script PowerShell (`T06_powershell_encode.ps1`) qui exécute une commande PowerShell encodée. Suite à cette exécution, l'échantillon est observé en train de créer un fichier texte sur le système de fichiers local. L'activité principale est l'exécution d'un script avec des techniques d'obfuscation (encodage) et le dépôt d'un fichier.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
 | Exécution d'une commande PowerShell encodée | `powershell.exe (7560) exécutant la commande : "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA` | observé |
-| Création d'un fichier de données local | `powershell.exe (8252) écrivant dans le fichier : C:\travail\malsight_t06.txt` | observé |
+| Création d'un fichier sur le système de fichiers | `powershell.exe (8252) créant le fichier : C:\travail\malsight_t06.txt` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -47,7 +47,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1027.001](https://attack.mitre.org/techniques/T1027/001/) | Binary Padding | stealth | medium | L'utilisation de l'argument -EncodedCommand lors de l'exécution de powershell.exe (7560) indique une tentative d'obfuscation du script. |
+| [T1027.001](https://attack.mitre.org/techniques/T1027/001/) | Binary Padding | stealth | medium | L'utilisation de l'argument -EncodedCommand lors de l'exécution de powershell.exe est une forme d'obfuscation de la commande. |
+| [T1105](https://attack.mitre.org/techniques/T1105/) | Ingress Tool Transfer | command-and-control | medium | Création du fichier C:\travail\malsight_t06.txt. |
 
 ## Contre-mesures D3FEND
 
@@ -71,11 +72,9 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Détection des commandes PowerShell encodées : Mettre en place des règles de détection (Sysmon, Sigma) pour surveiller l'utilisation de l'argument `-EncodedCommand` ou de chaînes de caractères encodées dans les appels à `powershell.exe`. La preuve est l'exécution de l'échantillon avec l'argument `-EncodedCommand` (règle R-T1059.001-encodee).
-- Surveillance des scripts et des processus : Configurer le journalisation des blocs de script PowerShell (Script Block Logging) pour capturer le contenu déobfusqué des scripts exécutés, ce qui est essentiel pour analyser le payload réel. (D3-DA)
-- Durcissement des politiques d'exécution : Appliquer des politiques de sécurité (GPO) pour restreindre l'exécution de PowerShell en mode langage contraint (Constrained Language Mode) afin de limiter les API et les fonctionnalités disponibles, rendant l'exécution de payloads complexes plus difficile. (D3-EAL)
-- Filtrage de contenu et quarantaine : Mettre en œuvre des solutions de Content Filtering et de Content Quarantine pour inspecter et bloquer l'exécution de scripts ou de fichiers exécutables suspects avant qu'ils n'atteignent le système. (D3-CF) (D3-CQ)
-- Contrôle des permissions locales : Réduire les permissions locales des utilisateurs et des processus pour limiter les actions qu'un script réussi pourrait entreprendre sur le système de fichiers. (D3-LFP)
+- Détection des commandes PowerShell encodées : Mettre en place des règles de détection (Sysmon, EDR) pour surveiller l'exécution de `powershell.exe` lorsqu'il utilise l'argument `-EncodedCommand`. L'activité observée est : `règle R-T1059.001-encodee : "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA (powershell.exe (7560)))`.
+- Durcissement de l'exécution des exécutables : Implémenter une politique de liste blanche (Allowlisting) pour restreindre l'exécution des exécutables aux seuls programmes nécessaires au fonctionnement normal du système. Cela permet de limiter l'impact potentiel de l'utilisation de PowerShell ou d'autres outils non autorisés. (D3-EAL)
+- Remédiation des artefacts identifiés : Bloquer et supprimer les artefacts malveillants identifiés par leurs empreintes numériques et chemins de fichiers. Les IOCs à bloquer sont : SHA256 : `218f8c080741fa2a5999144e4e0e8006ad9cc8f5c069babcc5275c3efcf04219`, MD5 : `93e6808250a5e84400feff270ba03042`, et le chemin de fichier `C:\travail\malsight_t06.txt`.
 
 ## Incertitudes
 

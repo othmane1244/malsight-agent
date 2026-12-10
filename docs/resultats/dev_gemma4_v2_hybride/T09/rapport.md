@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell qui exécute des opérations de manipulation de fichiers sur le système local. Il crée un répertoire, y place plusieurs fichiers de données distincts, puis archive l'ensemble de ces données dans un fichier compressé. Aucune activité réseau n'a été observée. L'objectif principal des actions observées est le regroupement et l'archivage de données collectées.
+L'échantillon est un script PowerShell (`T09_archivage.ps1`) qui exécute des opérations de système de fichiers. Il collecte plusieurs fichiers (document1.txt, document2.txt, document3.txt) dans un répertoire temporaire (`C:\travail\collecte`), puis archive l'ensemble de ces données dans un fichier compressé (`C:\travail\collecte.zip`). Aucune activité réseau, de registre ou d'API sensible n'a été observée. L'objectif principal est le regroupement et l'archivage de données.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Création d'un répertoire de travail et de fichiers de données | `Création du répertoire : C:\travail\collecte ; Création des fichiers : C:\travail\collecte\document1.txt, C:\travail\collecte\document2.txt, C:\travail\collecte\document3.txt` | observé |
-| Archivage des données collectées | `Création du fichier compressé : C:\travail\collecte.zip` | observé |
+| Collecte de données dans un répertoire de staging | `Création du répertoire : C:\travail\collecte ; Écriture des fichiers : C:\travail\collecte\document1.txt, C:\travail\collecte\document2.txt, C:\travail\collecte\document3.txt` | observé |
+| Archivage et compression des données collectées | `Création du fichier compressé : C:\travail\collecte.zip` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -52,7 +52,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1074](https://attack.mitre.org/techniques/T1074/) | Data Staged | collection | medium | Collecte de données dans C:\travail\collecte\document1.txt, C:\travail\collecte\document2.txt, C:\travail\collecte\document3.txt avant l'archivage. |
+| [T1074](https://attack.mitre.org/techniques/T1074/) | Data Staged | collection | medium | Création du répertoire C:\travail\collecte et écriture de multiples fichiers dans ce répertoire. |
+| [T1560.001](https://attack.mitre.org/techniques/T1560/001/) | Archive via Utility | collection | medium | Création du fichier C:\travail\collecte.zip. |
 
 ## Contre-mesures D3FEND
 
@@ -75,12 +76,13 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Mettre en place une détection basée sur l'analyse de contenu (D3-FA) pour surveiller la création d'archives compressées (ex:.zip) contenant plusieurs fichiers provenant de répertoires de travail (comme C:\travail\collecte.zip).
-- Implémenter un suivi d'intégrité des fichiers (D3-FIM) sur les répertoires de travail (ex: C:\travail\) pour détecter la création ou la modification de structures de dossiers contenant des données collectées (ex: C:\travail\collecte\).
-- Durcir les permissions locales de fichiers (D3-LFP) en limitant les droits d'écriture et d'exécution des processus non essentiels dans les répertoires de travail utilisateurs (ex: C:\travail\), afin de prévenir l'archivage de données collectées par des processus comme powershell.exe (7900).
-- Surveiller les appels de processus (via Sysmon ou équivalent) qui utilisent des outils de compression ou d'archivage (comme les commandes ZIP ou les fonctions de PowerShell) pour détecter les tentatives de regroupement de données (T1560).
+- **Détection (Detection)** : Mettre en place des règles de détection (Sysmon, EDR) pour surveiller la création de fichiers compressés (ex:.zip) dans des répertoires de travail ou temporaires, en particulier lorsqu'ils sont créés par des processus comme powershell.exe. (D3-FA)
+- **Intégrité et Surveillance (Detection)** : Configurer un File Integrity Monitoring (FIM) sur les répertoires contenant des données sensibles (ex: C:\travail\collecte) pour détecter toute modification ou agrégation de fichiers avant leur archivage. (D3-FIM)
+- **Durcissement (Hardening)** : Appliquer le principe du moindre privilège en limitant les permissions d'écriture et de lecture sur les répertoires de données sensibles (ex: C:\travail\collecte) aux seuls utilisateurs et processus qui en ont strictement besoin. (D3-LFP)
+- **Prévention (Prevention)** : Mettre en œuvre des mécanismes de Content Filtering pour empêcher l'archivage de données contenant des informations classifiées ou sensibles, même si l'accès au fichier source est réussi. (D3-CF)
+- **Prévention (Prevention)** : Configurer des politiques de Content Quarantine pour isoler les données sensibles dès leur création ou leur collecte, empêchant ainsi leur regroupement dans un fichier d'archive. (D3-CQ)
 
 ## Incertitudes
 
-- Le contenu des fichiers créés (document1.txt, document2.txt, document3.txt) n'est pas visible, mais leur création indique une phase de collecte de données.
-- L'intention de l'archivage (C:\travail\collecte.zip) est déduite de la séquence des événements (collecte -> compression) et pourrait être une préparation à une exfiltration future.
+- Nom ATT&CK corrigé pour T1074 : « Data Staging » -> « Data Staged » (base officielle)
+- Nom ATT&CK corrigé pour T1560.001 : « Archive Collected Data via Utility » -> « Archive via Utility » (base officielle)

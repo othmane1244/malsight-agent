@@ -11,15 +11,15 @@
 
 ## Résumé
 
-L'échantillon, exécuté via `powershell.exe`, a démontré trois activités principales : l'établissement d'une persistance système en modifiant une clé de registre de démarrage utilisateur, l'écriture d'un fichier local sur le disque, et une tentative de résolution DNS vers un domaine spécifique. Aucune communication réseau établie n'a été confirmée, toutes les activités réseau étant considérées comme des tentatives.
+L'échantillon, un script PowerShell (`T01_persistance_run.ps1`), exécute plusieurs actions visant à établir une persistance et à effectuer des communications réseau. Il modifie une clé de registre de démarrage utilisateur, crée un fichier local dans le répertoire `C:\travail\`, et tente de résoudre un nom de domaine externe (`test.malsight.lab`). Toutes les actions sont attribuées au processus `powershell.exe (7552)`.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Établissement d'une persistance système via une clé de registre de démarrage utilisateur. | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest` | observé |
-| Écriture d'un fichier local sur le système de fichiers. | `C:\travail\malsight_test.txt` | observé |
-| Tentative de communication réseau (résolution DNS). | `test.malsight.lab` | observé |
+| Établissement de persistance via une clé de registre de démarrage utilisateur. | `Modification de la clé de registre : `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest`` | observé |
+| Création d'un fichier local dans le répertoire de travail. | `Écriture de fichier : `C:\travail\malsight_test.txt`` | observé |
+| Tentative de communication réseau ou de résolution DNS. | `Observation de domaine : `test.malsight.lab`` | inféré |
 
 ## Indicateurs de compromission (IOC)
 
@@ -49,9 +49,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Registry Run Keys / Startup Folder | persistence, privilege-escalation | medium | HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest |
-| [T1112](https://attack.mitre.org/techniques/T1112/) | Modify Registry | defense-impairment, persistence | medium | HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest |
-| [T1071.001](https://attack.mitre.org/techniques/T1071/001/) | Web Protocols | command-and-control | low | test.malsight.lab |
+| [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Registry Run Keys / Startup Folder | persistence, privilege-escalation | medium | Modification de la clé de registre : `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest` |
+| [T1112](https://attack.mitre.org/techniques/T1112/) | Modify Registry | defense-impairment, persistence | medium | Modification de la clé de registre : `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest` |
 
 ## Contre-mesures D3FEND
 
@@ -59,13 +58,11 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Mettre en place une surveillance réseau pour détecter toute tentative de résolution DNS ou de connexion vers le domaine 'test.malsight.lab'.
-- Surveiller les modifications de clés de registre dans la section Run de l'utilisateur actuel, en particulier la clé 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest', pour détecter des exécutions persistantes non autorisées.
-- Intégrer les hachages SHA256 ('fa227aed8895a3786b1bf853bcbc5f43fafbc6fe6854fb65cb6a34476dc1cb6e') et MD5 ('a28653ca8cf8274a353b629a62c4d1b6') dans les systèmes de détection d'intrusion (IDS/EDR) pour bloquer l'exécution de ces fichiers.
-- Surveiller l'écriture ou la modification du fichier 'C:\travail\malsight_test.txt' pour détecter des activités suspectes liées à ce chemin.
+- Surveiller les modifications des clés de registre de démarrage utilisateur (Run keys) pour détecter l'ajout de chemins ou de valeurs inconnues, en particulier dans la clé `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+- Mettre en place une surveillance réseau (DNS et pare-feu) pour détecter toute tentative de résolution ou de connexion vers le domaine `test.malsight.lab`.
+- Implémenter des règles de détection basées sur les hachages SHA256 (`fa227aed8895a3786b1bf853bcbc5f43fafbc6fe6854fb65cb6a34476dc1cb6e`) et MD5 (`a28653ca8cf8274a353b629a62c4d1b6`) pour bloquer l'exécution de fichiers connus.
+- Surveiller les opérations d'écriture de fichiers dans des chemins spécifiques comme `C:\travail\malsight_test.txt` pour détecter des activités inhabituelles de création ou de modification de fichiers.
 
 ## Incertitudes
 
-- Le rôle exact de la clé de registre 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest' n'est pas déterminé, mais elle est utilisée pour l'exécution automatique au démarrage.
-- L'activité réseau observée est uniquement une tentative de résolution DNS et ne confirme pas une connexion établie ou un échange de données.
-- Nom ATT&CK corrigé pour T1071.001 : « Application Layer Protocol: DNS » -> « Web Protocols » (base officielle)
+- L'activité réseau est limitée à l'observation d'un domaine (`test.malsight.lab`). Il n'y a aucune preuve de résolution DNS réussie, de connexion établie ou d'échange de données, ce qui rend la nature exacte de cette communication incertaine.

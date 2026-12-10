@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon, un script PowerShell, a exécuté des outils système standards pour la collecte d'informations (discovery) et a écrit un fichier local. Les actions observées incluent l'exécution de `systeminfo.exe` et `hostname.exe` via `powershell.exe`, suivies de la création d'un fichier de texte dans le répertoire `C:\travail\`.
+L'échantillon, un script PowerShell nommé `T07_decouverte_systeme.ps1`, exécute des outils système standards pour collecter des informations sur l'environnement cible. Les activités observées se limitent à la découverte d'informations système (OS, nom d'hôte) et à la création d'un fichier local. Aucune activité réseau malveillante ou de persistance n'a été observée. L'ensemble des actions est orienté vers la phase de reconnaissance.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Collecte d'informations système (System Discovery) | `Exécution de "C:\Windows\system32\systeminfo.exe" et "C:\Windows\system32\HOSTNAME.EXE" par powershell.exe (3320).` | observé |
-| Écriture de fichiers locaux | `Création du fichier `C:\travail\malsight_t07.txt` par powershell.exe (3320).` | observé |
+| Collecte d'informations système et d'identification de l'hôte. | `L'exécution de "C:\Windows\system32\systeminfo.exe" et "C:\Windows\system32\HOSTNAME.EXE" par powershell.exe (3320).` | observé |
+| Création d'un fichier local dans le répertoire de travail. | `powershell.exe (3320) crée le fichier C:\travail\malsight_t07.txt.` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -46,8 +46,7 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1082](https://attack.mitre.org/techniques/T1082/) | System Information Discovery | discovery | medium | L'exécution de "C:\Windows\system32\systeminfo.exe" et "C:\Windows\system32\HOSTNAME.EXE" indique une tentative de collecte d'informations détaillées sur le système d'exploitation et l'architecture. |
-| [T1018](https://attack.mitre.org/techniques/T1018/) | Remote System Discovery | discovery | medium | L'exécution de "C:\Windows\system32\HOSTNAME.EXE" est associée à la découverte de systèmes potentiels sur le réseau. |
+| [T1082](https://attack.mitre.org/techniques/T1082/) | System Information Discovery | discovery | medium | L'exécution de "C:\Windows\system32\systeminfo.exe" et "C:\Windows\system32\HOSTNAME.EXE" par powershell.exe (3320) indique une tentative de collecte d'informations détaillées sur le système d'exploitation et l'architecture de l'hôte. |
 
 ## Contre-mesures D3FEND
 
@@ -55,16 +54,11 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Mettre en place une surveillance renforcée des chemins de fichiers spécifiques, notamment le répertoire `C:\travail\`, pour détecter toute création ou modification de fichiers non autorisée. (Détection)
-- Implémenter des listes noires (blacklisting) basées sur les hachages (SHA256 et MD5) des IOCs détectés pour bloquer l'exécution de fichiers malveillants connus. (Détection/Remédiation)
-- Durcir les politiques de contrôle des comptes utilisateurs (UAC) et surveiller les activités de création de fichiers dans des répertoires utilisateur génériques comme `C:\travail\` pour prévenir le dépôt de charges utiles. (Durcissement)
-- Activer et affiner la journalisation des événements de création de fichiers (FileCreate) via Sysmon pour obtenir une visibilité complète sur les opérations de l'échantillon. (Détection)
+- Mettre en place une surveillance des hachages (SHA256 et MD5) pour détecter toute réapparition des valeurs suivantes : 91379f80153cf471af84f022d11c9a6b683a02ed584a80d0bf3734b6bab1e5f7 et 83410fbb1e5852e13f895ac481f70758. (Détection : YARA/Sigma)
+- Surveiller l'activité de création de fichiers dans le répertoire C:\travail\, en particulier les fichiers portant l'extension.txt, pour détecter des écritures inhabituelles. (Détection : Sysmon)
+- Durcir les politiques de sécurité pour limiter les droits d'écriture dans les répertoires utilisateur par défaut (comme C:\travail\) aux processus légitimes uniquement. (Durcissement : GPO/ACL)
+- Mettre en place une surveillance des chemins de fichiers spécifiques (file path monitoring) pour détecter l'accès ou la modification de C:\travail\malsight_t07.txt. (Détection : Sysmon)
 
 ## Incertitudes
 
-- L'intention derrière l'exécution des outils de découverte système (`systeminfo.exe`, `hostname.exe`) n'est pas déterminée (découverte légitime ou préparation à une attaque).
-- Le contenu et le but de la création du fichier `C:\travail\malsight_t07.txt` ne sont pas connus.
-
-## Affirmations rejetées par le vérificateur
-
-- Preuve sans rapport avec la technique, rejetée : T1592.001 (technique d'avant la compromission, non observable dans le labo)
+- Le contenu et la finalité du fichier créé, C:\travail\malsight_t07.txt, ne sont pas déterminés par les données fournies.

@@ -11,13 +11,13 @@
 
 ## Résumé
 
-L'échantillon, un script PowerShell (`T03_service.ps1`), a été observé en train de modifier le registre Windows pour créer ou configurer un service système nommé 'MalsightTest'. Toutes les modifications de registre ont été attribuées au processus `services.exe` (852) et sont considérées comme des activités de fond de Windows (`service_window`). Aucune activité réseau ou de fichier n'a été observée. L'objectif principal de l'échantillon, basé sur les données, est d'établir une persistance système via la création d'un service.
+L'échantillon, un script PowerShell (`T03_service.ps1`), a été observé en train de modifier de manière structurée des clés de registre critiques du système d'exploitation. L'action principale est la création ou la modification d'une entrée de service Windows nommée `MalsightTest` sous `HKLM\System\CurrentControlSet\Services`. Ces modifications sont typiques des mécanismes de persistance visant à intégrer un composant au démarrage du système.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Création et configuration d'un service système persistant. | `Les clés de registre suivantes ont été écrites ou modifiées : 
+| Création ou modification d'un service Windows persistant via le registre. | `Les clés suivantes ont été écrites ou modifiées dans le registre : 
 - HKLM\System\CurrentControlSet\Services\MalsightTest
 - HKLM\System\CurrentControlSet\Services\MalsightTest\Type
 - HKLM\System\CurrentControlSet\Services\MalsightTest\Start
@@ -58,7 +58,7 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1543.003](https://attack.mitre.org/techniques/T1543/003/) | Windows Service | persistence, privilege-escalation | medium | Modification des clés de registre pour définir un service système : HKLM\System\CurrentControlSet\Services\MalsightTest |
+| [T1543.003](https://attack.mitre.org/techniques/T1543/003/) | Windows Service | persistence, privilege-escalation | medium | Modification des clés de registre pour définir un service Windows : HKLM\System\CurrentControlSet\Services\MalsightTest |
 
 ## Contre-mesures D3FEND
 
@@ -66,10 +66,18 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Mettre en place des règles de détection (Sysmon/Sigma) pour surveiller la création de services système dans le registre, en ciblant spécifiquement les clés associées à 'MalsightTest'.
-- Implémenter des signatures de hachage (YARA/Sigma) pour détecter les fichiers correspondant aux hachages SHA256 et MD5 observés.
-- Durcir le système en limitant les droits d'écriture au niveau de la clé de registre HKLM\System\CurrentControlSet\Services, afin de prévenir l'installation de services non autorisés.
+- Surveiller les modifications des clés de services critiques dans le registre (HKLM\System\CurrentControlSet\Services) pour détecter toute création ou modification non autorisée de services : Détection (Sysmon Event ID 12/13 ou équivalent).
+- Durcir les permissions de l'écriture sur les chemins de services critiques du registre pour limiter les utilisateurs ou processus capables d'installer de nouveaux services : Durcissement.
+- Mettre en place des règles de détection (YARA/Sigma) basées sur la présence de ces clés de registre spécifiques (HKLM\System\CurrentControlSet\Services\MalsightTest) pour identifier les artefacts de persistance : Détection.
+- Analyser les processus qui accèdent ou modifient les clés de registre de services pour déterminer l'origine de l'activité : Surveillance.
 
 ## Incertitudes
 
-- L'attribution des modifications de registre (création du service) est attribuée à `services.exe` (service_window), et non directement au processus de l'échantillon. Il est incertain si l'échantillon a exécuté une commande qui a déclenché cette activité ou s'il s'agit d'une activité de fond de Windows.
+- Aucune signalée.
+
+## Affirmations rejetées par le vérificateur
+
+- ID D3FEND absent du cache retiré d'une recommandation : D3-REG
+- ID D3FEND absent du cache retiré d'une recommandation : D3-REG
+- ID D3FEND absent du cache retiré d'une recommandation : D3-REG
+- ID D3FEND absent du cache retiré d'une recommandation : D3-REG
