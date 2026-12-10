@@ -80,6 +80,7 @@ malsight serie docs\resultats\x --mode hybride          # llm | regles | hybride
 malsight bilan docs\resultats\x --reverifier
 malsight modes regles=docs\resultats\dev_regles hybride=docs\resultats\dev_gemma4_hybride
 malsight injection --depuis-rapports
+malsight mesurer-recherche                              # candidates ATT&CK, développement T01-T12
 
 # Tableau de bord HTML statique (lecture seule, hors ligne) à partir des résultats enregistrés
 malsight tableau docs\tableau                         # puis ouvrir docs\tableau\index.html

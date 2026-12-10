@@ -210,6 +210,39 @@ def evaluer_dataset(partie: str = typer.Option("developpement", help="developpem
                    f"FN {v['fn']:3}  rappel {v['rappel']}")
 
 
+@app.command("mesurer-recherche")
+def mesurer_recherche(echantillon: list[str] = typer.Option(None, help="Tnn ; défaut : développement T01-T12"),
+                      requete: str = typer.Option("observations", help="observations (2.0) ou capa (1.0)"),
+                      k: int = typer.Option(5, help="Nombre de techniques candidates"),
+                      attack_db: Path = Path("data/enterprise-attack.json"),
+                      cases: Path = typer.Option(Path("cases"), help="Collectes du labo (cases/Tnn)"),
+                      mesure_finale: bool = typer.Option(False, help="Autorise la validation T13-T16 (figée)")):
+    """Techniques candidates de la recherche ATT&CK comparées à la vérité terrain (rang, top k)."""
+    from malsight.attack.kb import AttackKB
+    from malsight.attack.requete import requete_capa, requete_observations
+    from malsight.evaluation.recherche import DEVELOPPEMENT, VALIDATION, mesurer, resume
+    interdits = sorted(set(echantillon or ()) & set(VALIDATION))
+    if interdits and not mesure_finale:          # D4 : refusé avant même de charger la base
+        typer.echo(f"Jeu de validation figé (D4) : {', '.join(interdits)} ; utiliser --mesure-finale")
+        raise typer.Exit(2)
+    fonctions = {"observations": requete_observations, "capa": requete_capa}
+    if requete not in fonctions:
+        typer.echo(f"Requête inconnue : {requete} (observations ou capa)")
+        raise typer.Exit(2)
+    try:
+        lignes = mesurer(AttackKB.load(attack_db), fonctions[requete], echantillon or DEVELOPPEMENT, k=k,
+                         cases=cases, autoriser_validation=mesure_finale)
+    except PermissionError as e:
+        typer.echo(str(e))
+        raise typer.Exit(2)
+    for l in lignes:
+        typer.echo(f"{l.echantillon} {l.technique:<10} rang {l.rang or '-':>2} (tolérant {l.rang_tolerant or '-'})"
+                   f"  {', '.join(l.premieres[:3])}")
+    r = resume(lignes)
+    typer.echo(f"Requête {requete}, top {k} : {r['trouvees']}/{r['attendues']} strict, "
+               f"{r['trouvees_tolerant']}/{r['attendues']} tolérant, rang moyen {r['rang_moyen']}")
+
+
 @app.command()
 def tableau(sortie: Path = typer.Argument(Path("docs/tableau"), help="Dossier du site généré"),
             racine: Path = typer.Option(Path("."), help="Racine du dépôt (contient docs/resultats)"),

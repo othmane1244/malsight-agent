@@ -113,7 +113,8 @@ def llm_draft(case: Case, tools: CaseTools, report: Report, kb=None, llm=None) -
     identifiees = [_fiche(kb, t.id) | {"source": t.source, "evidence": t.evidence} for t in report.attack]
     candidates = []
     if kb is not None:
-        query = " ".join([m.rule for m in case.capa] + [a["category"] for a in facts["sensitive_apis"]])
+        from malsight.attack.requete import requete_observations
+        query = requete_observations(case)        # capa + API + observations de l'échantillon (2.0)
         deja = {t.id for t in report.attack}
         candidates = [_fiche(kb, tid) for tid, _ in kb.search(query, k=8) if tid not in deja]
     user = prompts.USER_TEMPLATE.format(
