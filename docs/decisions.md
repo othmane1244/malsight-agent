@@ -558,8 +558,9 @@ la référence et ne sont pas réécrits. La 2.0 reprend le code sur une branche
    nommé comme un outil, ID ATT&CK dans une clé), faux LLM aux preuves sans rapport ou inventées.
    Deux défauts trouvés et corrigés : l'extraction du nom d'exécutable (expression quadratique,
    remplacée par un découpage linéaire) et la reconnaissance des domaines dans `normalize.py` et
-   le vérificateur, **présente depuis la v1.0** (`(?:label\.)+` non borné : une chaîne
-   `a.a.a…` de 100 000 caractères bloquait l'analyse environ 95 s). Bornée à 10 sous-domaines.
+   le vérificateur, **présente depuis la v1.0** (`(?:label\.)+` non borné : une preuve
+   `x.x.x…` de 60 000 caractères bloquait l'analyse environ 95 s ; le temps croît comme le
+   carré de la longueur). Bornée à 10 sous-domaines.
 
 ### Mesures (développement T01-T12 uniquement)
 
