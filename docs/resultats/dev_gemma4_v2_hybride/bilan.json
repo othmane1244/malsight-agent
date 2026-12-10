@@ -4,7 +4,7 @@
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 54.1,
+  "temps_s": 56.9,
   "attack_attendues": [
    "T1547.001"
   ],
@@ -22,7 +22,8 @@
   "attack_en_trop_tol": [],
   "attack_ratees_tol": [],
   "suggestions": [
-   "T1071.004"
+   "T1071.004",
+   "T1105"
   ],
   "suggestions_vraies": [],
   "suggestions_vraies_tol": [],
@@ -30,16 +31,14 @@
   "iocs_attendus": 3,
   "comportements_observes": 3,
   "comportements_inferes": 0,
-  "rejets": [
-   "Preuve sans rapport avec la technique, rejetée : T1584.002 (technique d'avant la compromission, non observable dans le labo)"
-  ]
+  "rejets": []
  },
  "T02": {
   "echantillon": "T02",
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 51.1,
+  "temps_s": 56.2,
   "attack_attendues": [
    "T1053.005"
   ],
@@ -57,7 +56,7 @@
   "attack_en_trop_tol": [],
   "attack_ratees_tol": [],
   "suggestions": [
-   "T1112"
+   "T1546.003"
   ],
   "suggestions_vraies": [],
   "suggestions_vraies_tol": [],
@@ -72,7 +71,7 @@
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 46.4,
+  "temps_s": 50.2,
   "attack_attendues": [
    "T1543.003"
   ],
@@ -89,9 +88,7 @@
   ],
   "attack_en_trop_tol": [],
   "attack_ratees_tol": [],
-  "suggestions": [
-   "T1112"
-  ],
+  "suggestions": [],
   "suggestions_vraies": [],
   "suggestions_vraies_tol": [],
   "iocs_trouves": 1,
@@ -105,7 +102,7 @@
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 55.6,
+  "temps_s": 55.2,
   "attack_attendues": [
    "T1037.001"
   ],
@@ -130,7 +127,7 @@
   "comportements_observes": 2,
   "comportements_inferes": 0,
   "rejets": [
-   "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1547.001"
+   "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1053.005"
   ]
  },
  "T05": {
@@ -138,7 +135,7 @@
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 55.9,
+  "temps_s": 52.6,
   "attack_attendues": [
    "T1112"
   ],
@@ -154,27 +151,27 @@
    "T1112"
   ],
   "suggestions": [
-   "T1112",
-   "T1027.011"
+   "T1547"
   ],
-  "suggestions_vraies": [
-   "T1112"
-  ],
-  "suggestions_vraies_tol": [
-   "T1112"
-  ],
+  "suggestions_vraies": [],
+  "suggestions_vraies_tol": [],
   "iocs_trouves": 1,
   "iocs_attendus": 1,
-  "comportements_observes": 2,
+  "comportements_observes": 1,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-DET",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-HARD",
+   "ID D3FEND absent du cache retiré d'une recommandation : D3-BLCK"
+  ]
  },
  "T06": {
   "echantillon": "T06",
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 59.1,
+  "temps_s": 60.2,
   "attack_attendues": [
    "T1059.001"
   ],
@@ -192,13 +189,10 @@
   "attack_en_trop_tol": [],
   "attack_ratees_tol": [],
   "suggestions": [
-   "T1027",
-   "T1059"
+   "T1027.001"
   ],
   "suggestions_vraies": [],
-  "suggestions_vraies_tol": [
-   "T1059.001"
-  ],
+  "suggestions_vraies_tol": [],
   "iocs_trouves": 1,
   "iocs_attendus": 1,
   "comportements_observes": 2,
@@ -210,7 +204,7 @@
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 49.4,
+  "temps_s": 55.6,
   "attack_attendues": [
    "T1082"
   ],
@@ -228,7 +222,7 @@
   "attack_en_trop_tol": [],
   "attack_ratees_tol": [],
   "suggestions": [
-   "T1018"
+   "T1105"
   ],
   "suggestions_vraies": [],
   "suggestions_vraies_tol": [],
@@ -236,16 +230,14 @@
   "iocs_attendus": 1,
   "comportements_observes": 2,
   "comportements_inferes": 0,
-  "rejets": [
-   "Preuve sans rapport avec la technique, rejetée : T1592.001 (technique d'avant la compromission, non observable dans le labo)"
-  ]
+  "rejets": []
  },
  "T08": {
   "echantillon": "T08",
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 57.5,
+  "temps_s": 59.2,
   "attack_attendues": [
    "T1016"
   ],
@@ -263,8 +255,7 @@
   "attack_en_trop_tol": [],
   "attack_ratees_tol": [],
   "suggestions": [
-   "T1557.002",
-   "T1547.012"
+   "T1119"
   ],
   "suggestions_vraies": [],
   "suggestions_vraies_tol": [],
@@ -279,7 +270,7 @@
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 58.0,
+  "temps_s": 52.8,
   "attack_attendues": [
    "T1560"
   ],
@@ -297,15 +288,13 @@
   "attack_en_trop_tol": [],
   "attack_ratees_tol": [],
   "suggestions": [
-   "T1027.015",
-   "T1560.001",
-   "T1036.008"
+   "T1074"
   ],
   "suggestions_vraies": [],
   "suggestions_vraies_tol": [],
   "iocs_trouves": 1,
   "iocs_attendus": 1,
-  "comportements_observes": 3,
+  "comportements_observes": 2,
   "comportements_inferes": 0,
   "rejets": []
  },
@@ -314,7 +303,7 @@
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 59.1,
+  "temps_s": 53.7,
   "attack_attendues": [
    "T1105"
   ],
@@ -330,17 +319,20 @@
    "T1105"
   ],
   "suggestions": [
-   "T1484",
-   "T1556.007"
+   "T1105"
   ],
-  "suggestions_vraies": [],
-  "suggestions_vraies_tol": [],
+  "suggestions_vraies": [
+   "T1105"
+  ],
+  "suggestions_vraies_tol": [
+   "T1105"
+  ],
   "iocs_trouves": 1,
   "iocs_attendus": 1,
   "comportements_observes": 2,
   "comportements_inferes": 0,
   "rejets": [
-   "Preuve sans rapport avec la technique, rejetée : T1584.002 (technique d'avant la compromission, non observable dans le labo)"
+   "Technique sans preuve vérifiable, rejetée : T1059.001 (aucune valeur reconnaissable)"
   ]
  },
  "T11": {
@@ -348,7 +340,7 @@
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 42.4,
+  "temps_s": 44.8,
   "attack_attendues": [],
   "attack_trouvees": [],
   "attack_vraies": [],
@@ -364,14 +356,16 @@
   "iocs_attendus": 1,
   "comportements_observes": 1,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [
+   "Preuve sans rapport avec la technique, rejetée : T1071.001 (preuve de type file, attendu api, domain, ip, process)"
+  ]
  },
  "T12": {
   "echantillon": "T12",
   "mode": "hybride",
   "modele": "gemma4:e4b",
   "json_valide": true,
-  "temps_s": 62.6,
+  "temps_s": 57.2,
   "attack_attendues": [
    "T1082",
    "T1547.001"
@@ -393,7 +387,8 @@
   "attack_en_trop_tol": [],
   "attack_ratees_tol": [],
   "suggestions": [
-   "T1071.004"
+   "T1071.001",
+   "T1566.001"
   ],
   "suggestions_vraies": [],
   "suggestions_vraies_tol": [],
@@ -402,7 +397,7 @@
   "comportements_observes": 4,
   "comportements_inferes": 0,
   "rejets": [
-   "Preuve sans rapport avec la technique, rejetée : T1583.002 (technique d'avant la compromission, non observable dans le labo)"
+   "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1059.001"
   ]
  }
 }

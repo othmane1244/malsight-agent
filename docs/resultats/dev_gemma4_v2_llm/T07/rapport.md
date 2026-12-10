@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T07_decouverte_systeme.ps1`) qui exécute des utilitaires système Windows standards pour collecter des informations sur l'environnement cible. Les actions observées se concentrent sur la découverte du système (informations système et nom d'hôte) et l'écriture d'un fichier local. Aucune activité réseau ou de modification de registre n'a été observée.
+L'échantillon, un script PowerShell, a exécuté des outils système standards pour la collecte d'informations (discovery) et a écrit un fichier local. Les actions observées incluent l'exécution de `systeminfo.exe` et `hostname.exe` via `powershell.exe`, suivies de la création d'un fichier de texte dans le répertoire `C:\travail\`.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Collecte d'informations détaillées sur le système d'exploitation et l'hôte. | `Exécution de l'utilitaire "C:\Windows\system32\systeminfo.exe" et de l'utilitaire "C:\Windows\system32\HOSTNAME.EXE" par le processus powershell.exe (3320).` | observé |
-| Création d'un fichier local dans le répertoire 'travail'. | `Création du fichier C:\travail\malsight_t07.txt par le processus powershell.exe (3320).` | observé |
+| Collecte d'informations système (System Discovery) | `Exécution de "C:\Windows\system32\systeminfo.exe" et "C:\Windows\system32\HOSTNAME.EXE" par powershell.exe (3320).` | observé |
+| Écriture de fichiers locaux | `Création du fichier `C:\travail\malsight_t07.txt` par powershell.exe (3320).` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -46,8 +46,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1082](https://attack.mitre.org/techniques/T1082/) | System Information Discovery | discovery | medium | L'exécution de l'utilitaire "C:\Windows\system32\systeminfo.exe" est une preuve directe de la tentative de collecte d'informations système. |
-| [T1018](https://attack.mitre.org/techniques/T1018/) | Remote System Discovery | discovery | medium | L'exécution de l'utilitaire "C:\Windows\system32\HOSTNAME.EXE" est une preuve de la tentative de découverte du nom d'hôte du système. |
+| [T1082](https://attack.mitre.org/techniques/T1082/) | System Information Discovery | discovery | medium | L'exécution de "C:\Windows\system32\systeminfo.exe" et "C:\Windows\system32\HOSTNAME.EXE" indique une tentative de collecte d'informations détaillées sur le système d'exploitation et l'architecture. |
+| [T1018](https://attack.mitre.org/techniques/T1018/) | Remote System Discovery | discovery | medium | L'exécution de "C:\Windows\system32\HOSTNAME.EXE" est associée à la découverte de systèmes potentiels sur le réseau. |
 
 ## Contre-mesures D3FEND
 
@@ -55,14 +55,15 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Mettre en place une surveillance des chemins de fichiers spécifiques (File Integrity Monitoring) pour détecter l'existence ou la modification du fichier `C:\travail\malsight_t07.txt`.
-- Mettre à jour les systèmes de détection d'endpoints (EDR) et les listes de signatures de menaces (Threat Intelligence) avec les hachages suivants : SHA256 : `91379f80153cf471af84f022d11c9a6b683a02ed584a80d0bf3734b6bab1e5f7` et MD5 : `83410fbb1e5852e13f895ac481f70758`.
-- Surveiller l'activité de création ou d'exécution de fichiers dans le répertoire `C:\travail\` pour détecter des comportements anormaux liés à ce chemin d'IOC.
+- Mettre en place une surveillance renforcée des chemins de fichiers spécifiques, notamment le répertoire `C:\travail\`, pour détecter toute création ou modification de fichiers non autorisée. (Détection)
+- Implémenter des listes noires (blacklisting) basées sur les hachages (SHA256 et MD5) des IOCs détectés pour bloquer l'exécution de fichiers malveillants connus. (Détection/Remédiation)
+- Durcir les politiques de contrôle des comptes utilisateurs (UAC) et surveiller les activités de création de fichiers dans des répertoires utilisateur génériques comme `C:\travail\` pour prévenir le dépôt de charges utiles. (Durcissement)
+- Activer et affiner la journalisation des événements de création de fichiers (FileCreate) via Sysmon pour obtenir une visibilité complète sur les opérations de l'échantillon. (Détection)
 
 ## Incertitudes
 
-- Le contenu exact du script PowerShell n'est pas visible, ce qui rend impossible de déterminer l'intégralité des capacités de l'échantillon.
-- Bien qu'un fichier ait été créé (C:\travail\malsight_t07.txt), son contenu, son rôle ou son utilisation ultérieure ne sont pas déterminés par les données fournies.
+- L'intention derrière l'exécution des outils de découverte système (`systeminfo.exe`, `hostname.exe`) n'est pas déterminée (découverte légitime ou préparation à une attaque).
+- Le contenu et le but de la création du fichier `C:\travail\malsight_t07.txt` ne sont pas connus.
 
 ## Affirmations rejetées par le vérificateur
 

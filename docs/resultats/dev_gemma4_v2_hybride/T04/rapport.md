@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T04_script_logon.ps1`) qui exécute des actions visant à établir la persistance sur le système. Il modifie deux emplacements de registre critiques : une variable d'environnement utilisateur pour les scripts de connexion (`HKCU\Environment\UserInitMprLogonScript`) et une clé de cache de tâches planifiées système (`HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\DynamicInfo`). Ces modifications indiquent une tentative d'exécution automatique de code au démarrage ou à la connexion.
+L'échantillon, un script PowerShell (`T04_script_logon.ps1`), exécute des modifications de registre visant à établir une persistance système. Il modifie deux clés de registre distinctes : la première est une variable d'environnement utilisateur liée aux scripts de connexion (`HKCU\Environment\UserInitMprLogonScript`), et la seconde est une clé dans le cache des tâches planifiées du système (`HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\DynamicInfo`).
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Établissement de la persistance via une variable d'environnement de script de connexion utilisateur. | `HKCU\Environment\UserInitMprLogonScript` | observé |
-| Modification d'une clé de cache de tâches planifiées système. | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\DynamicInfo` | observé |
+| Modification de la persistance au niveau utilisateur via les scripts de connexion. | `HKCU\Environment\UserInitMprLogonScript` | observé |
+| Modification du cache des tâches planifiées système. | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\DynamicInfo` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -66,14 +66,15 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Surveiller les modifications des clés de registre utilisées pour la persistance au niveau utilisateur. Détecter toute écriture sur la clé `HKCU\Environment\UserInitMprLogonScript` qui pointe vers un exécutable non standard ou non attendu (D3-FIM).
-- Durcir les permissions de registre pour les clés de démarrage utilisateur. Appliquer des restrictions d'écriture sur `HKCU\Environment\UserInitMprLogonScript` pour limiter les modifications aux processus système autorisés (D3-LFP).
-- Mettre en place des politiques de contrôle des applications pour restreindre l'exécution de scripts (comme PowerShell) depuis des chemins de démarrage utilisateur non standard, en particulier ceux modifiés par des scripts de connexion (D3-EAL).
+- Mettre en place une surveillance de l'intégrité des fichiers (D3-FIM) sur les clés de registre critiques utilisées pour la persistance au démarrage, notamment `HKCU\Environment\UserInitMprLogonScript` et les chemins de cache de tâches planifiées, afin de détecter toute modification non autorisée.
+- Durcir les permissions locales (D3-LFP) sur les clés de registre de session utilisateur et système (ex: `HKCU\Environment\UserInitMprLogonScript`) pour limiter l'écriture aux utilisateurs et processus non fiables.
+- Implémenter une liste blanche d'exécutables (D3-EAL) pour restreindre l'exécution de scripts ou de programmes (comme PowerShell) lorsqu'ils sont appelés par des mécanismes de connexion ou de démarrage de session, sauf si leur source est explicitement autorisée.
+- Surveiller les appels d'API et les processus qui accèdent ou modifient les clés de registre de manière non standard, en particulier celles liées aux scripts de connexion (T1037.001).
 
 ## Incertitudes
 
-- L'attribution de la modification de la clé de cache de tâches planifiées (`HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\DynamicInfo`) est attribuée à `service_window` (svchost.exe (1448)). Bien que l'échantillon soit le déclencheur probable, la preuve directe de l'action de l'échantillon sur cette clé est absente, et l'activité est classée comme activité de fond de Windows.
+- L'attribution de la modification de la clé HLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\DynamicInfo est attribuée à 'service_window' (svchost.exe (1448)), ce qui pourrait indiquer une activité de fond de Windows ou une exécution déclenchée par un service, plutôt qu'une action directe de l'échantillon lui-même.
 
 ## Affirmations rejetées par le vérificateur
 
-- Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1547.001
+- Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1053.005

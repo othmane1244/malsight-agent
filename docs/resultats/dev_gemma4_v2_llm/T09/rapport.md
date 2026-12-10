@@ -11,15 +11,15 @@
 
 ## Résumé
 
-L'échantillon, exécuté via PowerShell, effectue une série d'actions de préparation de données. Il crée un répertoire local, y place plusieurs fichiers de type texte, puis archive l'ensemble de ces fichiers dans un seul fichier ZIP. L'activité observée est limitée au système de fichiers et ne révèle aucune tentative de communication réseau, d'écriture de registre ou d'utilisation d'API sensibles. L'objectif apparent est la collecte et le regroupement de données pour un transfert ultérieur.
+L'échantillon est un script PowerShell (`T09_archivage.ps1`) qui exécute une série d'actions de préparation de données (staging). Il crée un répertoire dédié, y dépose plusieurs fichiers de type document, puis archive l'ensemble de ces fichiers dans un fichier ZIP. Ces comportements sont typiques de la collecte de données (data staging) en vue d'une exfiltration potentielle.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Création d'un répertoire de collecte de données. | `C:\travail\collecte` | observé |
-| Collecte et placement de fichiers de données simulés. | `C:\travail\collecte\document1.txt, C:\travail\collecte\document2.txt, C:\travail\collecte\document3.txt` | observé |
-| Compression et archivage des fichiers collectés. | `C:\travail\collecte.zip` | observé |
+| Création d'un répertoire de travail pour le staging des données. | `kind: "file", value: "C:\travail\collecte", attribution: "sample_tree", process: "powershell.exe (7900)"` | observé |
+| Collecte et dépôt de plusieurs fichiers dans le répertoire de travail. | `kind: "file", value: "C:\travail\collecte\document1.txt", attribution: "sample_tree", process: "powershell.exe (7900)" ; kind: "file", value: "C:\travail\collecte\document2.txt", attribution: "sample_tree", process: "powershell.exe (7900)" ; kind: "file", value: "C:\travail\collecte\document3.txt", attribution: "sample_tree", process: "powershell.exe (7900)"` | observé |
+| Compression et archivage des données collectées. | `kind: "file", value: "C:\travail\collecte.zip", attribution: "sample_tree", process: "powershell.exe (7900)"` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -52,8 +52,7 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1027.015](https://attack.mitre.org/techniques/T1027/015/) | Compression | stealth | medium | Création du fichier C:\travail\collecte.zip |
-| [T1560.001](https://attack.mitre.org/techniques/T1560/001/) | Archive via Utility | collection | medium | Création du fichier C:\travail\collecte.zip |
+| [T1027.015](https://attack.mitre.org/techniques/T1027/015/) | Compression | stealth | medium | La création du fichier "C:\travail\collecte.zip" démontre l'utilisation de la compression pour regrouper des fichiers. |
 
 ## Contre-mesures D3FEND
 
@@ -61,12 +60,16 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Mettre en place une surveillance des chemins de fichiers spécifiques (ex: C:\travail\collecte) pour détecter la création ou la modification de fichiers, ce qui est une activité observée (IOCs : C:\travail\collecte, C:\travail\collecte\document1.txt, etc.).
-- Implémenter des règles de détection basées sur les hachages (SHA256 et MD5) fournis pour bloquer l'exécution de l'échantillon ou de tout fichier correspondant (IOCs : sha256: 14a0a901790ea75816c93424419e51c61fad1628514a82f916d590baa33d0abd, md5: 6024d633dd165c894da09e563f5f7da5).
-- Surveiller les tentatives de création d'archives compressées (ex:.zip) dans les répertoires de travail, car cela est un comportement observé (IOC : C:\travail\collecte.zip).
+- Surveiller l'activité de création de fichiers et de répertoires dans les chemins utilisateur courants (ex: C:\travail\). Une surveillance des événements de création de fichiers (File Creation Events) est recommandée pour détecter le staging de données.
+- Mettre en place des règles de détection pour les processus qui créent des archives compressées (ex:.zip) contenant un grand nombre de fichiers provenant de sources multiples, car cela indique souvent une étape de préparation à l'exfiltration de données.
+- Effectuer une chasse aux menaces (Threat Hunting) en utilisant les hachages et les chemins d'accès identifiés (sha256: 14a0a901790ea75816c93424419e51c61fad1628514a82f916d590baa33d0abd, md5: 6024d633dd165c894da09e563f5f7da5) pour vérifier si ces artefacts existent encore sur le système et s'ils sont associés à des processus actifs ou des services.
+- Durcir les politiques de sécurité pour limiter les droits d'écriture et de modification des répertoires de travail des utilisateurs, en particulier ceux qui sont utilisés pour la collecte de données.
 
 ## Incertitudes
 
-- L'intention finale de l'échantillon (exfiltration) est déduite de l'activité de collecte et d'archivage, mais l'action d'exfiltration elle-même n'est pas observée.
-- Le mécanisme exact de la compression (utilisation d'une cmdlet PowerShell native ou d'un utilitaire externe) n'est pas précisé par les données fournies.
-- Le contenu des fichiers collectés (document1.txt, etc.) est inconnu et pourrait être des données sensibles.
+- L'intention finale de l'échantillon (exfiltration, chiffrement, etc.) n'est pas déterminée par les données fournies.
+- Le contenu réel des fichiers "document1.txt", "document2.txt" et "document3.txt" n'est pas analysé.
+
+## Affirmations rejetées par le vérificateur
+
+- Technique sans preuve vérifiable, rejetée : T1560.001 (aucune valeur reconnaissable)

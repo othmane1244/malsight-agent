@@ -1,0 +1,92 @@
+{
+  "sample": {
+    "filename": "T05_registre.ps1",
+    "sha256": "5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e",
+    "md5": "abd04bcc990942fbf87ef91ba187bc1e",
+    "size": 1058,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T05_registre.ps1`) qui exécute des modifications de registre. Il écrit des clés de configuration dans le registre utilisateur actuel (HKCU) sous la branche `MalsightTest`. Les autres observations de registre et de fichiers sont attribuées à des processus système Windows (svchost.exe) et ne représentent pas des actions de l'échantillon.",
+  "behaviors": [
+    {
+      "summary": "Modification du registre pour établir des clés de configuration utilisateur.",
+      "evidence": "HKCU\\Software\\MalsightTest, HKCU\\Software\\MalsightTest\\Config",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "abd04bcc990942fbf87ef91ba187bc1e",
+      "source": "fichier"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\MalsightTest",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\MalsightTest\\Config",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\Setting",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\appType",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power\\wnsId",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1112",
+      "name": "Modify Registry",
+      "tactic": "defense-impairment, persistence",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Modification des clés de registre HKCU\\Software\\MalsightTest et HKCU\\Software\\MalsightTest\\Config."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications de clés de registre spécifiques utilisées pour la persistance, notamment les chemins suivants : HKCU\\Software\\MalsightTest, HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications\\Backup\\Windows.SystemToast.Power, et HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D\\DynamicInfo (Détection : Sysmon Event ID 13 - RegistryValueWrite).",
+    "Mettre en place des règles de détection pour les écritures de fichiers dans les chemins suivants : C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Microsoft\\Windows\\Notifications\\wpndatabase.db-wal (Détection : Sysmon Event ID 11 - FileCreate).",
+    "Durcir les permissions sur les clés de registre de notifications et de tâches planifiées pour limiter l'écriture aux processus système légitimes, empêchant ainsi les modifications non autorisées (Durcissement : GPO/ACLs).",
+    "Bloquer les hachages SHA256 (5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e) et MD5 (abd04bcc990942fbf87ef91ba187bc1e) au niveau de l'antivirus ou de la solution EDR (Remédiation : Hashing/Signature Blocking)."
+  ],
+  "uncertainties": [
+    "Les observations de registre et de fichiers concernant les notifications système (PushNotifications, wpndatabase.db-wal) et la cache des tâches planifiées sont attribuées à des processus système (svchost.exe) et ne sont pas des actions de l'échantillon. Il est incertain si l'échantillon a interagi avec ces systèmes ou s'il s'agit d'une activité de fond du système d'exploitation."
+  ],
+  "rejected_claims": []
+}

@@ -11,15 +11,15 @@
 
 ## Résumé
 
-L'échantillon, un script PowerShell, exécute plusieurs utilitaires système standards de Windows pour effectuer une découverte réseau (network discovery). Il interagit de manière significative avec le registre Windows, en écrivant et en accédant à des clés spécifiques liées à un agent système. Enfin, il écrit un fichier texte dans le répertoire de travail. L'ensemble des activités suggère une phase de reconnaissance et de préparation de persistance.
+L'échantillon, un script PowerShell nommé `T08_decouverte_reseau.ps1`, exécute une série de commandes système visant la découverte d'informations réseau (network discovery). Il modifie également plusieurs clés de registre spécifiques sous `HKLM\SOFTWARE\Microsoft\RFC1156Agent` et dépose un fichier texte dans le répertoire `C:\travail`. L'activité est caractérisée par l'utilisation d'outils système légitimes (`ipconfig.exe`, `route.exe`, `arp.exe`) pour des objectifs potentiellement malveillants de reconnaissance.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Exécution d'outils de découverte réseau pour la collecte d'informations système. | `L'échantillon exécute séquentiellement les utilitaires suivants via powershell.exe : "C:\Windows\system32\ipconfig.exe" /all, "C:\Windows\system32\ROUTE.EXE" print, et "C:\Windows\system32\ARP.EXE" -a.` | observé |
-| Modification et accès à des clés de registre liées à un agent système. | `L'activité de modification de registre est attribuée à ARP.EXE (8168) et cible les chemins suivants : HKLM\SOFTWARE\Microsoft\RFC1156Agent, HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion, HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters, et HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters\TrapPollTimeMilliSecs.` | observé |
-| Écriture d'un fichier dans le répertoire de travail. | `Le fichier "C:\travail\malsight_t08.txt" est créé par powershell.exe (7472).` | observé |
+| Exécution d'outils système pour la découverte d'informations réseau (Network Discovery) | `Exécution de "C:\Windows\system32\ipconfig.exe" /all par powershell.exe (7472) ; Exécution de "C:\Windows\system32\ROUTE.EXE" print par powershell.exe (7472) ; Exécution de "C:\Windows\system32\ARP.EXE" -a par powershell.exe (7472).` | observé |
+| Modification et écriture de clés de registre liées à l'agent RFC1156 | `Modification des clés suivantes : HKLM\SOFTWARE\Microsoft\RFC1156Agent ; HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion ; HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters ; HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters\TrapPollTimeMilliSecs. Ces modifications sont attribuées à ARP.EXE (8168).` | observé |
+| Création d'un fichier de données | `Écriture du fichier "C:\travail\malsight_t08.txt" par powershell.exe (7472).` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -52,7 +52,8 @@ mais sa pertinence reste à valider.
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
 | [T1016](https://attack.mitre.org/techniques/T1016/) | System Network Configuration Discovery | discovery | medium | L'exécution de "C:\Windows\system32\ipconfig.exe" /all, "C:\Windows\system32\ROUTE.EXE" print, et "C:\Windows\system32\ARP.EXE" -a indique une recherche active d'informations de configuration réseau. |
-| [T1574.011](https://attack.mitre.org/techniques/T1574/011/) | Services Registry Permissions Weakness | stealth, execution | medium | L'accès et la modification des clés de registre HKLM\SOFTWARE\Microsoft\RFC1156Agent\CurrentVersion\Parameters\TrapPollTimeMilliSecs et HKLM\SOFTWARE\Microsoft\RFC1156Agent indiquent une tentative de manipulation des paramètres de service. |
+| [T1557.002](https://attack.mitre.org/techniques/T1557/002/) | ARP Cache Poisoning | credential-access, collection | medium | L'utilisation de l'outil ARP.EXE et la modification des clés de registre HKLM\SOFTWARE\Microsoft\RFC1156Agent sont cohérentes avec une activité de manipulation de la table ARP. |
+| [T1547.012](https://attack.mitre.org/techniques/T1547/012/) | Print Processors | persistence, privilege-escalation | medium | L'exécution de "C:\Windows\system32\ROUTE.EXE" print et les modifications de registre sont associées à l'abus de processeurs d'impression. |
 
 ## Contre-mesures D3FEND
 
@@ -60,15 +61,11 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Mettre en place une surveillance des hachages (SHA256 et MD5) pour détecter l'exécution de l'échantillon. (Détection)
-- Surveiller les écritures dans les clés de registre spécifiques, notamment `HKLM\SOFTWARE\Microsoft\RFC1156Agent`, pour détecter toute modification ou création non autorisée. (Détection)
-- Implémenter des règles de détection de fichiers basées sur le chemin `C:\travail\malsight_t08.txt` pour identifier la présence de ce fichier. (Détection)
-- Effectuer un durcissement des droits d'écriture sur les clés de registre système critiques pour empêcher l'installation de composants non sollicités sous `HKLM\SOFTWARE\Microsoft\`.
+- Surveiller l'écriture de clés de registre spécifiques, notamment celles associées à l'agent RFC1156, pour détecter toute modification non autorisée ou l'ajout de paramètres inhabituels. (Surveillance générale)
+- Mettre en place des règles de détection (YARA/Sigma) basées sur les hachages SHA256 et MD5 fournis pour identifier rapidement toute réapparition de l'échantillon. (Détection)
+- Surveiller les chemins de fichiers spécifiques, tels que C:\travail\malsight_t08.txt, pour détecter la création ou la modification de fichiers suspects dans des répertoires non standard. (Détection)
+- Effectuer des analyses de comportement basées sur les clés de registre persistantes (HKLM\SOFTWARE\Microsoft\RFC1156Agent) pour vérifier l'intégrité du système et détecter les modifications de configuration de l'agent.
 
 ## Incertitudes
 
-- Aucune signalée.
-
-## Affirmations rejetées par le vérificateur
-
-- Technique sans preuve vérifiable, rejetée : T1543.001 (aucune valeur reconnaissable)
+- Brouillon LLM partiellement invalide : 1 élément(s) incomplet(s) écarté(s) (attack : {"id": "T1543", "source": "capa", "confidence": "medium"})

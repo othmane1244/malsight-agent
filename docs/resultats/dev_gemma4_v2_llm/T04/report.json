@@ -6,16 +6,16 @@
     "size": 998,
     "file_type": "unknown"
   },
-  "executive_summary": "L'échantillon, nommé T04_script_logon.ps1, est un script PowerShell qui exécute des modifications de registre visant à établir la persistance du système. Il modifie une variable d'environnement utilisateur pour pointer vers un script de connexion et modifie également une clé de cache de tâches système. Ces actions suggèrent une tentative d'exécution automatique de code au démarrage ou à la connexion de l'utilisateur.",
+  "executive_summary": "L'échantillon, un script PowerShell nommé `T04_script_logon.ps1`, a été observé en train d'établir des mécanismes de persistance en modifiant deux emplacements de registre critiques. Premièrement, il écrit une valeur dans la variable d'environnement de connexion utilisateur (`HKCU\\Environment\\UserInitMprLogonScript`), ce qui est une technique classique pour exécuter des scripts au démarrage de session. Deuxièmement, il modifie le cache des tâches planifiées du système (`HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo`), suggérant une tentative de persistance via un mécanisme de planification système.",
   "behaviors": [
     {
-      "summary": "Établissement de la persistance via une variable d'environnement de script de connexion utilisateur.",
-      "evidence": "Le script modifie la clé de registre `HKCU\\Environment\\UserInitMprLogonScript`.",
+      "summary": "Établissement de persistance via la variable d'environnement de script de connexion utilisateur.",
+      "evidence": "écriture de la clé de registre `HKCU\\Environment\\UserInitMprLogonScript` par `powershell.exe (8064)`.",
       "kind": "observed"
     },
     {
-      "summary": "Modification d'une clé de cache de tâches système.",
-      "evidence": "Le registre est écrit à l'emplacement `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo`.",
+      "summary": "Modification du cache des tâches planifiées du système.",
+      "evidence": "écriture de la clé de registre `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo` par `svchost.exe (1448)`.",
       "kind": "observed"
     }
   ],
@@ -50,15 +50,7 @@
       "tactic": "persistence, privilege-escalation",
       "source": "llm",
       "confidence": "medium",
-      "evidence": "Modification de la variable d'environnement utilisateur `HKCU\\Environment\\UserInitMprLogonScript`."
-    },
-    {
-      "id": "T1037.003",
-      "name": "Network Logon Script",
-      "tactic": "persistence, privilege-escalation",
-      "source": "llm",
-      "confidence": "medium",
-      "evidence": "Modification de la variable d'environnement utilisateur `HKCU\\Environment\\UserInitMprLogonScript`."
+      "evidence": "Modification de la clé de registre `HKCU\\Environment\\UserInitMprLogonScript`."
     },
     {
       "id": "T1037",
@@ -66,18 +58,27 @@
       "tactic": "persistence, privilege-escalation",
       "source": "llm",
       "confidence": "medium",
-      "evidence": "Modification de la variable d'environnement utilisateur `HKCU\\Environment\\UserInitMprLogonScript`."
+      "evidence": "Modification de la clé de registre `HKCU\\Environment\\UserInitMprLogonScript`."
+    },
+    {
+      "id": "T1485",
+      "name": "Data Destruction",
+      "tactic": "impact",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Modification de la clé de registre `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo`."
     }
   ],
   "countermeasures": [],
   "recommendations": [
-    "Surveiller les modifications des variables d'environnement de connexion utilisateur (UserInitMprLogonScript) pour détecter les tentatives de persistance au démarrage.",
-    "Surveiller les accès et modifications des clés de registre liées au planificateur de tâches (TaskCache) pour détecter l'installation de tâches cachées ou malveillantes.",
-    "Mettre en place des politiques de contrôle de l'intégrité du code (Code Integrity) pour limiter l'exécution de binaires non signés ou non autorisés.",
-    "Utiliser des règles de détection basées sur les hachages (SHA256: 75f147e378deae3f4ad4f4bf64b5367f4e8bc203a47b2dfcb114510d54c9a37b) pour bloquer l'exécution de l'échantillon."
+    "Surveiller les modifications des clés de registre de démarrage et de session utilisateur, notamment `HKCU\\Environment\\UserInitMprLogonScript`, pour détecter toute modification non autorisée (Détection Sysmon Event ID 12/13).",
+    "Surveiller les modifications des clés de registre liées aux tâches planifiées (`HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\*`) pour détecter l'ajout ou la modification de tâches suspectes.",
+    "Mettre en place des règles de détection basées sur les hachages SHA256 et MD5 fournis pour bloquer l'exécution de ces fichiers spécifiques (Détection EDR/Antivirus).",
+    "Effectuer des analyses comportementales approfondies des processus qui accèdent ou modifient les chemins de registre listés, même si l'activité est considérée comme de fond de Windows."
   ],
   "uncertainties": [
-    "L'observation de la modification de la clé de cache de tâches système (`HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo`) est attribuée à `service_window` (svchost.exe), ce qui signifie que l'activité pourrait être une fonction normale du système ou une action déclenchée par un autre processus, et non directement par l'exécution du script PowerShell."
+    "L'intention exacte de la modification de la clé `HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tasks\\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\\DynamicInfo` n'est pas claire ; bien que l'attribution soit `service_window`, le contexte d'utilisation de cette modification par l'échantillon reste une déduction.",
+    "Le script PowerShell n'a pas été observé en train d'exécuter de code ou de communiquer avec des ressources externes, son rôle est limité à la modification de clés de registre."
   ],
   "rejected_claims": []
 }

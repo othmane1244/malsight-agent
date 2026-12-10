@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon est associé à des activités de modification du système de planification des tâches de Windows (Task Scheduler). Les observations montrent la création et la modification de multiples clés de registre dans le cache des tâches, ainsi que la création d'un fichier dans le répertoire des tâches système. Ces actions sont attribuées à un processus système (`svchost.exe`) et indiquent une tentative de persistance ou de configuration de tâches planifiées.
+L'échantillon, identifié comme un script PowerShell (`T02_tache_planifiee.ps1`), est associé à des activités de modification du système via le registre et le système de fichiers. L'analyse dynamique montre que des processus système (`svchost.exe`) ont été impliqués dans la création et la modification de structures de tâches planifiées (Task Scheduler) et le dépôt d'un fichier dans le répertoire des tâches système. L'activité principale observée est la persistance et l'exécution potentielle de code via le planificateur de tâches.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Modification des clés de registre du planificateur de tâches (Task Scheduler) | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\MalsightTest, HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Actions, HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\DynamicInfo` | observé |
-| Création d'un fichier dans le répertoire des tâches système | `C:\Windows\System32\Tasks\MalsightTest` | observé |
+| Création et modification de tâches planifiées (Persistence) | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\MalsightTest` | observé |
+| Dépôt d'un fichier dans le répertoire des tâches système | `C:\Windows\System32\Tasks\MalsightTest` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -61,7 +61,7 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1112](https://attack.mitre.org/techniques/T1112/) | Modify Registry | defense-impairment, persistence | medium | HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\MalsightTest, HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Actions |
+| [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | Windows Management Instrumentation Event Subscription | privilege-escalation, persistence | medium | Modification des clés de registre liées au planificateur de tâches (ex: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Actions) |
 
 ## Contre-mesures D3FEND
 
@@ -85,11 +85,13 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Surveiller les modifications des clés de registre associées au planificateur de tâches (Task Scheduler), en particulier les chemins suivants : HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\MalsightTest et les clés contenant des GUID de tâches. (D3-SJA)
-- Mettre en place une surveillance des processus pour détecter les appels d'API ou les séquences de processus inhabituelles lors de la création ou de la modification de tâches planifiées. (D3-PSA)
-- Appliquer des politiques de contrôle d'application (Application Whitelisting) pour restreindre les exécutables autorisés à s'exécuter via les tâches planifiées, limitant ainsi les chemins comme C:\Windows\System32\Tasks\MalsightTest. (D3-EAL)
-- Utiliser l'analyse des appels système (System Call Analysis) pour détecter les tentatives d'écriture de données dans les zones de registre critiques du planificateur de tâches par des processus non système. (D3-SCA)
+- Surveiller les modifications des clés de registre associées au planificateur de tâches (Task Scheduler) pour détecter la création ou la modification de tâches persistantes. (D3-SJA)
+- Mettre en place une analyse de la lignée des processus (Process Lineage Analysis) pour déterminer quel processus est responsable de la création des tâches planifiées, en particulier si ce processus n'est pas un outil système connu. (D3-PLA)
+- Implémenter une surveillance des appels système (System Call Analysis) ciblant les opérations d'écriture de registre sur les chemins suivants : HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\*. (D3-SCA)
+- Durcir le système en limitant les droits d'écriture sur les clés de registre du planificateur de tâches (HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\*), en n'autorisant que les comptes système nécessaires. (D3-SCF)
+- Utiliser l'Allowlisting exécutable (Executable Allowlisting) pour restreindre l'exécution des tâches planifiées aux chemins et exécutables strictement nécessaires au fonctionnement normal du système, empêchant ainsi l'exécution de charges utiles non autorisées. (D3-EAL)
 
 ## Incertitudes
 
-- Aucune signalée.
+- L'attribution de toutes les observations dynamiques est 'service_window' (svchost.exe (1448)). Il est incertain si l'échantillon a déclenché ces actions ou si elles sont le résultat d'une activité système de fond non directement liée à l'exécution du script.
+- Nom ATT&CK corrigé pour T1546.003 : « Event Triggered Execution » -> « Windows Management Instrumentation Event Subscription » (base officielle)

@@ -1,0 +1,165 @@
+{
+  "sample": {
+    "filename": "T10_telechargement.ps1",
+    "sha256": "f8a938c6909044c78ef5a18ef7436bb9eedc48c2370c256d0823a8b5c21d7681",
+    "md5": "ddeb822a26e2e57bca8f7dbbff7e8468",
+    "size": 1322,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T10_telechargement.ps1`) qui exécute deux types d'actions principales : la modification de clés de registre système et une tentative de communication réseau. L'activité de registre consiste à écrire de multiples valeurs de configuration sous les chemins `HKLM\\Software\\Microsoft\\Tracing\\powershell_RASAPI32` et `HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS`. Ces modifications concernent les paramètres de traçage de PowerShell (FileTracing, ConsoleTracing, etc.). De plus, l'échantillon tente d'établir une communication avec le domaine `update.malsight.lab`.",
+  "behaviors": [
+    {
+      "summary": "Modification des paramètres de traçage de PowerShell via le registre.",
+      "evidence": "L'échantillon écrit de multiples valeurs de configuration sous les clés suivantes : \n- `HKLM\\Software\\Microsoft\\Tracing\\powershell_RASAPI32` (ex: `EnableFileTracing`, `FileTracingMask`, `MaxFileSize`) \n- `HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS` (ex: `EnableFileTracing`, `FileTracingMask`, `MaxFileSize`)",
+      "kind": "observed"
+    },
+    {
+      "summary": "Tentative de communication réseau avec un domaine externe.",
+      "evidence": "Le processus `powershell.exe (1144)` a interagi avec le domaine `update.malsight.lab`.",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "f8a938c6909044c78ef5a18ef7436bb9eedc48c2370c256d0823a8b5c21d7681",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "ddeb822a26e2e57bca8f7dbbff7e8468",
+      "source": "fichier"
+    },
+    {
+      "type": "url",
+      "value": "http://update.malsight.lab/outil.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "domain",
+      "value": "update.malsight.lab",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\outil.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\ConsoleTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableAutoFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableConsoleTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\FileDirectory",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\FileTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\MaxFileSize",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\ConsoleTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableAutoFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableConsoleTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\EnableFileTracing",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\FileDirectory",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\FileTracingMask",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASMANCS\\MaxFileSize",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\Software\\Microsoft\\Tracing\\powershell_RASAPI32",
+      "source": "extraction"
+    },
+    {
+      "type": "registry_key",
+      "value": "HKLM\\Software\\Microsoft\\Tracing\\powershell_RASMANCS",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [],
+  "suggestions": [
+    {
+      "id": "T1112",
+      "name": "Modify Registry",
+      "tactic": "defense-impairment, persistence",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Modification de clés de registre multiples (ex: `HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\EnableFileTracing`)."
+    },
+    {
+      "id": "T1071.001",
+      "name": "Web Protocols",
+      "tactic": "command-and-control",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Tentative de résolution/communication avec le domaine `update.malsight.lab`."
+    }
+  ],
+  "countermeasures": [],
+  "recommendations": [
+    "Surveiller les modifications des clés de registre associées au traçage de PowerShell (ex: `HKLM\\SOFTWARE\\Microsoft\\Tracing\\powershell_RASAPI32\\*`) pour détecter toute tentative de désactivation ou de modification des paramètres de journalisation.",
+    "Mettre en place une surveillance réseau pour détecter toute tentative de communication avec le domaine `update.malsight.lab`.",
+    "Appliquer le principe du moindre privilège pour les processus et les utilisateurs afin de limiter l'écriture dans les clés de registre système critiques.",
+    "Surveiller les tentatives de modification des clés de registre de traçage pour s'assurer que les mécanismes de journalisation de PowerShell restent actifs et non altérés."
+  ],
+  "uncertainties": [
+    "Le but exact des modifications de registre est incertain. Bien que l'écriture de ces clés soit observée, l'intention (désactiver, modifier ou simplement vérifier les paramètres de traçage) n'est pas explicitement déterminée par les données.",
+    "L'activité réseau est une tentative de communication (DNS/connexion) et non une communication établie avec succès, car aucune preuve de réponse ou de données échangées n'est fournie."
+  ],
+  "rejected_claims": [
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-NET",
+    "ID D3FEND absent du cache retiré d'une recommandation : D3-PRIV"
+  ]
+}

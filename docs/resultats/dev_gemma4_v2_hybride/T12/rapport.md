@@ -11,16 +11,16 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell qui exécute une série d'actions typiques de reconnaissance et de persistance. Il commence par collecter des informations système, écrit un fichier local, établit un mécanisme de persistance via le registre, et tente ensuite de communiquer avec un domaine externe. L'ensemble des comportements suggère une phase de préparation ou de post-exploitation.
+L'échantillon est un script PowerShell qui exécute plusieurs actions typiques d'une phase de reconnaissance et de persistance. Il collecte des informations système, établit une persistance au niveau du registre, écrit un fichier local, et tente de communiquer avec un domaine externe. L'ensemble des activités suggère une préparation pour une exfiltration de données ou un contrôle à distance.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Collecte d'informations système (Reconnaissance) | `Exécution de l'outil "C:\Windows\system32\systeminfo.exe" par powershell.exe (7444).` | observé |
-| Création d'un mécanisme de persistance au démarrage | `Écriture de la clé de registre "HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest12" par powershell.exe (7444).` | observé |
-| Écriture d'un fichier local | `Création du fichier "C:\travail\malsight_t12_info.txt" par powershell.exe (7444).` | observé |
-| Tentative de communication C2 | `Observation du domaine "c2.malsight.lab" par powershell.exe (7444).` | observé |
+| Collecte d'informations système (Discovery) | `C:\Windows\system32\systeminfo.exe` | observé |
+| Établissement d'une persistance au démarrage | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest12` | observé |
+| Création d'un fichier local | `C:\travail\malsight_t12_info.txt` | observé |
+| Tentative de communication réseau avec un domaine C2 | `c2.malsight.lab` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -52,7 +52,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1071.004](https://attack.mitre.org/techniques/T1071/004/) | DNS | command-and-control | medium | Observation du domaine "c2.malsight.lab" par powershell.exe (7444). (Tentative de communication DNS) |
+| [T1071.001](https://attack.mitre.org/techniques/T1071/001/) | Web Protocols | command-and-control | low | c2.malsight.lab |
+| [T1566.001](https://attack.mitre.org/techniques/T1566/001/) | Spearphishing Attachment | initial-access | low | C:\travail\malsight_t12_info.txt |
 
 ## Contre-mesures D3FEND
 
@@ -83,16 +84,17 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Pour détecter la découverte d'informations système (T1082), il est crucial de surveiller les appels de processus et les arguments de ligne de commande. Mettre en place l'analyse des processus (D3-PSA) et l'analyse des appels système (D3-SCA) permet de détecter l'exécution de commandes comme 'systeminfo.exe' via PowerShell (D3-PSA).
-- Pour prévenir la persistance via les clés de registre (T1547.001), il est recommandé de renforcer le suivi de l'intégrité des fichiers et des clés de registre (D3-FIM). Surveiller spécifiquement les modifications dans les chemins de démarrage (Run Keys) est essentiel pour détecter l'ajout de clés comme 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest12' (D3-FIM).
-- Concernant les IOCs, la détection des hachages (SHA256, MD5) et des chemins de fichiers spécifiques (C:\travail\malsight_t12_info.txt) doit être intégrée dans les systèmes de détection de fichiers (D3-FIM).
-- Pour le domaine de commande et de contrôle (c2.malsight.lab), bien que l'activité réseau ne soit pas prouvée, il est recommandé de mettre en place une surveillance DNS et réseau stricte pour bloquer toute tentative de résolution ou de connexion vers ce domaine (D3-DE).
-- Durcissement : Limiter les permissions locales sur les dossiers de démarrage et les chemins de registre critiques pour empêcher l'écriture de clés de persistance par des utilisateurs non autorisés (D3-LFP).
+- Mettre en place une détection basée sur l'analyse des arguments de ligne de commande pour détecter l'exécution d'outils système comme 'systeminfo.exe' via des interpréteurs comme powershell.exe (D3-PSA).
+- Surveiller les modifications des clés de registre de démarrage (Run Keys) pour détecter les tentatives de persistance, en particulier dans HKCU\Software\Microsoft\Windows\CurrentVersion\Run (D3-FIM).
+- Implémenter des politiques de contrôle des applications (Application Whitelisting) pour restreindre l'exécution des binaires non autorisés ou non signés (D3-EAL).
+- Surveiller les tentatives de création ou de modification de fichiers dans des répertoires sensibles comme C:\travail\ (D3-LFP).
 
 ## Incertitudes
 
-- L'activité réseau observée pour le domaine "c2.malsight.lab" est considérée comme une tentative, car aucune preuve de résolution DNS réussie ou de connexion établie n'a été fournie.
+- Le contenu exact du fichier créé, 'C:\travail\malsight_t12_info.txt', n'est pas connu.
+- L'objectif de la résolution DNS ou de la connexion au domaine 'c2.malsight.lab' n'est pas déterminé (tentative de C2 ou simple reconnaissance).
+- Nom ATT&CK corrigé pour T1071.001 : « C2 » -> « Web Protocols » (base officielle)
 
 ## Affirmations rejetées par le vérificateur
 
-- Preuve sans rapport avec la technique, rejetée : T1583.002 (technique d'avant la compromission, non observable dans le labo)
+- Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1059.001

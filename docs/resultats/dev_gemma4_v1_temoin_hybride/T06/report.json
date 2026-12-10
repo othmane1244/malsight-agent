@@ -1,0 +1,172 @@
+{
+  "sample": {
+    "filename": "T06_powershell_encode.ps1",
+    "sha256": "218f8c080741fa2a5999144e4e0e8006ad9cc8f5c069babcc5275c3efcf04219",
+    "md5": "93e6808250a5e84400feff270ba03042",
+    "size": 1199,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon est un script PowerShell (`T06_powershell_encode.ps1`) qui exécute une commande PowerShell encodée. Après cette exécution, il crée un fichier texte local dans le répertoire `C:\\travail\\`. L'activité principale observée est l'utilisation de PowerShell avec des techniques d'encodage pour l'exécution de commandes, suivie d'une écriture de fichier.",
+  "behaviors": [
+    {
+      "summary": "Exécution d'une commande PowerShell encodée",
+      "evidence": "powershell.exe (7560) exécutant : \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA",
+      "kind": "observed"
+    },
+    {
+      "summary": "Création d'un fichier local",
+      "evidence": "powershell.exe (8252) créant le fichier : C:\\travail\\malsight_t06.txt",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "218f8c080741fa2a5999144e4e0e8006ad9cc8f5c069babcc5275c3efcf04219",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "93e6808250a5e84400feff270ba03042",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\malsight_t06.txt",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [
+    {
+      "id": "T1059.001",
+      "name": "PowerShell",
+      "tactic": "execution",
+      "source": "rule",
+      "confidence": "high",
+      "evidence": "règle R-T1059.001-encodee : \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA (powershell.exe (7560))"
+    }
+  ],
+  "suggestions": [],
+  "countermeasures": [
+    {
+      "id": "D3-FE",
+      "name": "File Encryption",
+      "technique": "T1059.001",
+      "tactic": "Harden",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileEncryption/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-DA",
+      "name": "Dynamic Analysis",
+      "technique": "T1059.001",
+      "tactic": "Detect",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:DynamicAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EFA",
+      "name": "Emulated File Analysis",
+      "technique": "T1059.001",
+      "tactic": "Detect",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:EmulatedFileAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FA",
+      "name": "File Analysis",
+      "technique": "T1059.001",
+      "tactic": "Detect",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FIM",
+      "name": "File Integrity Monitoring",
+      "technique": "T1059.001",
+      "tactic": "Detect",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CF",
+      "name": "Content Filtering",
+      "technique": "T1059.001",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentFiltering/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CM",
+      "name": "Content Modification",
+      "technique": "T1059.001",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentModification/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CQ",
+      "name": "Content Quarantine",
+      "technique": "T1059.001",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentQuarantine/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EAL",
+      "name": "Executable Allowlisting",
+      "technique": "T1059.001",
+      "tactic": "Isolate",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ExecutableAllowlisting/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-EDL",
+      "name": "Executable Denylisting",
+      "technique": "T1059.001",
+      "tactic": "Isolate",
+      "artifact": "Executable File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ExecutableDenylisting/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-LFP",
+      "name": "Local File Permissions",
+      "technique": "T1059.001",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:LocalFilePermissions/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-RFAM",
+      "name": "Remote File Access Mediation",
+      "technique": "T1059.001",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:RemoteFileAccessMediation/",
+      "source": "d3fend"
+    }
+  ],
+  "recommendations": [
+    "**Détection des commandes PowerShell encodées (T1059.001)** : Mettre en place des règles de détection (Sysmon, Sigma) pour surveiller l'exécution de `powershell.exe` lorsqu'il utilise l'argument `-EncodedCommand`. La preuve observée est l'exécution avec l'argument `-EncodedCommand` : `règle R-T1059.001-encodee : \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA`. (D3-DA) (D3-EFA)",
+    "**Contrôle de l'exécution des binaires (T1059.001)** : Implémenter des politiques de contrôle des applications (AppLocker ou WDAC) pour restreindre l'exécution de `powershell.exe` aux seuls chemins et contextes nécessaires, limitant ainsi l'utilisation de l'encodage pour l'évasion. (D3-EAL)",
+    "**Surveillance des modifications de fichiers critiques (Général)** : Activer le File Integrity Monitoring (FIM) sur les répertoires système critiques (ex: `C:\\Windows\\System32`) pour détecter toute modification non autorisée de fichiers exécutables ou de scripts. (D3-FIM)",
+    "**Durcissement des permissions locales (Général)** : Réviser et durcir les permissions de fichiers et de répertoires système pour limiter l'écriture et la modification des fichiers par les utilisateurs non-administrateurs. (D3-LFP)",
+    "**Remédiation des IOCs** : Supprimer les fichiers identifiés par les IOCs : le fichier `C:\\travail\\malsight_t06.txt` et les artefacts associés aux hashes SHA256 `218f8c080741fa2a5999144e4e0e8006ad9cc8f5c069babcc5275c3efcf04219` et MD5 `93e6808250a5e84400feff270ba03042` du système."
+  ],
+  "uncertainties": [],
+  "rejected_claims": [
+    "Technique sans preuve vérifiable, rejetée : T1027 (aucune valeur reconnaissable)"
+  ]
+}

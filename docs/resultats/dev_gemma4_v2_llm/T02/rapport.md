@@ -11,14 +11,17 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T02_tache_planifiee.ps1`) qui exécute des opérations d'écriture intensives sur le registre Windows, spécifiquement dans les chemins de cache de la Planificateur de tâches (Task Scheduler). Il crée et modifie des entrées de tâches planifiées, y compris la création d'un fichier de tâche dans le répertoire système. L'activité observée est entièrement centrée sur la persistance système via le mécanisme de planification de tâches.
+L'échantillon est un script PowerShell (`T02_tache_planifiee.ps1`). L'analyse dynamique révèle que l'exécution de ce script entraîne des modifications significatives du système, spécifiquement la création et la modification de tâches planifiées et le dépôt d'un fichier dans le répertoire des tâches système. Toutes les observations de ces comportements sont attribuées à un processus système (`svchost.exe (1448)`) et sont donc considérées comme des actions déclenchées par le système plutôt que directement par l'échantillon lui-même.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Création et modification d'une tâche planifiée système. | `Le processus svchost.exe (1448) écrit de multiples clés de registre sous HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\, incluant les chemins suivants : HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\MalsightTest, HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Actions, et HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Triggers.` | observé |
-| Écriture d'un fichier de tâche dans le répertoire système. | `Le fichier C:\Windows\System32\Tasks\MalsightTest est écrit/modifié, comme indiqué par les sources procmon et sysmon.` | observé |
+| Création et modification de tâches planifiées (Persistence) | `Les observations montrent l'écriture de multiples clés de registre sous la branche de cache des tâches planifiées, incluant : 
+- `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\MalsightTest`
+- `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Actions`
+- `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Triggers`` | observé |
+| Dépôt d'un fichier dans le répertoire des tâches système | `Le système écrit un fichier à l'emplacement : `C:\Windows\System32\Tasks\MalsightTest`` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -60,7 +63,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Scheduled Task | execution, persistence, privilege-escalation | medium | Les multiples écritures de clés de registre dans HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\, telles que HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Actions et HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\MalsightTest, démontrent la manipulation du Planificateur de tâches pour établir une persistance. |
+| [T1053](https://attack.mitre.org/techniques/T1053/) | Scheduled Task/Job | execution, persistence, privilege-escalation | medium | Modification des clés de registre de la tâche planifiée : `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F}\Actions` |
+| [T1105](https://attack.mitre.org/techniques/T1105/) | Ingress Tool Transfer | command-and-control | medium | Écriture du fichier : `C:\Windows\System32\Tasks\MalsightTest` |
 
 ## Contre-mesures D3FEND
 
@@ -68,11 +72,16 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Surveiller les modifications des clés de registre associées au planificateur de tâches (Task Scheduler), en particulier les chemins sous HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\.*, pour détecter toute création ou modification non autorisée de tâches.
-- Durcir les droits d'écriture sur les clés de registre du planificateur de tâches pour limiter les utilisateurs ou processus capables de créer ou modifier des tâches planifiées (T1053).
-- Mettre en place des règles de détection (ex. Sysmon) pour alerter sur l'exécution de commandes système telles que 'schtasks.exe' ou l'utilisation d'interfaces COM pour la gestion des tâches planifiées, surtout si elles proviennent de processus inattendus.
-- Effectuer une revue régulière des tâches planifiées système et des clés de registre associées pour identifier et supprimer les entrées suspectes ou obsolètes.
+- Surveiller les modifications des clés de registre associées au planificateur de tâches (Task Scheduler) pour détecter la création ou la modification de tâches non standard.
+- Durcir les permissions sur les clés de registre du planificateur de tâches (HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache) pour limiter l'écriture aux utilisateurs et processus autorisés uniquement.
+- Mettre en place des règles de détection (YARA/Sigma) ciblant les chemins de registre spécifiques utilisés pour la persistance de tâches planifiées, tels que HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{7497102D-8538-4CE3-BADF-E83613BEE80F} et les clés de son arborescence.
 
 ## Incertitudes
 
-- Aucune signalée.
+- L'attribution des actions est attribuée à `service_window` via `svchost.exe (1448)`, et non directement à l'échantillon. Il est incertain si l'échantillon est le déclencheur initial ou s'il interagit avec un service système existant pour effectuer ces modifications.
+
+## Affirmations rejetées par le vérificateur
+
+- ID D3FEND absent du cache retiré d'une recommandation : D3-REG
+- ID D3FEND absent du cache retiré d'une recommandation : D3-HARD
+- ID D3FEND absent du cache retiré d'une recommandation : D3-DET

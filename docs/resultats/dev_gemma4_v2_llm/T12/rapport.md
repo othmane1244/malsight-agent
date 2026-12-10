@@ -11,16 +11,16 @@
 
 ## Résumé
 
-L'échantillon, un script PowerShell (`T12_scenario_combine.ps1`), exécute plusieurs actions typiques de la phase de reconnaissance et de persistance. Il collecte des informations système, établit un mécanisme de persistance au niveau du registre, écrit un fichier local, et tente d'établir une communication avec un domaine externe. Toutes les communications réseau sont considérées comme des tentatives, car aucune connexion établie ou réponse réseau n'a été prouvée.
+L'échantillon, un script PowerShell, exécute plusieurs actions typiques de reconnaissance et de persistance. Il collecte des informations système en exécutant `systeminfo.exe`, établit une persistance en modifiant une clé de registre de démarrage utilisateur, écrit un fichier local, et tente de communiquer avec un domaine externe. Toutes les actions observées proviennent de l'exécution du script par `powershell.exe`.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Collecte d'informations système (System Information Discovery) | `Exécution du processus "C:\Windows\system32\systeminfo.exe" par powershell.exe (7444).` | observé |
-| Établissement d'un mécanisme de persistance au démarrage | `Écriture de la clé de registre "HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest12" par powershell.exe (7444).` | observé |
-| Création d'un fichier local | `Création du fichier "C:\travail\malsight_t12_info.txt" par powershell.exe (7444).` | observé |
-| Tentative de communication avec un domaine externe (C2) | `Observation du domaine "c2.malsight.lab" par powershell.exe (7444).` | observé |
+| Collecte d'informations système | `Exécution du processus "C:\Windows\system32\systeminfo.exe" par powershell.exe (7444).` | observé |
+| Établissement de la persistance via le registre | `Création ou modification de la clé de registre "HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest12" par powershell.exe (7444).` | observé |
+| Écriture de données locales | `Création du fichier "C:\travail\malsight_t12_info.txt" par powershell.exe (7444).` | observé |
+| Tentative de communication réseau | `Observation du domaine "c2.malsight.lab" par powershell.exe (7444).` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -50,9 +50,8 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Registry Run Keys / Startup Folder | persistence, privilege-escalation | medium | HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest12 |
-| [T1082](https://attack.mitre.org/techniques/T1082/) | System Information Discovery | discovery | medium | C:\Windows\system32\systeminfo.exe |
-| [T1071.004](https://attack.mitre.org/techniques/T1071/004/) | DNS | command-and-control | medium | c2.malsight.lab |
+| [T1082](https://attack.mitre.org/techniques/T1082/) | System Information Discovery | discovery | medium | Exécution du processus "C:\Windows\system32\systeminfo.exe". |
+| [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Registry Run Keys / Startup Folder | persistence, privilege-escalation | medium | Modification de la clé de registre "HKCU\Software\Microsoft\Windows\CurrentVersion\Run\MalsightTest12". |
 
 ## Contre-mesures D3FEND
 
@@ -60,12 +59,11 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Surveiller les modifications des clés de registre de démarrage utilisateur (Run keys) pour détecter l'ajout de chemins ou de valeurs inconnues, en particulier dans HKCU\Software\Microsoft\Windows\CurrentVersion\Run.
-- Mettre en place une surveillance réseau (DNS/Proxy) pour détecter les requêtes vers des domaines non répertoriés ou connus pour être des serveurs de commande et de contrôle (C2), comme 'c2.malsight.lab'.
-- Surveiller la création de fichiers dans des répertoires utilisateur non standard (ex. C:\travail\) et analyser leur contenu pour détecter des informations sensibles ou des marqueurs de persistance.
-- Analyser les hachages (SHA256 et MD5) des fichiers exécutables suspects et les intégrer dans les listes de blocage (Threat Intelligence) pour une détection précoce.
+- Surveiller l'écriture de clés de registre dans les chemins de démarrage utilisateur (HKCU\Software\Microsoft\Windows\CurrentVersion\Run) pour détecter les tentatives de persistance non autorisées.
+- Mettre en place une surveillance réseau pour bloquer les résolutions DNS et les connexions sortantes vers des domaines connus de Command and Control (C2), tels que c2.malsight.lab.
+- Surveiller la création ou la modification de fichiers dans des répertoires de travail non standard (ex: C:\travail) pour détecter l'exfiltration ou le stockage d'informations.
+- Analyser les hachages (SHA256 et MD5) fournis pour les intégrer dans les listes de blocage (blocklists) des systèmes de sécurité réseau et d'endpoints.
 
 ## Incertitudes
 
-- Le rôle exact du fichier "C:\travail\malsight_t12_info.txt" n'est pas déterminé par les données fournies.
-- L'activité réseau concernant le domaine "c2.malsight.lab" est une tentative (tentative de résolution DNS ou de connexion) car aucune connexion établie ou réponse réseau réussie n'a été prouvée.
+- Aucune signalée.

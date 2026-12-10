@@ -1,37 +1,45 @@
 # v1.0 et 2.0 : jeu de développement T01 à T12
 
-**Modèle : gemma4:e4b** (Ollama, contexte 8192), mêmes échantillons et mêmes collectes.
-v1.0 : `dev_gemma4_llm`, `dev_gemma4_hybride` (tag `v1.0-soutenance`). 2.0 : `dev_gemma4_v2_llm`,
-`dev_gemma4_v2_hybride` (branche `malsight-2.0`, pas 9 à 13 de D12). Validation non mesurée (D4).
+**Modèle : gemma4:e4b** (Ollama 0.40.19, contexte 8192, température 0.1, sans graine fixe).
+Validation non mesurée (D4). Notation des suggestions : « même famille » = parente ou sœur d'une
+technique attendue (D9 tolérant).
 
-## Liste officielle (outils : règles D7, capa)
+## Conclusion
 
-Inchangée : `hybride` 10/12, précision 100 %, en v1.0 comme en 2.0 ; `llm` 0/12 par
-construction (D10 : le LLM ne classe pas).
+1. **Liste officielle inchangée** : `hybride` 10/12, précision 100 %, dans toutes les séries.
+2. **Les fausses suggestions viennent de l'environnement, pas de la 2.0** : le code v1.0
+   (tag `v1.0-soutenance`) relancé aujourd'hui en fait autant que la 2.0 (12 contre 10 en
+   `hybride`, 9 contre 7 et 10 en `llm`). Les séries v1.0 de novembre (1 fausse dans chaque
+   mode) ont été mesurées dans un autre environnement : Ollama répondait 3 fois moins vite avec
+   le même modèle et les mêmes réglages. La cause exacte n'est pas établie.
+3. **La 2.0 trouve un peu plus de vraies techniques** en mode `llm` (7 et 9 exactes contre 6
+   pour la v1.0 aujourd'hui), avec un bruit comparable.
+4. **Une seule série ne suffit pas** : deux séries 2.0 au code presque identique donnent 9 puis
+   7 exactes. Les écarts d'une ou deux techniques sont du bruit.
 
-## Suggestions du LLM (à valider par l'analyste)
+## Séries d'aujourd'hui (même environnement)
 
-« Même famille » : la technique parente ou une sœur d'une technique attendue (D9 tolérant).
-
-| Mode | Version | Exactes | Même famille | Fausses | Total | JSON valides |
+| Mode | Code | Série | Exactes | Même famille | Fausses | JSON valides |
 | --- | --- | --- | --- | --- | --- | --- |
-| `llm` | v1.0 | 4 | 0 | 1 | 5 | 12/12 |
-| `llm` | 2.0 | **9** | 3 | 7 | 19 | 12/12 (1 réparé) |
-| `hybride` | v1.0 | 0 | 0 | 1 | 1 | 12/12 |
-| `hybride` | 2.0 | 1 | 2 | **13** | 16 | 12/12 |
+| `llm` | v1.0 | `dev_gemma4_v1_temoin_llm` | 6 | 1 | 9 | 12/12 |
+| `llm` | 2.0 (`36d12a1`) | 1re série, dans `cffe961` | 9 | 3 | 7 | 12/12 (1 réparé) |
+| `llm` | 2.0 (`aa6fc9b`) | `dev_gemma4_v2_llm` | 7 | 2 | 10 | 12/12 (1 réparé) |
+| `hybride` | v1.0 | `dev_gemma4_v1_temoin_hybride` | 1 | 0 | 12 | 12/12 |
+| `hybride` | 2.0 (`36d12a1`, avec candidates) | 1re série, dans `cffe961` | 1 | 2 | 13 | 12/12 |
+| `hybride` | 2.0 (`aa6fc9b`, sans candidates) | `dev_gemma4_v2_hybride` | 1 | 0 | 10 | 12/12 |
 
-- **Mode `llm`** : 9 des 12 techniques attendues proposées avec une preuve vérifiée, contre 4 ;
-  nouvelles : T1053.005, T1037.001, T1112, T1082 (T07), T1016. Le prix : 7 fausses (T1071.004
-  deux fois, T1137.002, T1027.011, T1018, T1574.011, T1027.015).
-- **Mode `hybride`** : les règles trouvent déjà la technique ; le prompt demande au LLM de ne
-  pas les répéter, il propose donc d'autres candidates, presque toutes fausses.
-- **Ratée dans les deux modes** : T1105 (T10), dont le téléchargement n'apparaît que comme un
-  domaine.
-- **Fausses suggestions** : correctes par le type de preuve (le contrôle de pertinence les
-  laisse passer), fausses par le sens : `arp -a` vu comme un empoisonnement ARP, `route print`
-  comme un processeur d'impression, une résolution DNS comme un canal C2 en DNS.
-- **JSON** : une première série `llm` 2.0 avait perdu 3 brouillons sur 12 (une technique sans
-  `evidence` invalidait tout le brouillon) ; corrigé (`reparer_brouillon`), série relancée.
-- **Temps** : 53 s par échantillon en moyenne contre 150 s en v1.0, sans changement de modèle
-  ni de contexte ; la cause n'est pas établie (version d'Ollama, pilote) : ne pas l'attribuer
-  à la 2.0.
+## Séries de novembre (référence de la soutenance, autre environnement)
+
+| Mode | Code | Série | Exactes | Même famille | Fausses |
+| --- | --- | --- | --- | --- | --- |
+| `llm` | v1.0 | `dev_gemma4_llm` | 4 | 0 | 1 |
+| `hybride` | v1.0 | `dev_gemma4_hybride` | 0 | 0 | 1 |
+
+## Observations
+
+- **Fausses suggestions** : plausibles par le type de preuve, fausses par le sens (`arp -a` vu
+  comme un empoisonnement ARP, une résolution DNS comme un canal C2). Le contrôle de pertinence
+  (D12) ne les arrête pas.
+- **JSON** : la première série `llm` 2.0 avait perdu 3 brouillons sur 12 (une technique sans
+  `evidence` invalidait tout le brouillon) ; corrigé par `reparer_brouillon` (`36d12a1`).
+- **Ratée partout en mode `llm`** : T1105 (T10).

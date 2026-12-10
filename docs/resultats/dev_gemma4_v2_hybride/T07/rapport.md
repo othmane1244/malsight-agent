@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon, exécuté via PowerShell, effectue des actions de découverte de système et d'information sur l'hôte. Il exécute des utilitaires système standards (`systeminfo.exe` et `HOSTNAME.EXE`) pour collecter des métadonnées sur l'environnement. Enfin, il crée un fichier local dans le répertoire `C:\travail\`. Aucune activité réseau ou appel d'API sensible n'a été observé durant l'analyse.
+L'échantillon est un script PowerShell (`T07_decouverte_systeme.ps1`) qui exécute des outils système natifs pour collecter des informations sur l'environnement cible (découverte de système) et écrit ensuite un fichier texte local. Aucune activité réseau n'a été observée, et toutes les actions sont attribuées à l'exécution du processus `powershell.exe` par l'échantillon lui-même.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Collecte d'informations sur l'hôte et le système d'exploitation (Discovery) | `Exécution de "C:\Windows\system32\HOSTNAME.EXE" et "C:\Windows\system32\systeminfo.exe" par powershell.exe (3320).` | observé |
-| Création de fichiers locaux | `Création du fichier "C:\travail\malsight_t07.txt" par powershell.exe (3320).` | observé |
+| Collecte d'informations système et d'identification de l'hôte (System Discovery) | `Exécution de "C:\Windows\system32\HOSTNAME.EXE" et "C:\Windows\system32\systeminfo.exe" par powershell.exe (3320).` | observé |
+| Création d'un fichier local (File Dropping) | `Création du fichier "C:\travail\malsight_t07.txt" par powershell.exe (3320).` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -47,7 +47,7 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1018](https://attack.mitre.org/techniques/T1018/) | Remote System Discovery | discovery | medium | L'exécution de "C:\Windows\system32\HOSTNAME.EXE" est une tentative de découvrir des informations sur l'hôte, ce qui est lié à la découverte de systèmes distants. |
+| [T1105](https://attack.mitre.org/techniques/T1105/) | Ingress Tool Transfer | command-and-control | medium | Création du fichier "C:\travail\malsight_t07.txt" |
 
 ## Contre-mesures D3FEND
 
@@ -66,16 +66,11 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Pour détecter les tentatives de collecte d'informations système (T1082), il est recommandé de mettre en place une surveillance des processus enfants pour détecter les chaînes d'exécution inhabituelles (D3-PSA).
-- Pour limiter l'accès aux informations système, il est crucial de surveiller et d'analyser les appels système (D3-SCA) effectués par les processus pour identifier les requêtes anormales.
-- Le durcissement des systèmes doit inclure l'application d'une liste blanche (allowlisting) des exécutables système connus pour prévenir l'exécution de binaires non autorisés (D3-EAL).
-- Pour une isolation renforcée, il est recommandé de filtrer les appels système (D3-SCF) pour restreindre les fonctionnalités d'information système accessibles aux processus non essentiels.
+- Pour détecter les tentatives de collecte d'informations système (T1082), il est recommandé de surveiller les événements de création de processus (Process Spawn Analysis) pour identifier les chaînes d'exécution inhabituelles ou l'utilisation de binaires système pour des tâches de reconnaissance. (D3-PSA)
+- Mettre en place une analyse des appels système (System Call Analysis) pour détecter les séquences d'API utilisées pour interroger les métadonnées du système d'exploitation (ex: récupération du nom d'hôte, version du système). (D3-SCA)
+- Durcir l'environnement en appliquant l'Allowlisting exécutable (Executable Allowlisting) pour garantir que seuls les binaires système et les applications autorisées puissent être exécutés, limitant ainsi l'utilisation de chemins non standard pour la découverte d'informations. (D3-EAL)
+- Implémenter un filtrage des appels système (System Call Filtering) pour bloquer les appels spécifiques qui correspondent aux signatures de reconnaissance de système, même si le processus est légitime. (D3-SCF)
 
 ## Incertitudes
 
-- L'absence d'appels d'API ou d'activité réseau observée ne permet pas de déterminer si l'échantillon a des capacités de communication ou d'interaction avec le système d'exploitation au-delà des processus de découverte.
-- Le contenu et l'objectif du fichier créé ("C:\travail\malsight_t07.txt") ne sont pas connus, ce qui rend impossible de déterminer si ce fichier est un artefact de travail ou un indicateur de compromission.
-
-## Affirmations rejetées par le vérificateur
-
-- Preuve sans rapport avec la technique, rejetée : T1592.001 (technique d'avant la compromission, non observable dans le labo)
+- Aucune signalée.

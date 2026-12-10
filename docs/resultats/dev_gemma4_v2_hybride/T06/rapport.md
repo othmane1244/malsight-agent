@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T06_powershell_encode.ps1`) qui exécute une commande encodée via `powershell.exe`. Après cette exécution, il est observé qu'un fichier texte est créé dans le répertoire `C:\travail\`. L'activité principale est l'utilisation d'encodage pour masquer le contenu exécuté, et la création d'un fichier local.
+L'échantillon est un script PowerShell (`T06_powershell_encode.ps1`) qui exécute une commande PowerShell encodée. Ce processus est suivi de la création d'un fichier texte local dans le répertoire `C:\travail\`. L'activité principale observée est l'exécution d'un script obfusqué et le dépôt d'un fichier de données.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Exécution d'une commande PowerShell encodée | `powershell.exe (7560) avec l'argument : "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA` | observé |
-| Création d'un fichier local | `powershell.exe (8252) écrivant dans le fichier : C:\travail\malsight_t06.txt` | observé |
+| Exécution d'une commande PowerShell encodée | `powershell.exe (7560) exécutant la commande : "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA` | observé |
+| Création d'un fichier de données local | `powershell.exe (8252) écrivant dans le fichier : C:\travail\malsight_t06.txt` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -47,8 +47,7 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1027](https://attack.mitre.org/techniques/T1027/) | Obfuscated Files or Information | stealth | medium | L'utilisation de l'argument -EncodedCommand dans l'exécution de powershell.exe : "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA |
-| [T1059](https://attack.mitre.org/techniques/T1059/) | Command and Scripting Interpreter | execution | medium | L'exécution du processus : "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA |
+| [T1027.001](https://attack.mitre.org/techniques/T1027/001/) | Binary Padding | stealth | medium | L'utilisation de l'argument -EncodedCommand lors de l'exécution de powershell.exe (7560) indique une tentative d'obfuscation du script. |
 
 ## Contre-mesures D3FEND
 
@@ -72,12 +71,12 @@ ATT&CK retenues (source : d3fend, cache local ; IDs vérifiés).
 
 ## Recommandations
 
-- Mettre en place des règles de détection (Sysmon/Sigma) pour surveiller l'exécution de PowerShell utilisant des arguments d'encodage tels que `-EncodedCommand` ou des chaînes de caractères Base64, car cela indique une tentative d'exécution de code obscurci (T1059.001).
-- Durcir l'environnement d'exécution en appliquant une liste blanche d'exécutables (Allowlisting) pour limiter l'utilisation de PowerShell aux seuls scripts et chemins strictement nécessaires (D3-EAL).
-- Implémenter des politiques de filtrage de contenu (D3-CF) pour inspecter et désinfecter les scripts et les fichiers avant qu'ils ne puissent être exécutés, afin de neutraliser les charges utiles encodées.
-- Surveiller et bloquer l'utilisation de PowerShell avec des arguments d'encodage ou des chaînes de caractères longues et non standard, en particulier lorsqu'ils sont exécutés à partir de chemins inhabituels ou de processus non liés à l'utilisateur (T1059.001).
-- Utiliser les IOCs identifiés (SHA256: 218f8c080741fa2a5999144e4e0e8006ad9cc8f5c069babcc5275c3efcf04219, MD5: 93e6808250a5e84400feff270ba03042, chemin: C:\travail\malsight_t06.txt) pour créer des règles de détection et de blocage immédiates au niveau EDR/NGFW.
+- Détection des commandes PowerShell encodées : Mettre en place des règles de détection (Sysmon, Sigma) pour surveiller l'utilisation de l'argument `-EncodedCommand` ou de chaînes de caractères encodées dans les appels à `powershell.exe`. La preuve est l'exécution de l'échantillon avec l'argument `-EncodedCommand` (règle R-T1059.001-encodee).
+- Surveillance des scripts et des processus : Configurer le journalisation des blocs de script PowerShell (Script Block Logging) pour capturer le contenu déobfusqué des scripts exécutés, ce qui est essentiel pour analyser le payload réel. (D3-DA)
+- Durcissement des politiques d'exécution : Appliquer des politiques de sécurité (GPO) pour restreindre l'exécution de PowerShell en mode langage contraint (Constrained Language Mode) afin de limiter les API et les fonctionnalités disponibles, rendant l'exécution de payloads complexes plus difficile. (D3-EAL)
+- Filtrage de contenu et quarantaine : Mettre en œuvre des solutions de Content Filtering et de Content Quarantine pour inspecter et bloquer l'exécution de scripts ou de fichiers exécutables suspects avant qu'ils n'atteignent le système. (D3-CF) (D3-CQ)
+- Contrôle des permissions locales : Réduire les permissions locales des utilisateurs et des processus pour limiter les actions qu'un script réussi pourrait entreprendre sur le système de fichiers. (D3-LFP)
 
 ## Incertitudes
 
-- Le contenu exact de
+- Nom ATT&CK corrigé pour T1027.001 : « Obfuscated Files or Information » -> « Binary Padding » (base officielle)

@@ -11,14 +11,14 @@
 
 ## Résumé
 
-L'échantillon, nommé T06_powershell_encode.ps1, exécute une séquence d'actions centrée sur l'utilisation de PowerShell. Le comportement principal observé est l'exécution d'une commande fortement encodée via `powershell.exe`. Suite à cette exécution, l'échantillon est également observé créant un fichier texte dans le répertoire `C:\travail\`. L'analyse ne permet pas de déterminer le contenu ou l'objectif de la commande encodée ni de ce fichier créé.
+L'échantillon exécute une commande PowerShell encodée, ce qui est une méthode d'exécution de scripts courante. Suite à cette exécution, l'échantillon crée un fichier texte dans le répertoire `C:\travail\`. L'utilisation de l'encodage PowerShell et la création de fichiers sont les comportements principaux observés.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Exécution d'une commande PowerShell encodée | `Le processus `powershell.exe (7560)` a été lancé avec les arguments : "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA".` | observé |
-| Création d'un fichier local | `Le processus `powershell.exe (8252)` a créé le fichier `C:\travail\malsight_t06.txt`.` | observé |
+| Exécution d'une commande PowerShell encodée | `procmon, sysmon` | inféré |
+| Création d'un fichier texte | `procmon, sysmon` | inféré |
 
 ## Indicateurs de compromission (IOC)
 
@@ -48,17 +48,19 @@ L'échantillon, nommé T06_powershell_encode.ps1, exécute une séquence d'actio
 
 ## Recommandations
 
-- Mettre en place des règles de détection basées sur les hachages (SHA256 et MD5) fournis pour bloquer ou alerter sur l'exécution de ces artefacts spécifiques. (Détection)
-- Surveiller et alerter sur la création ou la modification du fichier 'C:\travail\malsight_t06.txt' pour détecter toute exfiltration ou manipulation de données. (Détection)
-- Renforcer la surveillance des chemins de fichiers temporaires ou des répertoires de travail non standard (comme 'C:\travail\') pour détecter des écritures suspectes. (Durcissement)
-- Effectuer une analyse forensique approfondie des systèmes ayant rencontré cet échantillon pour vérifier la présence des hachages et du chemin de fichier listés, même si aucune activité n'a été observée lors de l'analyse dynamique. (Remédiation)
+- Mettre en place une surveillance des hachages de fichiers (SHA256 et MD5) pour détecter la présence de l'échantillon avec les valeurs suivantes : 218f8c080741fa2a5999144e4e0e8006ad9cc8f5c069babcc5275c3efcf04219 et 93e6808250a5e84400feff270ba03042.
+- Surveiller l'écriture ou la présence du fichier spécifique à l'emplacement C:\travail\malsight_t06.txt pour détecter toute activité anormale dans ce répertoire.
+- Renforcer la surveillance des opérations de création de fichiers dans des répertoires utilisateurs non standard (comme C:\travail) pour détecter des écritures de données suspectes.
 
 ## Incertitudes
 
-- Le contenu exact de la commande PowerShell est encodé (UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA) et son exécution réelle ne peuvent être déterminées sans décodage.
-- Le but et le contenu du fichier créé, `C:\travail\malsight_t06.txt`, ne sont pas connus.
+- Le contenu exact de la commande PowerShell encodée (`UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0AF8AdAAwADYALgB0AHgAdAAnACAALQBWAGEAbAB1AGUAIAAnAE0AYQBsAFMAaQBnAGgAdAAgAFQAMAA2ACcA`) est inconnu sans décodage.
+- Le but de la création du fichier `C:\travail\malsight_t06.txt` n'est pas déterminé par les données fournies.
+- Preuve non retrouvée dans le dossier de cas (procmon, sysmon) : « Exécution d'une commande PowerShell encodée »
+- Preuve non retrouvée dans le dossier de cas (procmon, sysmon) : « Création d'un fichier texte »
 
 ## Affirmations rejetées par le vérificateur
 
-- Technique sans preuve vérifiable, rejetée : T1059 (aucune valeur reconnaissable)
+- Technique sans preuve vérifiable, rejetée : T1059.001 (aucune valeur reconnaissable)
 - Technique sans preuve vérifiable, rejetée : T1027.013 (aucune valeur reconnaissable)
+- Technique sans preuve vérifiable, rejetée : T1027 (aucune valeur reconnaissable)

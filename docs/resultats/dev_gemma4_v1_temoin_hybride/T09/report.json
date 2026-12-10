@@ -1,0 +1,211 @@
+{
+  "sample": {
+    "filename": "T09_archivage.ps1",
+    "sha256": "14a0a901790ea75816c93424419e51c61fad1628514a82f916d590baa33d0abd",
+    "md5": "6024d633dd165c894da09e563f5f7da5",
+    "size": 1270,
+    "file_type": "unknown"
+  },
+  "executive_summary": "L'échantillon, un script PowerShell (`T09_archivage.ps1`), exécute des actions de préparation de données. Il crée un répertoire de travail, y écrit plusieurs fichiers de type document, puis archive l'ensemble de ces fichiers dans un fichier ZIP. L'objectif principal observé est la collecte et la compression de données, ce qui est une étape typique de préparation à l'exfiltration.",
+  "behaviors": [
+    {
+      "summary": "Création d'un répertoire de collecte de données",
+      "evidence": "C:\\travail\\collecte (kind: file, value: \"C:\\travail\\collecte\", attribution: \"sample_tree\", process: \"powershell.exe (7900)\")",
+      "kind": "observed"
+    },
+    {
+      "summary": "Écriture de fichiers de données dans le répertoire de collecte",
+      "evidence": "C:\\travail\\collecte\\document1.txt (kind: file, value: \"C:\\travail\\collecte\\document1.txt\", attribution: \"sample_tree\", process: \"powershell.exe (7900)\")\nC:\\travail\\collecte\\document2.txt (kind: file, value: \"C:\\travail\\collecte\\document2.txt\", attribution: \"sample_tree\", process: \"powershell.exe (7900)\")\nC:\\travail\\collecte\\document3.txt (kind: file, value: \"C:\\travail\\collecte\\document3.txt\", attribution: \"sample_tree\", process: \"powershell.exe (7900)\")",
+      "kind": "observed"
+    },
+    {
+      "summary": "Compression des données collectées en un fichier ZIP",
+      "evidence": "C:\\travail\\collecte.zip (kind: file, value: \"C:\\travail\\collecte.zip\", attribution: \"sample_tree\", process: \"powershell.exe (7900)\")",
+      "kind": "observed"
+    }
+  ],
+  "iocs": [
+    {
+      "type": "sha256",
+      "value": "14a0a901790ea75816c93424419e51c61fad1628514a82f916d590baa33d0abd",
+      "source": "fichier"
+    },
+    {
+      "type": "md5",
+      "value": "6024d633dd165c894da09e563f5f7da5",
+      "source": "fichier"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte.zip",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte\\",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte\\document1.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte\\document2.txt",
+      "source": "extraction"
+    },
+    {
+      "type": "file_path",
+      "value": "C:\\travail\\collecte\\document3.txt",
+      "source": "extraction"
+    }
+  ],
+  "sensitive_apis": [],
+  "attack": [
+    {
+      "id": "T1560",
+      "name": "Archive Collected Data",
+      "tactic": "collection",
+      "source": "rule",
+      "confidence": "high",
+      "evidence": "règle R-T1560-archive : C:\\travail\\collecte.zip (powershell.exe (7900))"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "T1074",
+      "name": "Data Staged",
+      "tactic": "collection",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Création du répertoire C:\\travail\\collecte et écriture de multiples fichiers dedans."
+    },
+    {
+      "id": "T1591",
+      "name": "Gather Victim Org Information",
+      "tactic": "reconnaissance",
+      "source": "llm",
+      "confidence": "medium",
+      "evidence": "Écriture de fichiers nommés document1.txt, document2.txt, document3.txt dans le répertoire C:\\travail\\collecte."
+    }
+  ],
+  "countermeasures": [
+    {
+      "id": "D3-FE",
+      "name": "File Encryption",
+      "technique": "T1560",
+      "tactic": "Harden",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileEncryption/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FA",
+      "name": "File Analysis",
+      "technique": "T1560",
+      "tactic": "Detect",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileAnalysis/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FIM",
+      "name": "File Integrity Monitoring",
+      "technique": "T1560",
+      "tactic": "Detect",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CF",
+      "name": "Content Filtering",
+      "technique": "T1560",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentFiltering/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CM",
+      "name": "Content Modification",
+      "technique": "T1560",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentModification/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-CQ",
+      "name": "Content Quarantine",
+      "technique": "T1560",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:ContentQuarantine/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-LFP",
+      "name": "Local File Permissions",
+      "technique": "T1560",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:LocalFilePermissions/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-RFAM",
+      "name": "Remote File Access Mediation",
+      "technique": "T1560",
+      "tactic": "Isolate",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:RemoteFileAccessMediation/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-DF",
+      "name": "Decoy File",
+      "technique": "T1560",
+      "tactic": "Deceive",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:DecoyFile/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-FEV",
+      "name": "File Eviction",
+      "technique": "T1560",
+      "tactic": "Evict",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:FileEviction/",
+      "source": "d3fend"
+    },
+    {
+      "id": "D3-RF",
+      "name": "Restore File",
+      "technique": "T1560",
+      "tactic": "Restore",
+      "artifact": "File",
+      "url": "https://d3fend.mitre.org/technique/d3f:RestoreFile/",
+      "source": "d3fend"
+    }
+  ],
+  "recommendations": [
+    "**Détection (Sysmon/Sigma/YARA):** Surveiller la création de fichiers compressés (ex:.zip,.rar) dans des répertoires de travail ou des répertoires temporaires, surtout si ces archives contiennent un grand nombre de fichiers sources distincts. Détecter l'utilisation de commandes de compression (ex: `Compress-Archive` en PowerShell) ciblant des répertoires contenant des données sensibles. (D3-FA)",
+    "**Durcissement (ACL/GPO):** Appliquer le principe du moindre privilège en limitant les droits d'écriture et de lecture sur les répertoires contenant des données sensibles (comme `C:\\travail\\collecte\\`). Les utilisateurs ne devraient avoir le droit d'accéder qu'aux données strictement nécessaires à leur tâche. (D3-LFP)",
+    "**Détection (FIM):** Mettre en place une surveillance d'intégrité des fichiers (FIM) sur les répertoires de données critiques. Toute modification, ajout ou suppression de fichiers dans des chemins comme `C:\\travail\\collecte\\` doit générer une alerte. (D3-FIM)",
+    "**Remédiation/Prévention:** Si des données classifiées sont manipulées, envisager des solutions de filtrage de contenu (DLP) pour inspecter le contenu des fichiers avant qu'ils ne soient compressés ou transférés, afin de détecter et de bloquer les informations sensibles. (D3-CF)"
+  ],
+  "uncertainties": [
+    "Aucune incertitude significative. Toutes les actions (création de fichiers et de répertoires) sont clairement observées et attribuées au processus powershell.exe (7900) dans le cadre de l'exécution de l'échantillon.",
+    "Nom ATT&CK corrigé pour T1074 : « Data Staging » -> « Data Staged » (base officielle)",
+    "Nom ATT&CK corrigé pour T1591 : « Gather Victim Identity Information » -> « Gather Victim Org Information » (base officielle)"
+  ],
+  "rejected_claims": []
+}

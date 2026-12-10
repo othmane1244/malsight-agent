@@ -11,14 +11,13 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T05_registre.ps1`) qui interagit avec le Registre Windows. Il écrit des données de configuration dans des clés utilisateur spécifiques (`HKCU\Software\MalsightTest`). L'analyse révèle également des interactions système de fond (observées via `service_window`) avec des composants Windows tels que le système de notifications et le cache des tâches planifiées. L'activité principale de l'échantillon est la modification de clés de registre utilisateur.
+L'échantillon est un script PowerShell (`T05_registre.ps1`) qui exécute des opérations d'écriture dans le registre de l'utilisateur actuel (HKCU). Il crée et modifie des clés spécifiques sous la racine `HKCU\Software\MalsightTest`. Aucune activité réseau, aucune tâche planifiée, ni aucune autre modification de système de fond n'est attribuée à l'échantillon lui-même. L'activité observée est limitée à la modification de clés de configuration utilisateur.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Modification de clés de registre utilisateur pour stocker des données de configuration. | `HKCU\Software\MalsightTest (Registry, sample_tree, powershell.exe (8172)); HKCU\Software\MalsightTest\Config (Registry, sample_tree, powershell.exe (8172))` | observé |
-| Interaction avec des composants système Windows (activité de fond). | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{A0A2225E-7E5D-4CAE-B899-09B3E96B259D}\DynamicInfo (Registry, service_window, svchost.exe (1448)); C:\Users\WDAGUtilityAccount\AppData\Local\Microsoft\Windows\Notifications\wpndatabase.db-wal (File, service_window, svchost.exe (4560)); HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\Windows.SystemToast.Power (Registry, service_window, svchost.exe (4560))` | observé |
+| Modification de clés de registre utilisateur pour la configuration. | `HKCU\Software\MalsightTest, HKCU\Software\MalsightTest\Config` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -53,8 +52,7 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1112](https://attack.mitre.org/techniques/T1112/) | Modify Registry | defense-impairment, persistence | medium | HKCU\Software\MalsightTest (Registry, sample_tree, powershell.exe (8172)) |
-| [T1027.011](https://attack.mitre.org/techniques/T1027/011/) | Fileless Storage | stealth | medium | HKCU\Software\MalsightTest (Registry, sample_tree, powershell.exe (8172)) |
+| [T1547](https://attack.mitre.org/techniques/T1547/) | Boot or Logon Autostart Execution | persistence, privilege-escalation | medium | HKCU\Software\MalsightTest |
 
 ## Contre-mesures D3FEND
 
@@ -62,12 +60,18 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Surveiller les modifications des clés de registre utilisateur (HKCU) et système (HKLM) qui concernent les notifications Windows ou les chemins d'application non standard, en particulier celles liées à `HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications\Backup\`.
-- Mettre en place une surveillance de l'intégrité des fichiers (FIM) sur les chemins d'application critiques, notamment `C:\Users\WDAGUtilityAccount\AppData\Local\Microsoft\Windows\Notifications\wpndatabase.db-wal`, pour détecter toute modification ou création inattendue.
-- Intégrer les hachages SHA256 (`5bd166c11137cafde8f578e7a72d88f0632df4a1bf3a368bef4e1e96e5dd4b7e`) et MD5 (`abd04bcc990942fbf87ef91ba187bc1e`) dans les listes de blocage (blacklist) des systèmes de sécurité.
-- Surveiller les tentatives d'écriture de clés de registre dans des chemins non standard ou des clés de configuration de services système, comme `HKCU\Software\MalsightTest`.
+- Surveiller les modifications des clés de registre utilisateur et système, en particulier celles liées aux notifications Windows et aux tâches planifiées, pour détecter des tentatives de persistance non standard.
+- Mettre en place des règles de détection (YARA/Sigma) basées sur les chemins de registre et les clés observées pour identifier les tentatives de modification de configuration système ou de persistance.
+- Durcir les permissions sur les chemins de registre critiques (ex: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache) pour limiter l'écriture aux processus non autorisés.
+- Bloquer les hachages SHA256 et MD5 identifiés pour prévenir l'exécution de l'échantillon.
 
 ## Incertitudes
 
-- Le but de la création des clés de registre 'MalsightTest' n'est pas déterminé par les données fournies.
-- L'interaction avec les clés de notifications et de tâches planifiées (service_window) est observée mais son lien causal avec l'exécution de l'é
+- L'attribution des modifications de registre sous HKCU\Software\MalsightTest est basée sur l'attribution 'sample_tree' (powershell.exe), ce qui indique que l'échantillon est responsable de ces actions.
+
+## Affirmations rejetées par le vérificateur
+
+- ID D3FEND absent du cache retiré d'une recommandation : D3-REG
+- ID D3FEND absent du cache retiré d'une recommandation : D3-DET
+- ID D3FEND absent du cache retiré d'une recommandation : D3-HARD
+- ID D3FEND absent du cache retiré d'une recommandation : D3-BLCK

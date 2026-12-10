@@ -11,18 +11,14 @@
 
 ## Résumé
 
-L'échantillon est un script PowerShell (`T10_telechargement.ps1`) qui exécute des modifications étendues du registre Windows. Ces modifications visent spécifiquement à configurer et activer divers mécanismes de traçage PowerShell (FileTracing, ConsoleTracing, AutoFileTracing) sous les chemins `powershell_RASAPI32` et `powershell_RASMANCS`. De plus, l'échantillon effectue une tentative de résolution DNS pour le domaine `update.malsight.lab`.
+L'échantillon est un script PowerShell (`T10_telechargement.ps1`) qui exécute deux types d'actions principales : la modification intensive de clés de registre système et une tentative de communication réseau vers un domaine externe. Les modifications de registre visent spécifiquement la configuration du traçage PowerShell (PowerShell Tracing), ce qui pourrait être une étape de reconnaissance ou de préparation à une exfiltration de données. L'activité réseau observée est une tentative de résolution de domaine vers `update.malsight.lab`.
 
 ## Comportements
 
 | Comportement | Preuve | Statut |
 | --- | --- | --- |
-| Configuration des mécanismes de traçage PowerShell | `L'échantillon écrit de multiples clés de registre pour activer et configurer le traçage PowerShell, notamment : 
-- `HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\EnableFileTracing`
-- `HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\FileDirectory`
-- `HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASMANCS\EnableConsoleTracing`
-- `HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASMANCS\FileDirectory`` | observé |
-| Tentative de communication réseau vers un domaine externe | `L'échantillon tente de résoudre le domaine `update.malsight.lab`.` | observé |
+| Modification des paramètres de traçage PowerShell | `HKLM\Software\Microsoft\Tracing\powershell_RASAPI32\EnableFileTracing, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\EnableAutoFileTracing, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\EnableConsoleTracing, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\FileTracingMask, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\ConsoleTracingMask, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\MaxFileSize, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\FileDirectory, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASMANCS\EnableFileTracing, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASMANCS\EnableAutoFileTracing, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASMANCS\EnableConsoleTracing, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASMANCS\FileTracingMask, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASMANCS\ConsoleTracingMask, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASMANCS\MaxFileSize, HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASMANCS\FileDirectory` | observé |
+| Tentative de communication réseau vers un domaine externe | `update.malsight.lab` | observé |
 
 ## Indicateurs de compromission (IOC)
 
@@ -68,8 +64,7 @@ mais sa pertinence reste à valider.
 
 | ID | Technique | Tactique | Confiance | Preuve |
 | --- | --- | --- | --- | --- |
-| [T1484](https://attack.mitre.org/techniques/T1484/) | Domain or Tenant Policy Modification | defense-impairment, privilege-escalation | medium | Modification de clés de registre liées à la configuration du traçage (ex: `HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\FileDirectory`). |
-| [T1556.007](https://attack.mitre.org/techniques/T1556/007/) | Hybrid Identity | defense-impairment, persistence, credential-access | medium | Modification de clés de registre liées au traçage de la console et des fichiers (ex: `HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\EnableConsoleTracing`). |
+| [T1105](https://attack.mitre.org/techniques/T1105/) | Ingress Tool Transfer | command-and-control | medium | update.malsight.lab |
 
 ## Contre-mesures D3FEND
 
@@ -77,15 +72,15 @@ mais sa pertinence reste à valider.
 
 ## Recommandations
 
-- Surveiller les modifications des clés de registre liées au traçage de PowerShell (ex: `HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32\*`) pour détecter toute tentative de désactivation ou de modification des paramètres de traçage système. (Surveillance générale)
-- Mettre en place des règles de détection réseau pour surveiller les communications sortantes vers le domaine `update.malsight.lab` ou l'URL `http://update.malsight.lab/outil.txt`. (Surveillance générale)
-- Surveiller les écritures de fichiers dans des répertoires non standard ou temporaires, comme `C:\travail\`, en particulier lorsqu'elles sont associées à des processus non sollicités. (Surveillance générale)
-- Analyser les processus qui accèdent et modifient de manière répétée les clés de registre de traçage pour déterminer si l'action est conforme aux politiques de sécurité établies. (Surveillance générale)
+- Surveiller les modifications des clés de registre liées au traçage de PowerShell (ex: HKLM\SOFTWARE\Microsoft\Tracing\powershell_RASAPI32) pour détecter toute tentative de désactivation ou de modification des politiques de journalisation (D3-LFP).
+- Mettre en place des règles de détection (YARA/Sigma) pour bloquer ou alerter sur les tentatives de communication sortante vers des domaines non autorisés ou suspects, tels que update.malsight.lab.
+- Durcir les politiques de sécurité pour restreindre l'écriture de fichiers dans des répertoires utilisateurs ou temporaires (ex: C:\travail) par des processus non fiables.
+- Surveiller l'activité de création de fichiers et de modifications de clés de registre par des processus qui ne sont pas des outils système connus.
 
 ## Incertitudes
 
-- L'activité réseau observée est une tentative de résolution DNS. Il n'y a aucune preuve d'une connexion établie ou d'un transfert de données réussi.
+- Aucune signalée.
 
 ## Affirmations rejetées par le vérificateur
 
-- Preuve sans rapport avec la technique, rejetée : T1584.002 (technique d'avant la compromission, non observable dans le labo)
+- Technique sans preuve vérifiable, rejetée : T1059.001 (aucune valeur reconnaissable)
