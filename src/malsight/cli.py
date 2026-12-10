@@ -24,6 +24,7 @@ def extract(sample: Path, cape_report: Path = typer.Option(None, help="Rapport J
 @app.command()
 def analyze(case_file: Path, out: Path = typer.Option(None, help="Rapport Markdown de sortie"),
             no_llm: bool = typer.Option(False, help="Sans LLM : faits extraits et règles D7 uniquement"),
+            sans_repli: bool = typer.Option(False, help="Échouer si le LLM est indisponible (au lieu du repli)"),
             attack_db: Path = Path("data/enterprise-attack.json"),
             d3fend_cache: Path = typer.Option(Path("data/d3fend"), help="Cache local D3FEND (hors ligne)")):
     """Dossier de cas -> rapport vérifié (Markdown + IOC STIX)."""
@@ -42,7 +43,11 @@ def analyze(case_file: Path, out: Path = typer.Option(None, help="Rapport Markdo
     case = Case.model_validate_json(case_file.read_text(encoding="utf-8"))
     # D10 : la liste officielle vient des règles D7 (et de capa) ; le LLM ajoute résumé, suggestions et
     # recommandations. --no-llm : règles seules (mode « regles »), sans appel au modèle.
-    report = run(case, use_llm=not no_llm, kb=kb, defend=defend, regles=True)
+    from malsight.agent.pipeline import REPLI
+    report = run(case, use_llm=not no_llm, kb=kb, defend=defend, regles=True, repli=not sans_repli)
+    for u in report.uncertainties:
+        if u.startswith(REPLI):
+            typer.echo(f"Attention : {u} Rapport limité aux outils et règles.")
     out = out or case_file.with_name("rapport.md")
     out.write_text(to_markdown(report), encoding="utf-8")
     case_file.with_name("report.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")

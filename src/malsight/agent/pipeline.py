@@ -124,15 +124,41 @@ def llm_draft(case: Case, tools: CaseTools, report: Report, kb=None, llm=None) -
     return llm.invoke([("system", prompts.SYSTEM_PROMPT), ("user", user)])
 
 
-def analyze(case: Case, use_llm: bool = True, kb=None, defend=None, llm=None, regles: bool = False) -> Report:
+REPLI = "LLM indisponible"
+
+
+def _panne(etape: str, e: Exception) -> str:
+    """Message de repli : type d'erreur et début du message, sans le reste de la trace."""
+    detail = " ".join(str(e).split())[:160]
+    return f"{REPLI} ({etape}) : {type(e).__name__}{' : ' + detail if detail else ''}."
+
+
+def analyze(case: Case, use_llm: bool = True, kb=None, defend=None, llm=None, regles: bool = False,
+            repli: bool = False) -> Report:
     """1. faits déterministes (et règles D7 si `regles`) ; 2. brouillon LLM (résumé, comportements,
     ATT&CK) ; 3. vérification ; 4. contre-mesures D3FEND des techniques retenues (cache local) ;
     5. recommandations LLM avec ces contre-mesures en contexte ; 6. vérification finale.
-    Modes d'évaluation : llm (use_llm, sans règles), regles (règles seules), hybride (les deux)."""
+    Modes d'évaluation : llm (use_llm, sans règles), regles (règles seules), hybride (les deux).
+
+    ``repli`` : si un appel au LLM échoue (Ollama arrêté, délai, réponse invalide), le rapport garde
+    tout ce que les outils et les règles ont établi et signale la panne dans le résumé et les
+    incertitudes, au lieu de lever l'erreur. Désactivé pour les évaluations, où une panne compte."""
     tools = CaseTools(case)
     report = deterministic_report(case, tools, regles=regles)
+    pannes: list[str] = []
     if use_llm:
-        draft = llm_draft(case, tools, report, kb, llm=llm)
+        try:
+            draft = llm_draft(case, tools, report, kb, llm=llm)
+        except Exception as e:                 # noqa: BLE001 - repli voulu sur toute panne du LLM
+            if not repli:
+                raise
+            pannes.append(_panne("brouillon", e))
+            use_llm = False                    # pas de second appel à un LLM déjà en panne
+    if pannes:
+        report.executive_summary = (f"{pannes[0]} Rapport produit à partir des seuls outils et règles "
+                                    "déterministes : à compléter par un analyste.")
+        report.uncertainties = list(pannes)
+    elif use_llm:
         report.executive_summary = draft.executive_summary
         report.behaviors = draft.behaviors
         # D10 : les techniques du LLM sont des suggestions à valider, jamais la liste officielle
@@ -145,5 +171,10 @@ def analyze(case: Case, use_llm: bool = True, kb=None, defend=None, llm=None, re
     report = verifier.verify(report, case, kb)              # techniques retenues avant D3FEND
     report.countermeasures = countermeasures_for(report, defend)
     if use_llm:
-        report.recommendations = llm_recommendations(report, llm=llm)
+        try:
+            report.recommendations = llm_recommendations(report, llm=llm)
+        except Exception as e:                 # noqa: BLE001 - repli voulu sur toute panne du LLM
+            if not repli:
+                raise
+            report.uncertainties = [*report.uncertainties, _panne("recommandations", e)]
     return verifier.verify(report, case, kb, defend)
