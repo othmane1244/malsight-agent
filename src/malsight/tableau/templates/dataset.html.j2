@@ -3,7 +3,7 @@
 {% block titre %}Dataset public{% endblock %}
 {% block sommaire %}
 <li><a href="#corpus"><span class="n">1</span>Corpus</a></li>
-<li><a href="#mesure"><span class="n">2</span>Mesure (développement)</a></li>
+<li><a href="#mesure"><span class="n">2</span>Mesure des règles</a></li>
 <li><a href="#revue"><span class="n">3</span>Revue des faux positifs</a></li>
 {% endblock %}
 {% block contenu %}
@@ -21,13 +21,25 @@
       <tr><th scope="row">Développement</th><td class="n">{{ ds.par_partie.developpement }}</td><td class="n">{{ ds.couverts_par_partie.developpement }}</td>
         <td>{% if ds.resume_dev %}{{ m.etat("etabli", "mesurée") }}{% else %}{{ m.etat("neutre", "journaux absents de ce poste") }}{% endif %}</td></tr>
       <tr><th scope="row">Validation</th><td class="n">{{ ds.par_partie.validation }}</td><td class="n">{{ ds.couverts_par_partie.validation }}</td>
-        <td>{{ m.etat("neutre", "non mesurée, réservée à la mesure finale") }}</td></tr>
+        <td>{% if ds.resume_val %}{{ m.etat("etabli", "mesurée une fois (mesure finale)") }}{% else %}{{ m.etat("neutre", "non mesurée, réservée à la mesure finale") }}{% endif %}</td></tr>
     </tbody>
   </table></div>
 </section>
 
 <section id="mesure" aria-labelledby="t-mesure">
-  <h2 id="t-mesure"><span class="num">2</span>Mesure des règles sur la partie développement</h2>
+  <h2 id="t-mesure"><span class="num">2</span>Mesure des règles</h2>
+  {% if ds.resume_val %}
+  {% set rv = ds.resume_val %}
+  <div class="tableau-defile"><table>
+    <caption>Développement et validation, comptés séparément (validation : mesure finale, une seule fois)</caption>
+    <thead><tr><th scope="col">Partie</th><th scope="col" class="n">Journaux lus</th><th scope="col" class="n">Trouvés</th><th scope="col" class="n">FP bruts</th><th scope="col" class="n">Manqués</th><th scope="col" class="n">Rappel</th><th scope="col" class="n">Précision brute</th></tr></thead>
+    <tbody>
+      {% if ds.resume_dev %}{% set rd = ds.resume_dev %}<tr><th scope="row">Développement</th><td class="n">{{ rd.etats.get("ok", 0) }}</td><td class="n">{{ rd.vp }}</td><td class="n">{{ rd.fp }}</td><td class="n">{{ rd.fn }}</td><td class="n">{{ rd.rappel | nombre }}</td><td class="n">{{ rd.precision | nombre }}</td></tr>{% endif %}
+      <tr><th scope="row">Validation</th><td class="n">{{ rv.etats.get("ok", 0) }}</td><td class="n">{{ rv.vp }}</td><td class="n">{{ rv.fp }}</td><td class="n">{{ rv.fn }}</td><td class="n">{{ rv.rappel | nombre }}</td><td class="n">{{ rv.precision | nombre }}</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Détail sur la partie développement</h3>
+  {% endif %}
   {% if ds.resume_dev %}
   {% set rd = ds.resume_dev %}
   <div class="note renvoi"><strong>À lire avant les chiffres</strong>Chaque journal ne porte qu'une étiquette (la technique du scénario).

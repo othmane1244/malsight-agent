@@ -72,8 +72,8 @@ def _serie(dossier: Path, mode: str, ids: list[str], vraies: int) -> None:
 
 @pytest.fixture
 def depot(tmp_path):
-    _serie(tmp_path / "docs/resultats/dev_regles", "regles", ["T01", "T02", "T03"], 2)
-    _serie(tmp_path / "docs/resultats/validation/regles", "regles", ["T13", "T14"], 1)
+    _serie(tmp_path / "docs/resultats/dev_v2_regles", "regles", ["T01", "T02", "T03"], 2)
+    _serie(tmp_path / "docs/resultats/mesure_finale/labo_v2_regles", "regles", ["T13", "T14"], 1)
     inj = tmp_path / "docs/resultats/injection_gemma4_e4b"
     inj.mkdir(parents=True)
     (inj / "criteres.md").write_text(
@@ -90,8 +90,8 @@ def test_charger_injection(depot):
 
 
 def test_constatations_ne_melangent_pas_dev_et_validation(depot):
-    s = {"dev-regles": charger_serie("dev-regles", "developpement", "regles", depot / "docs/resultats/dev_regles"),
-         "val-regles": charger_serie("val-regles", "validation", "regles", depot / "docs/resultats/validation/regles")}
+    s = {"dev-regles": charger_serie("dev-regles", "developpement", "regles", depot / "docs/resultats/dev_v2_regles"),
+         "val-regles": charger_serie("val-regles", "validation", "regles", depot / "docs/resultats/mesure_finale/labo_v2_regles")}
     cs = constatations(s, [], None)
     assert [c.valeur for c in cs[:2]] == ["2/3", "1/2"]
     ioc = next(c for c in cs if "indicateurs" in c.texte)
@@ -130,3 +130,24 @@ def test_dataset_ne_lit_jamais_la_validation(tmp_path, monkeypatch):
     ds = donnees.charger_dataset(man, tmp_path, evaluer_dev=True)
     assert parties == [("developpement", False)]
     assert ds.par_partie == {"developpement": 1, "validation": 1}
+
+
+def test_validation_dataset_lue_dans_la_mesure_finale_jamais_evaluee(tmp_path, monkeypatch):
+    man = tmp_path / "m.json"
+    man.write_text(json.dumps({"source": "s", "licence": "Apache-2.0", "journaux": [
+        {"chemin": "b", "partie": "validation", "technique_couverte": True}]}), encoding="utf-8")
+    figee = tmp_path / "splunk_validation.json"
+    resume = {"journaux": 1, "etats": {"ok": 1}, "vp": 1, "fp": 2, "fn": 0, "precision": 0.333,
+              "rappel": 1.0, "f1": 0.5, "par_technique": {}}
+    figee.write_text(json.dumps({"partie": "validation", "resume": resume, "journaux": []}), encoding="utf-8")
+
+    def interdit(*a, **k):
+        raise AssertionError("la validation ne doit jamais être réévaluée par le tableau")
+
+    import malsight.evaluation.dataset as ev
+    monkeypatch.setattr(ev, "evaluer", interdit)
+    ds = donnees.charger_dataset(man, None, evaluer_dev=False, validation=figee)
+    assert ds.resume_val == resume
+    c = [x for x in constatations({}, [], ds) if "Mesure finale" in x.texte]
+    assert len(c) == 1 and "1 des 1 techniques" in c[0].texte and "2 détections" in c[0].texte
+    assert donnees.charger_dataset(man, None, evaluer_dev=False, validation=tmp_path / "absente.json").resume_val is None

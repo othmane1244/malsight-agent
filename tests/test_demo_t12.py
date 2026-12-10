@@ -53,7 +53,7 @@ def test_demo_t12_de_bout_en_bout(tmp_path, monkeypatch):
     ligne = evaluer(rapport, json.loads(VERITE.read_text(encoding="utf-8")))
     assert ligne["attack_vraies"] == ["T1082", "T1547.001"] and ligne["attack_en_trop"] == []
     assert ligne["iocs_trouves"] == ligne["iocs_attendus"] == 3
-    serie = tmp_path / "depot/docs/resultats/dev_regles"
+    serie = tmp_path / "depot/docs/resultats/dev_v2_regles"
     (serie / "T12").mkdir(parents=True)
     (serie / "T12/report.json").write_text(rapport.model_dump_json(), encoding="utf-8")
     (serie / "bilan.json").write_text(json.dumps({"T12": ligne | {"echantillon": "T12"}}), encoding="utf-8")

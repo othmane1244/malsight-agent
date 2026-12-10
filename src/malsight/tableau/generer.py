@@ -14,7 +14,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoes
 from markupsafe import Markup, escape
 
 from malsight.tableau.donnees import (LIBELLES_MODES, LIBELLES_PARTIES, Dataset, Serie, Variante,
-                                      charger_dataset, charger_injection, charger_series, fil_de_preuve,
+                                      VALIDATION_DATASET, charger_dataset, charger_injection, charger_series, fil_de_preuve,
                                       neutraliser)
 
 _ICI = Path(__file__).parent
@@ -138,6 +138,14 @@ def constatations(series: dict[str, Serie], injection: list[Variante], ds: Datas
                 f"n'a qu'une étiquette : elles restent à revoir à la main avant d'être comptées comme fausses.",
                 str(rd["fp"]), "dataset.html#revue",
                 [("Source", "même évaluation, champ fp"), ("Revue", "Dataset, section 2 : verdict par ligne")])
+    if ds and ds.resume_val:
+        rv = ds.resume_val
+        ajouter(f"Mesure finale, une seule fois, sur la partie validation ({rv['etats'].get('ok', 0)} journaux "
+                f"jamais vus) : les règles retrouvent {rv['vp']} des {rv['vp'] + rv['fn']} techniques couvertes "
+                f"attendues, avec {rv['fp']} détections hors étiquette.",
+                nombre(rv["rappel"]), "dataset.html#mesure",
+                [("Source", VALIDATION_DATASET), ("Calcul", "malsight evaluer-dataset --partie validation --mesure-finale"),
+                 ("Règle", "D4 : mesurée une fois, aucun réglage ensuite"), ("Détail", "Dataset, section 2")])
     return cs
 
 
@@ -154,15 +162,21 @@ def _limites(series: dict[str, Serie], ds: Dataset | None) -> list[str]:
                "trop peu pour généraliser.")
     out.append("Les règles couvrent 8 techniques ATT&CK ; le reste ne peut être trouvé que comme suggestion.")
     if ds:
-        out.append(f"Dataset Splunk : la partie validation ({ds.par_partie['validation']} journaux) n'a pas encore "
-                   "été mesurée ; le mode hybride n'y a pas été lancé.")
+        if ds.resume_val:
+            out.append(f"Dataset Splunk : précision brute de {nombre(ds.resume_val['precision'])} sur la partie "
+                       "validation ; les détections hors étiquette n'y ont pas été revues une à une. Seules les "
+                       "règles y sont évaluées, pas le LLM.")
+        else:
+            out.append(f"Dataset Splunk : la partie validation ({ds.par_partie['validation']} journaux) n'a pas encore "
+                       "été mesurée ; le mode hybride n'y a pas été lancé.")
         if ds.resume_dev:
             e = ds.resume_dev["etats"]
             ecartes = e.get("absent", 0) + e.get("illisible", 0)
             if ecartes:
                 out.append(f"{ecartes} journa{'ux' if ecartes > 1 else 'l'} du dataset illisible{'s' if ecartes > 1 else ''} "
                            "sur ce poste (retirés ou bloqués par Windows, probablement l'antivirus).")
-    out.append("Le vérificateur contrôle qu'une preuve existe, pas qu'elle soit pertinente pour la technique.")
+    out.append("Le vérificateur contrôle qu'une preuve existe et que son type (processus, clé, fichier, domaine) "
+               "peut montrer la technique, pas son sens : des suggestions fausses passent encore.")
     out.append("Le LLM est local et petit (gemma4:e4b) : les résultats LLM ont été enregistrés, pas rejoués ici.")
     return out
 
@@ -181,7 +195,7 @@ def generer(racine: Path, sortie: Path, avec_dataset: bool = True) -> list[Path]
     series = {s.id: s for s in series_liste}
     injection = charger_injection(racine / "docs/resultats/injection_gemma4_e4b")
     ds = charger_dataset(racine / "data/datasets/splunk_manifeste.json", racine / "data/datasets/splunk",
-                         evaluer_dev=avec_dataset)
+                         evaluer_dev=avec_dataset, validation=racine / VALIDATION_DATASET)
     env = _environnement()
     commun = dict(series=series_liste, par_id=series, injection=injection, ds=ds)
     pages: list[Path] = []
