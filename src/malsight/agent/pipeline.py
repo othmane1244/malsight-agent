@@ -122,7 +122,45 @@ def llm_draft(case: Case, tools: CaseTools, report: Report, kb=None, llm=None) -
         capa_attack=json.dumps(identifiees, ensure_ascii=False, indent=1) if identifiees else "aucune",
         candidates=json.dumps(candidates, ensure_ascii=False, indent=1) if candidates else "aucune")
     llm = (llm or _llm()).with_structured_output(LLMDraft)
-    return llm.invoke([("system", prompts.SYSTEM_PROMPT), ("user", user)])
+    try:
+        return llm.invoke([("system", prompts.SYSTEM_PROMPT), ("user", user)])
+    except Exception as e:                     # noqa: BLE001 - réparé seulement si la sortie est lisible
+        brouillon = reparer_brouillon(getattr(e, "llm_output", None))
+        if brouillon is None:
+            raise
+        return brouillon
+
+
+def reparer_brouillon(sortie: str | None) -> LLMDraft | None:
+    """Brouillon JSON lisible mais dont un élément est incomplet (ex. une technique sans preuve) :
+    on écarte les seuls éléments invalides, signalés en incertitude, au lieu de perdre tout le
+    rapport. Rien n'est complété ni inventé ; tout ce qui reste passe ensuite par verify()."""
+    if not sortie:
+        return None
+    try:
+        donnees = json.loads(sortie)
+    except ValueError:
+        return None
+    if not isinstance(donnees, dict):
+        return None
+    ecartes: list[str] = []
+    for champ, modele in (("behaviors", Behavior), ("attack", AttackTechnique)):
+        gardes = []
+        for element in donnees.get(champ) or []:
+            try:
+                gardes.append(modele.model_validate(element))
+            except ValueError:
+                ecartes.append(f"{champ} : {json.dumps(element, ensure_ascii=False)[:160]}")
+        donnees[champ] = gardes
+    try:
+        brouillon = LLMDraft.model_validate(donnees)
+    except ValueError:
+        return None
+    if ecartes:
+        brouillon.uncertainties.append(
+            f"Brouillon LLM partiellement invalide : {len(ecartes)} élément(s) incomplet(s) écarté(s) "
+            f"({' ; '.join(ecartes)})")
+    return brouillon
 
 
 REPLI = "LLM indisponible"

@@ -192,3 +192,31 @@ def test_neutralisation_des_domaines_longs():
     long = ".".join(["sous"] * 14) + ".example.com"
     assert "." not in neutraliser(long).replace("[.]", "")
     assert neutraliser("x" * 70 + ".lab").endswith("[.]lab")
+
+
+# --- Brouillon LLM partiellement invalide (observé : T06, T08, T12 avec gemma4) -------------
+
+class LLMSortieIncomplete(FauxLLM):
+    """Simule l'erreur de LangChain : JSON lisible, mais une technique sans confidence ni evidence."""
+
+    def invoke(self, messages):
+        if self.schema is LLMRecommendations:
+            return LLMRecommendations()
+        erreur = ValueError("Failed to parse LLMDraft")
+        erreur.llm_output = ('{"executive_summary": "Résumé.", "behaviors": [], "attack": ['
+                             '{"id": "T1082", "source": "llm", "confidence": "medium", "evidence": "lance systeminfo.exe"},'
+                             '{"id": "T1027", "source": "capa"}]}')
+        raise erreur
+
+
+def test_brouillon_partiellement_invalide_repare():
+    r = analyze(cas(obs("process", SYSINFO)), kb=KB, llm=LLMSortieIncomplete())
+    assert [t.id for t in r.suggestions] == ["T1082"]          # l'élément valide est gardé
+    assert any("partiellement invalide" in u and "T1027" in u for u in r.uncertainties)
+
+
+def test_sortie_illisible_toujours_en_erreur():
+    from malsight.agent.pipeline import reparer_brouillon
+    assert reparer_brouillon(None) is None and reparer_brouillon("{tronqué") is None
+    assert reparer_brouillon("[1, 2]") is None
+    assert reparer_brouillon('{"executive_summary": 3}') is None    # le brouillon lui-même est invalide
