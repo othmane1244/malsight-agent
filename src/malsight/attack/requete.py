@@ -16,7 +16,7 @@ INDICES = {
     "process": "",
     "file": "",
     "registry": "registry",
-    "domain": "domain dns",
+    "domain": "",          # « domain dns » faisait remonter T1071.004 à chaque résolution
     "ip": "network connection",
 }
 ECRITURE_REGISTRE = re.compile(r"RegSetValue|EID 13|SetValue", re.I)
@@ -36,7 +36,7 @@ def mots_observation(kind: str, value: str, operations: list[str]) -> str:
     """Partie distinctive d'une observation et mots qui nomment sa nature :
     processus -> nom de l'exécutable et arguments ; fichier -> extension, si elle est parlante
     (EXTENSIONS_PARLANTES) avec le mot « file », sinon rien ; clé de registre -> ses
-    composants hors préfixes communs ; domaine, IP -> seulement leur nature (le nom est arbitraire)."""
+    composants hors préfixes communs ; domaine -> rien, IP -> leur nature (le nom est arbitraire)."""
     if kind == "process":
         # Découpage linéaire (pas d'expression régulière : une ligne de commande géante et piégée
         # rendait l'ancienne recherche du « .exe » quadratique, donc bloquante)

@@ -102,7 +102,10 @@ def llm_recommendations(report: Report, llm=None) -> list[str]:
     return llm.invoke([("system", prompts.SYSTEM_PROMPT), ("user", user)]).recommendations
 
 
-def llm_draft(case: Case, tools: CaseTools, report: Report, kb=None, llm=None) -> LLMDraft:
+def llm_draft(case: Case, tools: CaseTools, report: Report, kb=None, llm=None,
+              candidates_attack: bool = True) -> LLMDraft:
+    """``candidates_attack`` : donner au LLM les techniques candidates de la recherche ATT&CK.
+    Désactivé en mode hybride : les règles ont déjà classé, le LLM explique (D10, D12)."""
     facts = {
         "overview": tools.get_overview(),
         "sensitive_apis": tools.get_sensitive_apis(),
@@ -112,7 +115,7 @@ def llm_draft(case: Case, tools: CaseTools, report: Report, kb=None, llm=None) -
     }
     identifiees = [_fiche(kb, t.id) | {"source": t.source, "evidence": t.evidence} for t in report.attack]
     candidates = []
-    if kb is not None:
+    if kb is not None and candidates_attack:
         from malsight.attack.requete import candidates_prouvees
         # 2.0 : chaque candidate arrive avec les mots et les observations qui l'ont fait remonter
         candidates = [_fiche(kb, c["id"]) | c for c in
@@ -187,7 +190,8 @@ def analyze(case: Case, use_llm: bool = True, kb=None, defend=None, llm=None, re
     pannes: list[str] = []
     if use_llm:
         try:
-            draft = llm_draft(case, tools, report, kb, llm=llm)
+            # Hybride : sans candidates, sinon le LLM confirme surtout des fausses (dev 2.0 : 13/16)
+            draft = llm_draft(case, tools, report, kb, llm=llm, candidates_attack=not regles)
         except Exception as e:                 # noqa: BLE001 - repli voulu sur toute panne du LLM
             if not repli:
                 raise

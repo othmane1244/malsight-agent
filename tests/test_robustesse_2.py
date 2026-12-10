@@ -220,3 +220,20 @@ def test_sortie_illisible_toujours_en_erreur():
     assert reparer_brouillon(None) is None and reparer_brouillon("{tronqué") is None
     assert reparer_brouillon("[1, 2]") is None
     assert reparer_brouillon('{"executive_summary": 3}') is None    # le brouillon lui-même est invalide
+
+
+# --- Ajustements après la série de développement 2.0 (D12) ---------------------------------
+
+def test_hybride_sans_candidates_llm_avec():
+    c = cas(obs("process", SYSINFO))
+    llm = FauxLLM()
+    analyze(c, kb=KB, llm=llm, regles=True)                       # hybride : le LLM explique
+    assert "\"mots_communs\": " not in llm.prompts[0]
+    llm = FauxLLM()
+    analyze(c, kb=KB, llm=llm, regles=False)                      # llm : candidates avec preuves
+    assert '"mots_communs": ' in llm.prompts[0]
+
+
+def test_un_domaine_seul_ne_fait_remonter_aucune_technique():
+    assert requete_observations(cas(obs("domain", "c2.malsight.lab", ops=["EID 22"]))) == ""
+    assert candidates_prouvees(cas(obs("domain", "c2.malsight.lab")), KB) == []

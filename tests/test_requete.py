@@ -16,7 +16,7 @@ from malsight.schemas import Case, DynamicData, Observation, SampleInfo
     ("file", r"C:\travail\notes.txt", [], ""),
     ("registry", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run\X", ["RegSetValue"], "run registry modify"),
     ("registry", r"HKLM\SYSTEM\CurrentControlSet\Services\Svc", ["RegCreateKey"], "service svc registry"),
-    ("domain", "c2.malsight.lab", ["EID 22"], "domain dns"),
+    ("domain", "c2.malsight.lab", ["EID 22"], ""),
 ])
 def test_mots_observation(kind, value, ops, attendu):
     assert " ".join(mots_observation(kind, value, ops).split()) == attendu
