@@ -15,6 +15,9 @@
 
 Agent IA **défensif** pour l'analyse assistée de malware, dans un cadre pédagogique.
 
+**Première visite ?** Le [guide d'utilisation](docs/guide-utilisateur.md) explique le concept
+et sa valeur ajoutée sans jargon, puis comment analyser ses propres journaux.
+
 ## Problème
 
 Une analyse dynamique produit des milliers d'événements Sysmon et Procmon, dont l'essentiel est du
@@ -183,7 +186,8 @@ test anti-injection. Les indicateurs y sont neutralisés
 (`hxxp://`, `[.]`) et jamais cliquables ; tout texte venu des rapports est échappé. Charte :
 [`DESIGN.md`](DESIGN.md).
 
-Procédure complète du labo : [`lab/README.md`](lab/README.md). Démo de 3 minutes :
+Analyser ses propres journaux (format des fichiers, manifeste, lecture du rapport) :
+[`docs/guide-utilisateur.md`](docs/guide-utilisateur.md). Procédure complète du labo : [`lab/README.md`](lab/README.md). Démo de 3 minutes :
 [`docs/demo.md`](docs/demo.md).
 
 ## Limites
@@ -222,7 +226,7 @@ Voir [`docs/ethique.md`](docs/ethique.md).
 
 ```
 malsight-agent/
-├── docs/          # conception, décisions D1-D12, journal, planning, résultats, démo
+├── docs/          # guide d'utilisation, conception, décisions D1-D12, journal, planning, résultats, démo
 ├── lab/           # Windows Sandbox, scripts de collecte, échantillons de test, vérités terrain
 ├── cases/         # (ignoré par git) collectes et dossiers de cas
 ├── src/malsight/
