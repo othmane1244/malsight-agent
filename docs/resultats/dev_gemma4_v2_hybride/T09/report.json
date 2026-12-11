@@ -61,7 +61,14 @@
       "source": "extraction"
     }
   ],
-  "sensitive_apis": [],
+  "sensitive_apis": [
+    {
+      "name": "Compress-Archive",
+      "category": "collecte",
+      "source": "static_string",
+      "evidence": "code : Compress-Archive -Path (Join-Path $Dossier '*') -DestinationPath $Archive -Force"
+    }
+  ],
   "attack": [
     {
       "id": "T1560",

@@ -83,7 +83,8 @@ class IOC(BaseModel):
 class SensitiveApi(BaseModel):
     name: str
     category: str
-    source: Literal["static_import", "dynamic_call"]
+    source: Literal["static_import", "dynamic_call", "dynamic_process", "static_string"]
+    evidence: str = ""   # script : ligne de code ou ligne de commande observée
 
 
 class AttackTechnique(BaseModel):

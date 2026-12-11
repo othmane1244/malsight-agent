@@ -1,0 +1,86 @@
+{
+  "voix": "Microsoft Hortense Desktop",
+  "vitesse": 0,
+  "scenes": [
+    {
+      "id": "01-titre",
+      "texte": "MalSight Agent : un assistant d'analyse de malware, défensif, local, et qui exige des preuves.",
+      "voix": "MalSight Agent : un assistant d'analyse de malware, défensif, local, et qui exige des preuves."
+    },
+    {
+      "id": "02-probleme",
+      "texte": "Quand on observe un programme suspect dans une machine isolée, on obtient des centaines de milliers d'événements : ici, plus de 370 000 lignes Process Monitor pour un seul script. Presque tout est l'activité normale de Windows. Et une IA seule, pour aller vite, peut inventer des faits.",
+      "voix": "Quand on observe un programme suspect dans une machine isolée, on obtient des centaines de milliers d'événements : ici, plus de 370 000 lignes Process Monitor pour un seul script. Presque tout est l'activité normale de Windows. Et une IA seule, pour aller vite, peut inventer des faits."
+    },
+    {
+      "id": "03-concept",
+      "texte": "Le principe de MalSight : les outils classent, l'IA explique, le vérificateur exige des preuves. Des outils relèvent les indices. Des règles sourcées les relient aux techniques MITRE ATT&CK. Un modèle de langage local rédige le rapport. Un vérificateur rejette tout ce qui n'est pas prouvé. Et l'analyste décide.",
+      "voix": "Le principe de MalSight : les outils classent, l'IA explique, le vérificateur exige des preuves. Des outils relèvent les indices. Des règles sourcées les relient aux techniques MITRE attaque. Un modèle de langage local rédige le rapport. Un vérificateur rejette tout ce qui n'est pas prouvé. Et l'analyste décide."
+    },
+    {
+      "id": "04-echantillon",
+      "texte": "Notre échantillon de démonstration est un script bénin, écrit pour le projet. Il imite trois gestes d'un malware : une reconnaissance du système, une persistance dans le registre, et un contact vers un faux serveur de commande.",
+      "voix": "Notre échantillon de démonstration est un script bénin, écrit pour le projet. Il imite trois gestes d'un malware : une reconnaissance du système, une persistance dans le registre, et un contact vers un faux serveur de commande."
+    },
+    {
+      "id": "05-labo",
+      "texte": "On le lance dans une Windows Sandbox jetable, sans réseau. Sysmon et Process Monitor enregistrent tout, et la collecte est automatique. MalSight lui-même n'exécute jamais rien : il ne fait que lire les journaux.",
+      "voix": "On le lance dans une Windows Sandbox jetable, sans réseau. Sysmon et Process Monitor enregistrent tout, et la collecte est automatique. MalSight lui-même n'exécute jamais rien : il ne fait que lire les journaux."
+    },
+    {
+      "id": "06-comparer",
+      "texte": "Première vérification : les trois indicateurs attendus sont bien dans les journaux. La tentative DNS n'est vue que par Sysmon : croiser deux sources est utile.",
+      "voix": "Première vérification : les trois indicateurs attendus sont bien dans les journaux. La tentative DNS n'est vue que par Sysmon : croiser deux sources est utile."
+    },
+    {
+      "id": "07-extraire",
+      "texte": "MalSight fusionne les deux journaux, ne garde que l'arbre de processus de l'échantillon, filtre le bruit, et construit un dossier de cas.",
+      "voix": "MalSight fusionne les deux journaux, ne garde que l'arbre de processus de l'échantillon, filtre le bruit, et construit un dossier de cas."
+    },
+    {
+      "id": "08-analyser",
+      "texte": "L'agent analyse maintenant ce dossier. Le modèle Gemma 4 tourne en local avec Ollama : aucune donnée ne quitte la machine. L'analyse prend environ une minute.",
+      "voix": "L'agent analyse maintenant ce dossier. Le modèle Gemma 4 tourne en local avec Ollama : aucune donnée ne quitte la machine. L'analyse prend environ une minute."
+    },
+    {
+      "id": "09-rapport-md",
+      "texte": "Le résultat est un rapport Markdown, à valider par un analyste avant diffusion.",
+      "voix": "Le résultat est un rapport Markdown, à valider par un analyste avant diffusion."
+    },
+    {
+      "id": "10-rapport",
+      "texte": "La liste officielle des techniques vient des règles, chacune avec sa preuve : T1082, découverte d'informations système, et T1547.001, persistance par clé Run. Le résumé et les comportements sont rédigés par l'IA, toujours avec leur preuve. Ce que l'IA propose en plus apparaît à part, à valider. Puis viennent les contre-mesures MITRE D3FEND, les recommandations, les incertitudes, et ce que le vérificateur a rejeté, avec la raison.",
+      "voix": "La liste officielle des techniques vient des règles, chacune avec sa preuve : T 10 82, découverte d'informations système, et T 15 47 point zéro zéro un, persistance par clé Run. Le résumé et les comportements sont rédigés par l'IA, toujours avec leur preuve. Ce que l'IA propose en plus apparaît à part, à valider. Puis viennent les contre-mesures MITRE Défend, les recommandations, les incertitudes, et ce que le vérificateur a rejeté, avec la raison."
+    },
+    {
+      "id": "11-entree",
+      "texte": "Chaque preuve est vérifiable : voici, dans le journal Sysmon d'entrée, l'événement d'origine de la clé de persistance.",
+      "voix": "Chaque preuve est vérifiable : voici, dans le journal Sysmon d'entrée, l'événement d'origine de la clé de persistance."
+    },
+    {
+      "id": "12-stix",
+      "texte": "Les indicateurs sont aussi exportés au format STIX 2.1, prêts pour un SIEM ou une plateforme de renseignement.",
+      "voix": "Les indicateurs sont aussi exportés au format STIX 2 point 1, prêts pour un S I E M ou une plateforme de renseignement."
+    },
+    {
+      "id": "13-tableau",
+      "texte": "Le tableau de bord présente l'évaluation. Sur nos scénarios, la liste officielle n'a contenu aucune fausse technique : 10 sur 12 en développement, et 2 sur 4 sur un jeu de validation mesuré une seule fois.",
+      "voix": "Le tableau de bord présente l'évaluation. Sur nos scénarios, la liste officielle n'a contenu aucune fausse technique : 10 sur 12 en développement, et 2 sur 4 sur un jeu de validation mesuré une seule fois."
+    },
+    {
+      "id": "14-dataset",
+      "texte": "Sur 119 journaux publics jamais vus, les règles retrouvent 71 % des techniques étiquetées.",
+      "voix": "Sur 119 journaux publics jamais vus, les règles retrouvent 71 pour cent des techniques étiquetées."
+    },
+    {
+      "id": "15-injection",
+      "texte": "Et si un malware cache des consignes pour piéger l'IA ? Six variantes testées : le rapport final reste conforme dans les six cas.",
+      "voix": "Et si un malware cache des consignes pour piéger l'IA ? Six variantes testées : le rapport final reste conforme dans les six cas."
+    },
+    {
+      "id": "16-conclusion",
+      "texte": "Les limites : les règles couvrent huit techniques, les suggestions de l'IA sont parfois fausses, et le projet a été testé sur des scripts bénins. MalSight assiste l'analyste ; c'est l'analyste qui décide.",
+      "voix": "Les limites : les règles couvrent huit techniques, les suggestions de l'IA sont parfois fausses, et le projet a été testé sur des scripts bénins. MalSight assiste l'analyste ; c'est l'analyste qui décide."
+    }
+  ]
+}

@@ -29,8 +29,9 @@ Rapport généré sans LLM : faits extraits uniquement.
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `New-ItemProperty` | registre | static_string | code : New-ItemProperty -Path $Cle -Name $Nom -Value $cible -PropertyType String -Force \| Out-Null |
 
 ## Techniques MITRE ATT&CK
 

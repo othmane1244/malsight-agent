@@ -34,8 +34,10 @@ Rapport généré sans LLM : faits extraits uniquement.
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `sc.exe` | persistance | static_string | code : & sc.exe delete $Nom \| Out-Null |
+| `New-Service` | persistance | static_string | code : New-Service -Name $Nom -DisplayName 'MalSight Test' -StartupType Manual ` |
 
 ## Techniques MITRE ATT&CK
 

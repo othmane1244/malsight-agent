@@ -31,10 +31,10 @@
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
 {% for a in r.sensitive_apis | sort(attribute="category") %}
-| `{{ a.name }}` | {{ a.category }} | {{ a.source }} |
+| `{{ a.name }}` | {{ a.category }} | {{ a.source }} | {{ a.evidence | replace("|", "\\|") }} |
 {% endfor %}
 
 ## Techniques MITRE ATT&CK

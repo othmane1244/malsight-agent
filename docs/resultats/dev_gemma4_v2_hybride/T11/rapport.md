@@ -29,8 +29,8 @@ L'échantillon est un script PowerShell (`T11_temoin_negatif.ps1`). L'analyse dy
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
 
 ## Techniques MITRE ATT&CK
 

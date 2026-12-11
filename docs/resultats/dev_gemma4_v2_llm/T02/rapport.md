@@ -44,8 +44,11 @@ L'échantillon, un script PowerShell (`T02_tache_planifiee.ps1`), n'a pas d'appe
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `New-ScheduledTaskAction` | persistance | static_string | code : $action  = New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR 'System32\notepad.exe') |
+| `New-ScheduledTaskTrigger` | persistance | static_string | code : $trigger = New-ScheduledTaskTrigger -Once -At ([datetime]'2099-01-01T00:00:00') |
+| `Register-ScheduledTask` | persistance | static_string | code : Register-ScheduledTask -TaskName $Nom -Action $action -Trigger $trigger -Force \| Out-Null |
 
 ## Techniques MITRE ATT&CK
 

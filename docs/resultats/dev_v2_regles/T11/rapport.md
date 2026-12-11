@@ -28,8 +28,8 @@ Rapport généré sans LLM : faits extraits uniquement.
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
 
 ## Techniques MITRE ATT&CK
 

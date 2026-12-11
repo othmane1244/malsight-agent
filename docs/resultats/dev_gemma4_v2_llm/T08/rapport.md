@@ -35,8 +35,11 @@ L'échantillon est un script PowerShell (`T08_decouverte_reseau.ps1`) qui exécu
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `ipconfig.exe` | decouverte | dynamic_process | processus : "C:\Windows\system32\ipconfig.exe" /all |
+| `route.exe` | decouverte | dynamic_process | processus : "C:\Windows\system32\ROUTE.EXE" print |
+| `arp.exe` | decouverte | dynamic_process | processus : "C:\Windows\system32\ARP.EXE" -a |
 
 ## Techniques MITRE ATT&CK
 

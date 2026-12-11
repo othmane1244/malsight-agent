@@ -76,7 +76,14 @@
       "source": "extraction"
     }
   ],
-  "sensitive_apis": [],
+  "sensitive_apis": [
+    {
+      "name": "New-ItemProperty",
+      "category": "registre",
+      "source": "static_string",
+      "evidence": "code : New-ItemProperty -Path $Cle -Name 'Config' -Value 'mode=test;intervalle=60' -PropertyType String -Force | Out-Null"
+    }
+  ],
   "attack": [],
   "suggestions": [
     {

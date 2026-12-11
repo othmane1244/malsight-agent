@@ -121,7 +121,14 @@
       "source": "extraction"
     }
   ],
-  "sensitive_apis": [],
+  "sensitive_apis": [
+    {
+      "name": "Invoke-WebRequest",
+      "category": "reseau",
+      "source": "static_string",
+      "evidence": "code : Invoke-WebRequest -Uri $Url -OutFile $Fichier -UseBasicParsing -TimeoutSec 10"
+    }
+  ],
   "attack": [],
   "suggestions": [
     {

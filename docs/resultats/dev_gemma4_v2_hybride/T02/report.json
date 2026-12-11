@@ -106,7 +106,26 @@
       "source": "extraction"
     }
   ],
-  "sensitive_apis": [],
+  "sensitive_apis": [
+    {
+      "name": "New-ScheduledTaskAction",
+      "category": "persistance",
+      "source": "static_string",
+      "evidence": "code : $action  = New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR 'System32\\notepad.exe')"
+    },
+    {
+      "name": "New-ScheduledTaskTrigger",
+      "category": "persistance",
+      "source": "static_string",
+      "evidence": "code : $trigger = New-ScheduledTaskTrigger -Once -At ([datetime]'2099-01-01T00:00:00')"
+    },
+    {
+      "name": "Register-ScheduledTask",
+      "category": "persistance",
+      "source": "static_string",
+      "evidence": "code : Register-ScheduledTask -TaskName $Nom -Action $action -Trigger $trigger -Force | Out-Null"
+    }
+  ],
   "attack": [
     {
       "id": "T1053.005",

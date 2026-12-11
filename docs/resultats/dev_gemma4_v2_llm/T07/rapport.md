@@ -30,8 +30,10 @@ L'échantillon, un script PowerShell nommé `T07_decouverte_systeme.ps1`, exécu
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `hostname.exe` | decouverte | dynamic_process | processus : "C:\Windows\system32\HOSTNAME.EXE" |
+| `systeminfo.exe` | decouverte | dynamic_process | processus : "C:\Windows\system32\systeminfo.exe" |
 
 ## Techniques MITRE ATT&CK
 

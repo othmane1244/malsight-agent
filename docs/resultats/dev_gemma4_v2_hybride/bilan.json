@@ -31,7 +31,8 @@
   "iocs_attendus": 3,
   "comportements_observes": 3,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T02": {
   "echantillon": "T02",
@@ -64,7 +65,8 @@
   "comportements_inferes": 0,
   "rejets": [
    "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1547.001"
-  ]
+  ],
+  "reverifie": true
  },
  "T03": {
   "echantillon": "T03",
@@ -97,7 +99,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 1,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T04": {
   "echantillon": "T04",
@@ -130,7 +133,8 @@
   "comportements_inferes": 0,
   "rejets": [
    "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1547.001"
-  ]
+  ],
+  "reverifie": true
  },
  "T05": {
   "echantillon": "T05",
@@ -172,7 +176,8 @@
    "ID D3FEND absent du cache retiré d'une recommandation : D3-DET",
    "ID D3FEND absent du cache retiré d'une recommandation : D3-HARD",
    "ID D3FEND absent du cache retiré d'une recommandation : D3-MON"
-  ]
+  ],
+  "reverifie": true
  },
  "T06": {
   "echantillon": "T06",
@@ -206,7 +211,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 2,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T07": {
   "echantillon": "T07",
@@ -237,7 +243,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 2,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T08": {
   "echantillon": "T08",
@@ -272,7 +279,8 @@
   "comportements_inferes": 0,
   "rejets": [
    "Suggestion couverte par une règle D7 qui ne s'est pas déclenchée, rejetée : T1082"
-  ]
+  ],
+  "reverifie": true
  },
  "T09": {
   "echantillon": "T09",
@@ -306,7 +314,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 2,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T10": {
   "echantillon": "T10",
@@ -337,7 +346,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 1,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T11": {
   "echantillon": "T11",
@@ -362,7 +372,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 1,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T12": {
   "echantillon": "T12",
@@ -400,6 +411,7 @@
   "iocs_attendus": 3,
   "comportements_observes": 4,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  }
 }

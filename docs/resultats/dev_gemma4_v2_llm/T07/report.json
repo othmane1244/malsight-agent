@@ -36,7 +36,20 @@
       "source": "extraction"
     }
   ],
-  "sensitive_apis": [],
+  "sensitive_apis": [
+    {
+      "name": "hostname.exe",
+      "category": "decouverte",
+      "source": "dynamic_process",
+      "evidence": "processus : \"C:\\Windows\\system32\\HOSTNAME.EXE\""
+    },
+    {
+      "name": "systeminfo.exe",
+      "category": "decouverte",
+      "source": "dynamic_process",
+      "evidence": "processus : \"C:\\Windows\\system32\\systeminfo.exe\""
+    }
+  ],
   "attack": [],
   "suggestions": [
     {
