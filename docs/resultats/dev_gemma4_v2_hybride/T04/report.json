@@ -41,7 +41,14 @@
       "source": "extraction"
     }
   ],
-  "sensitive_apis": [],
+  "sensitive_apis": [
+    {
+      "name": "New-ItemProperty",
+      "category": "registre",
+      "source": "static_string",
+      "evidence": "code : New-ItemProperty -Path $Cle -Name $Nom -Value $cible -PropertyType String -Force | Out-Null"
+    }
+  ],
   "attack": [
     {
       "id": "T1037.001",

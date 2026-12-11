@@ -25,7 +25,14 @@
       "source": "extraction"
     }
   ],
-  "sensitive_apis": [],
+  "sensitive_apis": [
+    {
+      "name": "-EncodedCommand",
+      "category": "execution",
+      "source": "dynamic_process",
+      "evidence": "processus : \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -EncodedCommand UwBlAHQALQBDAG8AbgB0AGUAbgB0ACAALQBQAGEAdABoACAAJwBDADoAXAB0AHIAYQB2AGEAaQBsAFwAbQBhAGwAcwBpAGcAaAB0A"
+    }
+  ],
   "attack": [
     {
       "id": "T1059.001",

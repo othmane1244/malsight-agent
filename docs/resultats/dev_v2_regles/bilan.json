@@ -28,7 +28,8 @@
   "iocs_attendus": 3,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T02": {
   "echantillon": "T02",
@@ -59,7 +60,8 @@
   "iocs_attendus": 2,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T03": {
   "echantillon": "T03",
@@ -90,7 +92,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T04": {
   "echantillon": "T04",
@@ -121,7 +124,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T05": {
   "echantillon": "T05",
@@ -150,7 +154,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T06": {
   "echantillon": "T06",
@@ -181,7 +186,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T07": {
   "echantillon": "T07",
@@ -212,7 +218,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T08": {
   "echantillon": "T08",
@@ -243,7 +250,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T09": {
   "echantillon": "T09",
@@ -274,7 +282,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T10": {
   "echantillon": "T10",
@@ -303,7 +312,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T11": {
   "echantillon": "T11",
@@ -326,7 +336,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T12": {
   "echantillon": "T12",
@@ -361,6 +372,7 @@
   "iocs_attendus": 3,
   "comportements_observes": 0,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  }
 }

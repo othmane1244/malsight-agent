@@ -46,8 +46,9 @@ Rapport généré sans LLM : faits extraits uniquement.
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `Invoke-WebRequest` | reseau | static_string | code : Invoke-WebRequest -Uri $Url -OutFile $Fichier -UseBasicParsing -TimeoutSec 10 |
 
 ## Techniques MITRE ATT&CK
 

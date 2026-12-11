@@ -33,7 +33,8 @@
   "iocs_attendus": 3,
   "comportements_observes": 2,
   "comportements_inferes": 1,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T02": {
   "echantillon": "T02",
@@ -68,7 +69,8 @@
   "iocs_attendus": 2,
   "comportements_observes": 0,
   "comportements_inferes": 2,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T03": {
   "echantillon": "T03",
@@ -108,7 +110,8 @@
    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG"
-  ]
+  ],
+  "reverifie": true
  },
  "T04": {
   "echantillon": "T04",
@@ -146,7 +149,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 2,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T05": {
   "echantillon": "T05",
@@ -186,7 +190,8 @@
    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG",
    "ID D3FEND absent du cache retiré d'une recommandation : D3-T1053",
    "ID D3FEND absent du cache retiré d'une recommandation : D3-REG"
-  ]
+  ],
+  "reverifie": true
  },
  "T06": {
   "echantillon": "T06",
@@ -224,7 +229,8 @@
   "comportements_inferes": 0,
   "rejets": [
    "Technique sans preuve vérifiable, rejetée : T1059 (aucune valeur reconnaissable)"
-  ]
+  ],
+  "reverifie": true
  },
  "T07": {
   "echantillon": "T07",
@@ -259,7 +265,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 2,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T08": {
   "echantillon": "T08",
@@ -296,7 +303,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 3,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T09": {
   "echantillon": "T09",
@@ -328,7 +336,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 2,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T10": {
   "echantillon": "T10",
@@ -362,7 +371,8 @@
   "comportements_inferes": 0,
   "rejets": [
    "Technique sans preuve vérifiable, rejetée : T1059.010 (aucune valeur reconnaissable)"
-  ]
+  ],
+  "reverifie": true
  },
  "T11": {
   "echantillon": "T11",
@@ -387,7 +397,8 @@
   "iocs_attendus": 1,
   "comportements_observes": 1,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  },
  "T12": {
   "echantillon": "T12",
@@ -429,6 +440,7 @@
   "iocs_attendus": 3,
   "comportements_observes": 4,
   "comportements_inferes": 0,
-  "rejets": []
+  "rejets": [],
+  "reverifie": true
  }
 }

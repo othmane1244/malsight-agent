@@ -30,8 +30,11 @@ Rapport généré sans LLM : faits extraits uniquement.
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `systeminfo.exe` | decouverte | dynamic_process | processus : "C:\Windows\system32\systeminfo.exe" |
+| `New-ItemProperty` | registre | static_string | code : New-ItemProperty -Path $CleRun -Name $NomRun -Value $cible -PropertyType String -Force \| Out-Null |
+| `Resolve-DnsName` | reseau | static_string | code : $r = Resolve-DnsName -Name $Domaine -DnsOnly -ErrorAction Stop |
 
 ## Techniques MITRE ATT&CK
 

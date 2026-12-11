@@ -33,8 +33,10 @@ L'échantillon, un script PowerShell, exécute plusieurs actions visant à étab
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `New-ItemProperty` | registre | static_string | code : New-ItemProperty -Path $CleRun -Name $NomRun -Value $Cible -PropertyType String -Force \| Out-Null |
+| `Resolve-DnsName` | reseau | static_string | code : $r = Resolve-DnsName -Name $Domaine -DnsOnly -ErrorAction Stop |
 
 ## Techniques MITRE ATT&CK
 

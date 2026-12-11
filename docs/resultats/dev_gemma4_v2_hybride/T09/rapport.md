@@ -35,8 +35,9 @@ L'échantillon est un script PowerShell (`T09_archivage.ps1`) qui exécute des o
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `Compress-Archive` | collecte | static_string | code : Compress-Archive -Path (Join-Path $Dossier '*') -DestinationPath $Archive -Force |
 
 ## Techniques MITRE ATT&CK
 

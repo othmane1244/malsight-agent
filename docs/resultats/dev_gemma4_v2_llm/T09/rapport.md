@@ -35,8 +35,9 @@ L'échantillon, exécuté via PowerShell, effectue des opérations de manipulati
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `Compress-Archive` | collecte | static_string | code : Compress-Archive -Path (Join-Path $Dossier '*') -DestinationPath $Archive -Force |
 
 ## Techniques MITRE ATT&CK
 

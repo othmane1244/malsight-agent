@@ -61,7 +61,20 @@
       "source": "extraction"
     }
   ],
-  "sensitive_apis": [],
+  "sensitive_apis": [
+    {
+      "name": "sc.exe",
+      "category": "persistance",
+      "source": "static_string",
+      "evidence": "code : & sc.exe delete $Nom | Out-Null"
+    },
+    {
+      "name": "New-Service",
+      "category": "persistance",
+      "source": "static_string",
+      "evidence": "code : New-Service -Name $Nom -DisplayName 'MalSight Test' -StartupType Manual `"
+    }
+  ],
   "attack": [
     {
       "id": "T1543.003",

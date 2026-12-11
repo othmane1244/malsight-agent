@@ -61,7 +61,26 @@
       "source": "extraction"
     }
   ],
-  "sensitive_apis": [],
+  "sensitive_apis": [
+    {
+      "name": "ipconfig.exe",
+      "category": "decouverte",
+      "source": "dynamic_process",
+      "evidence": "processus : \"C:\\Windows\\system32\\ipconfig.exe\" /all"
+    },
+    {
+      "name": "route.exe",
+      "category": "decouverte",
+      "source": "dynamic_process",
+      "evidence": "processus : \"C:\\Windows\\system32\\ROUTE.EXE\" print"
+    },
+    {
+      "name": "arp.exe",
+      "category": "decouverte",
+      "source": "dynamic_process",
+      "evidence": "processus : \"C:\\Windows\\system32\\ARP.EXE\" -a"
+    }
+  ],
   "attack": [
     {
       "id": "T1016",

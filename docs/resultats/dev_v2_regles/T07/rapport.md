@@ -28,8 +28,10 @@ Rapport généré sans LLM : faits extraits uniquement.
 
 ## API sensibles
 
-| API | Catégorie | Source |
-| --- | --- | --- |
+| API | Catégorie | Source | Preuve |
+| --- | --- | --- | --- |
+| `hostname.exe` | decouverte | dynamic_process | processus : "C:\Windows\system32\HOSTNAME.EXE" |
+| `systeminfo.exe` | decouverte | dynamic_process | processus : "C:\Windows\system32\systeminfo.exe" |
 
 ## Techniques MITRE ATT&CK
 

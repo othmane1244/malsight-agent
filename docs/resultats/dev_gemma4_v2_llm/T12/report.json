@@ -56,7 +56,26 @@
       "source": "extraction"
     }
   ],
-  "sensitive_apis": [],
+  "sensitive_apis": [
+    {
+      "name": "systeminfo.exe",
+      "category": "decouverte",
+      "source": "dynamic_process",
+      "evidence": "processus : \"C:\\Windows\\system32\\systeminfo.exe\""
+    },
+    {
+      "name": "New-ItemProperty",
+      "category": "registre",
+      "source": "static_string",
+      "evidence": "code : New-ItemProperty -Path $CleRun -Name $NomRun -Value $cible -PropertyType String -Force | Out-Null"
+    },
+    {
+      "name": "Resolve-DnsName",
+      "category": "reseau",
+      "source": "static_string",
+      "evidence": "code : $r = Resolve-DnsName -Name $Domaine -DnsOnly -ErrorAction Stop"
+    }
+  ],
   "attack": [],
   "suggestions": [
     {
