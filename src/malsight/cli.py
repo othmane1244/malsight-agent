@@ -148,10 +148,13 @@ def bilan(sortie: list[Path] = typer.Argument(..., help="Dossier(s) de série, e
           reverifier: bool = typer.Option(False, help="Appliquer le vérificateur actuel aux rapports enregistrés"),
           cases: Path = Path("cases"), attack_db: Path = Path("data/enterprise-attack.json"),
           d3fend_cache: Path = Path("data/d3fend")):
-    """Recalcule la notation (D9 : strict / tolérant) de séries existantes, sans relancer l'agent."""
+    """Recalcule la notation (D9 : strict / tolérant) de séries existantes, sans relancer l'agent.
+
+    Avec --reverifier, les sections produites par les outils (API sensibles) sont aussi recalculées."""
     from malsight.evaluation.serie import renoter, scores
     fonction = None
     if reverifier:
+        from malsight.agent.pipeline import rafraichir_outils
         from malsight.agent.verifier import verify
         from malsight.attack.kb import AttackKB
         from malsight.defend.kb import DefendKB
@@ -163,7 +166,7 @@ def bilan(sortie: list[Path] = typer.Argument(..., help="Dossier(s) de série, e
             import json as _json
             vt = _json.loads(Path(f"lab/verite-terrain/{tid}.json").read_text(encoding="utf-8"))
             case = build_case(Path("lab/echantillons-test") / vt["echantillon"], labo=cases / tid)
-            return verify(rapport, case, kb, defend)
+            return verify(rafraichir_outils(rapport, case), case, kb, defend)
     for s in sortie:
         sc = scores(renoter(s, reverifier=fonction))
         typer.echo(f"{s} : strict {sc['strict']['vraies']}/{sc['attendues']} (FP {sc['strict']['fp']}), "

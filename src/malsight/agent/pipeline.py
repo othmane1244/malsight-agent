@@ -30,6 +30,13 @@ class LLMRecommendations(BaseModel):
     recommendations: list[str] = Field(default_factory=list)
 
 
+def rafraichir_outils(report: Report, case: Case) -> Report:
+    """Recalcule, dans un rapport enregistré, les sections que produisent les outils sans LLM
+    ni notation (API sensibles). Le reste du rapport, brouillon du LLM compris, est inchangé."""
+    report.sensitive_apis = [SensitiveApi(**a) for a in CaseTools(case).get_sensitive_apis()]
+    return report
+
+
 def deterministic_report(case: Case, tools: CaseTools, regles: bool = False) -> Report:
     """Partie du rapport qui ne dépend d'aucun LLM : IOC, API, capa et (option) règles D7."""
     report = Report(sample=case.sample)

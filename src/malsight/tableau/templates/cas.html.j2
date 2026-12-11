@@ -7,9 +7,10 @@
 <li><a href="#suggestions"><span class="n">3</span>Suggestions du LLM</a></li>
 <li><a href="#rejets"><span class="n">4</span>Rejets du vérificateur</a></li>
 <li><a href="#iocs"><span class="n">5</span>Indicateurs</a></li>
-<li><a href="#comportements"><span class="n">6</span>Comportements</a></li>
-<li><a href="#contre-mesures"><span class="n">7</span>Contre-mesures</a></li>
-<li><a href="#reserves"><span class="n">8</span>Incertitudes et recommandations</a></li>
+<li><a href="#apis"><span class="n">6</span>API sensibles</a></li>
+<li><a href="#comportements"><span class="n">7</span>Comportements</a></li>
+<li><a href="#contre-mesures"><span class="n">8</span>Contre-mesures</a></li>
+<li><a href="#reserves"><span class="n">9</span>Incertitudes et recommandations</a></li>
 {% endblock %}
 {% block contenu %}
 <p><a href="{{ r }}cas/index.html#{{ serie.id }}">Cas analysés</a> › {{ serie.libelle }}</p>
@@ -84,8 +85,17 @@
   </table></div>
 </section>
 
+<section id="apis" aria-labelledby="t-apis">
+  <h2 id="t-apis"><span class="num">6</span>API sensibles</h2>
+  <p class="chapeau">Trouvées par les outils, pas par le LLM : imports d'un exécutable, ou cmdlets et commandes système d'un script. Une API présente dans le code (<code>static_string</code>) n'a pas forcément été appelée.</p>
+  <div class="tableau-defile"><table>
+    <thead><tr><th scope="col">API</th><th scope="col">Finalité</th><th scope="col">Source</th><th scope="col">Preuve</th></tr></thead>
+    <tbody>{% for a in rp.sensitive_apis | sort(attribute="category") %}<tr><td><code>{{ a.name }}</code></td><td>{{ a.category }}</td><td>{{ a.source }}</td><td class="casse"><code>{{ a.evidence | neutraliser }}</code></td></tr>{% else %}<tr><td colspan="4" class="vide">Aucune API sensible.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
 <section id="comportements" aria-labelledby="t-comportements">
-  <h2 id="t-comportements"><span class="num">6</span>Comportements</h2>
+  <h2 id="t-comportements"><span class="num">7</span>Comportements</h2>
   <div class="tableau-defile"><table>
     <thead><tr><th scope="col">Comportement</th><th scope="col">Preuve</th><th scope="col">Statut</th></tr></thead>
     <tbody>{% for b in rp.behaviors %}<tr><td>{{ b.summary | neutraliser | code_en_ligne }}</td><td class="casse"><code>{{ b.evidence | neutraliser }}</code></td><td>{{ "observé" if b.kind == "observed" else "inféré" }}</td></tr>{% else %}<tr><td colspan="3" class="vide">Aucun comportement décrit.</td></tr>{% endfor %}</tbody>
@@ -93,7 +103,7 @@
 </section>
 
 <section id="contre-mesures" aria-labelledby="t-cm">
-  <h2 id="t-cm"><span class="num">7</span>Contre-mesures D3FEND</h2>
+  <h2 id="t-cm"><span class="num">8</span>Contre-mesures D3FEND</h2>
   <div class="tableau-defile"><table>
     <thead><tr><th scope="col">Identifiant</th><th scope="col">Contre-mesure</th><th scope="col">Technique</th><th scope="col">Tactique</th><th scope="col">Artefact</th></tr></thead>
     <tbody>{% for c in rp.countermeasures %}<tr><td><code>{{ c.id }}</code></td><td>{{ c.name }}</td><td>{{ c.technique }}</td><td>{{ c.tactic }}</td><td>{{ c.artifact }}</td></tr>{% else %}<tr><td colspan="5" class="vide">Aucune contre-mesure (aucune technique officielle).</td></tr>{% endfor %}</tbody>
@@ -101,7 +111,7 @@
 </section>
 
 <section id="reserves" aria-labelledby="t-reserves">
-  <h2 id="t-reserves"><span class="num">8</span>Incertitudes et recommandations</h2>
+  <h2 id="t-reserves"><span class="num">9</span>Incertitudes et recommandations</h2>
   <h3>Incertitudes</h3>
   {% if rp.uncertainties %}<ul class="limites">{% for x in rp.uncertainties %}<li>{{ x | neutraliser | code_en_ligne }}</li>{% endfor %}</ul>{% else %}<p class="vide">Aucune incertitude signalée.</p>{% endif %}
   <h3>Recommandations</h3>

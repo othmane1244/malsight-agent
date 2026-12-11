@@ -1,4 +1,5 @@
 """API sensibles d'un échantillon script : cmdlets, classes .NET/COM, commandes système."""
+from malsight.agent.pipeline import rafraichir_outils
 from malsight.agent.tools import CaseTools
 from malsight.agent.verifier import verify
 from malsight.report.render import to_markdown
@@ -72,3 +73,12 @@ def test_rapport_affiche_la_preuve_et_echappe_les_barres():
     md = to_markdown(r)
     assert "| API | Catégorie | Source | Preuve |" in md
     assert "| `New-ItemProperty` | registre | static_string | code : New-ItemProperty -Path $Cle \\| Out-Null |" in md
+
+
+def test_rafraichir_outils_remplace_les_api_et_garde_le_reste():
+    cas = _cas_script(["Compress-Archive -Path x"])
+    r = Report(sample=cas.sample, executive_summary="résumé du LLM")
+    r.sensitive_apis = [SensitiveApi(name="CreateProcessW", category="execution", source="static_import")]
+    r = rafraichir_outils(r, cas)
+    assert [a.name for a in r.sensitive_apis] == ["Compress-Archive"]
+    assert r.executive_summary == "résumé du LLM"
