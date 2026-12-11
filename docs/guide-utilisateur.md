@@ -226,6 +226,7 @@ avertissement l'indique (`--sans-repli` pour échouer à la place).
 | --- | --- |
 | **Résumé**, **Comportements** | rédigés par l'IA, chacun avec sa preuve ; à relire |
 | **IOC** | extraits par les outils (empreintes, domaines, fichiers, clés), pas par l'IA |
+| **API sensibles** | trouvées par les outils, pas par l'IA. Un exécutable : ses imports Windows. Un script : ses cmdlets et classes sensibles (`static_string`, la ligne de code citée) et les commandes système qu'il a lancées (`dynamic_process`). Une API présente dans le code n'a pas forcément été appelée |
 | **Techniques MITRE ATT&CK** | **liste officielle** : règles sourcées, la colonne *Preuve* cite l'événement |
 | **Suggestions à valider** | pistes de l'IA, **avec preuve mais pas toujours justes** : à confirmer |
 | **Contre-mesures D3FEND**, **Recommandations** | pistes de détection et de remédiation |

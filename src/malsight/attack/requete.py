@@ -63,9 +63,11 @@ def mots_observation(kind: str, value: str, operations: list[str]) -> str:
 
 
 def requete_capa(case: Case) -> str:
-    """Ancienne requête (v1.0) : règles capa et catégories d'API sensibles."""
+    """Ancienne requête (v1.0) : règles capa et catégories d'API sensibles (imports et appels
+    tracés seulement : les équivalents script, ajoutés après la mesure finale, n'y entrent pas)."""
     from malsight.agent.tools import CaseTools
-    return " ".join([m.rule for m in case.capa] + [a["category"] for a in CaseTools(case).get_sensitive_apis()])
+    return " ".join([m.rule for m in case.capa] + [a["category"] for a in CaseTools(case).get_sensitive_apis()
+                                                   if a["source"] in ("static_import", "dynamic_call")])
 
 
 def requete_observations(case: Case, max_observations: int = 60) -> str:

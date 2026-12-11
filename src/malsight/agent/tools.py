@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections import Counter
 
 from malsight.schemas import Case
-from malsight.sensitive_apis import categorize
+from malsight.sensitive_apis import apis_dans_texte, categorize, lignes_de_code
 
 
 class CaseTools:
@@ -34,6 +34,17 @@ class CaseTools:
         for call in self.case.dynamic.api_calls:
             if (cat := categorize(call.api)) and call.api not in found:
                 found[call.api] = {"name": call.api, "category": cat, "source": "dynamic_call"}
+        # Échantillon script : commandes lancées par l'arbre de l'échantillon (preuve dynamique),
+        # puis cmdlets et API présentes dans le code (preuve statique, ligne citée).
+        for o in self.case.dynamic.observations:
+            if o.kind == "process" and o.attribution == "sample_tree":
+                for nom, cat in apis_dans_texte(o.value):
+                    found.setdefault(nom, {"name": nom, "category": cat, "source": "dynamic_process",
+                                           "evidence": f"processus : {o.value}"[:200]})
+        for ligne in lignes_de_code(self.case.strings):
+            for nom, cat in apis_dans_texte(ligne):
+                found.setdefault(nom, {"name": nom, "category": cat, "source": "static_string",
+                                       "evidence": f"code : {ligne.strip()}"[:200]})
         return list(found.values())
 
     def get_capa_matches(self) -> list[dict]:
