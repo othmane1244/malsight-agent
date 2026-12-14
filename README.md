@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/othmane1244/malsight-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/othmane1244/malsight-agent/actions/workflows/tests.yml)
 
-> Version actuelle : `v2.0-rc` (décision D12). Version de soutenance : `v1.0-soutenance` (D11).
+> Version actuelle : 2.0 (décision D12, branche `main`). Version de soutenance : `v1.0-soutenance` (D11).
 
 > **In English.** MalSight Agent is a defensive, educational AI agent that turns dynamic-analysis
 > logs of benign test samples (Windows Sandbox, Sysmon + Procmon) into a structured,
@@ -42,6 +42,8 @@ avant d'arriver à l'analyste.
 - **Contre-mesures MITRE D3FEND**, lues dans un cache local (hors ligne après téléchargement).
 - **Vérificateur** : preuves vérifiées valeur par valeur, IDs ATT&CK et D3FEND contrôlés contre
   les bases officielles, garde anti-injection (D8).
+- **API sensibles** : imports et appels Win32, cmdlets PowerShell et commandes système, classés
+  par finalité, chacun avec sa preuve (ligne de commande ou ligne de code).
 - **Rapport Markdown + export des IOC en STIX 2.1.**
 - **Évaluation** : comparaison à une vérité terrain, séries d'échantillons, notation stricte et
   tolérante (D9), comparaison de trois modes (`regles`, `llm`, `hybride`), test anti-injection.
@@ -144,7 +146,7 @@ py -3.11 -m venv .venv ; .venv\Scripts\activate
 pip install -r requirements-lock.txt ; pip install -e .
 ollama pull gemma4:e4b
 
-# Tests : 271 tests rapides, puis 11 tests qui lancent PowerShell
+# Tests : 279 tests rapides, puis 11 tests qui lancent PowerShell
 pytest
 pytest -m slow
 ```
@@ -184,7 +186,7 @@ modes, une fiche par cas, le dataset public (évaluation de la partie développe
 des faux positifs exportable en JSON, et résultat figé de la mesure finale sur la validation), et le
 test anti-injection. Les indicateurs y sont neutralisés
 (`hxxp://`, `[.]`) et jamais cliquables ; tout texte venu des rapports est échappé. Charte :
-[`DESIGN.md`](DESIGN.md).
+[`docs/design/DESIGN.md`](docs/design/DESIGN.md).
 
 Analyser ses propres journaux (format des fichiers, manifeste, lecture du rapport) :
 [`docs/guide-utilisateur.md`](docs/guide-utilisateur.md). Procédure complète du labo : [`lab/README.md`](lab/README.md). Démo de 3 minutes :
@@ -236,8 +238,9 @@ malsight-agent/
 │   ├── agent/        # outils en lecture seule, prompts, vérificateur, garde anti-injection
 │   ├── evaluation/   # comparaison, séries, notation, test anti-injection
 │   ├── report/       # rapport Markdown, export STIX
+│   ├── tableau/      # tableau de bord HTML statique
 │   └── cli.py
-└── tests/         # 271 tests rapides + 11 tests PowerShell (pytest -m slow)
+└── tests/         # 279 tests rapides + 11 tests PowerShell (pytest -m slow)
 ```
 
 ## Contexte
@@ -245,7 +248,7 @@ malsight-agent/
 Projet académique du cycle ingénieur IA & Cybersécurité (ENSA Béni Mellal), module
 « IA avancée en cybersécurité ». Réalisé **seul** (Othmane Aliouali) en 14 jours ; la version
 présentée est figée sous le tag `v1.0-soutenance` (gel du code, décision D11) ; la version 2.0
-(`v2.0-rc`, décision D12) a suivi.
+(décision D12, `v2.0-rc` puis `main`) a suivi.
 Planning et périmètre : [D5](docs/decisions.md), [`docs/planning.md`](docs/planning.md).
 
 ## Licence

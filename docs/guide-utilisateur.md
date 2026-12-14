@@ -247,7 +247,7 @@ L'analyste voit donc immédiatement **quoi** (la technique), **pourquoi** (la r�
 Ce qui marche directement après le clonage :
 
 ```powershell
-pytest                                                # 271 tests rapides
+pytest                                                # 279 tests rapides
 malsight bilan docs\resultats\dev_v2_regles --reverifier   # renote les rapports enregistrés
 malsight modes regles=docs\resultats\dev_v2_regles hybride=docs\resultats\dev_gemma4_v2_hybride
 ```
