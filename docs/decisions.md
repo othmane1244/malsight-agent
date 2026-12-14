@@ -530,7 +530,7 @@ Après D10 (`malsight bilan --reverifier`, mêmes brouillons du LLM) :
 ## D12 : version 2.0, recherche ATT&CK et pertinence des preuves
 
 - **Date** : 2026-12-10
-- **Statut** : en cours · branche `malsight-2.0`
+- **Statut** : acceptée · tag `v2.0-rc`, fusionnée dans `main` (PR #27 le 2026-12-10, PR #28 le 2026-12-11)
 
 ### Contexte
 
