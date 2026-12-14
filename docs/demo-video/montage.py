@@ -114,11 +114,14 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("dossier", type=Path)
     p.add_argument("--sortie", default="malsight-demo.mp4")
+    p.add_argument("--scenes", default="", help="Scènes à garder, ex. 04-echantillon,05-labo (défaut : toutes)")
     a = p.parse_args()
+    garder = {x.strip() for x in a.scenes.split(",") if x.strip()}
     racine = a.dossier.resolve()
     narration = json.loads((ICI / "narration.json").read_text(encoding="utf-8"))["scenes"]
     durees = json.loads((racine / "voix/durees.json").read_text(encoding="utf-8-sig"))
-    prises = [s for s in narration if (racine / "prises" / f"{s['id']}.mp4").exists()]
+    prises = [s for s in narration if (racine / "prises" / f"{s['id']}.mp4").exists()
+              and (not garder or s["id"] in garder)]
     muet = racine / "muet.mp4"
     ecrit = None
     voix_totale: list[np.ndarray] = []
